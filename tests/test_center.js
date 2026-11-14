@@ -11,6 +11,9 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascri
 const CORRE_DIR = process.env.CORRE_DIR || path.join(ROOT, '..', 'corre');
 const RAYO_DIR = process.env.RAYO_DIR || path.join(ROOT, '..', 'cuidado-con-el-rayo');
 const BBK_DIR = process.env.BBK_DIR || path.join(ROOT, '..', 'compara-y-adivina');
+// 公開句庫每天都會增加句子（corre 的 bank/A1／A2／B1.json），所以測試的「共幾句」不寫死，直接讀 corre 資料夾裡實際的句數
+const BANK_N = {};
+for(const L of ['A1', 'A2', 'B1']) BANK_N[L] = JSON.parse(fs.readFileSync(path.join(CORRE_DIR, 'bank', L + '.json'), 'utf8')).sentences.length;
 const server = http.createServer((req, res) => {
   const url = decodeURIComponent(req.url.split('?')[0]);
   if(url.startsWith('/compara-y-adivina/')){
@@ -614,9 +617,11 @@ server.listen(0, 'localhost', async () => {
     // 公開題庫
     await page.click('[data-pick=pool]'); await page.waitForSelector('#ce-pickList label');
     const n0 = (await page.$$('#ce-pickList label')).length;
-    ok(n0 === 100, '公開句庫 A1：一次顯示 100 句', n0);
+    ok(n0 === BANK_N.A1, '公開句庫 A1：一次顯示全部 ' + BANK_N.A1 + ' 句', n0);
     await page.selectOption('#ce-lvlSel', 'B1'); await page.waitForTimeout(300);
-    ok((await page.$$('#ce-pickList label')).length === 100 && (await text(page, '#ce-pickList')).includes('Tengo') === false, '訂閱版可切到 B1（100 句）');
+    { const first = L => JSON.parse(fs.readFileSync(path.join(CORRE_DIR, 'bank', L + '.json'), 'utf8')).sentences[0].es;   // 用兩個等級各自第一句的西文，分辨畫面上是哪一級的句子（句庫天天增加，不能再用某個單字有沒有出現來判斷）
+      const lt = await text(page, '#ce-pickList');
+      ok((await page.$$('#ce-pickList label')).length === BANK_N.B1 && lt.includes(first('B1')) && !lt.includes(first('A1')), '訂閱版可切到 B1（' + BANK_N.B1 + ' 句）'); }
     await page.selectOption('#ce-lvlSel', 'A1'); await page.waitForTimeout(100);
     const A1 = JSON.parse(fs.readFileSync(path.join(CORRE_DIR, 'bank', 'A1.json'), 'utf8')).sentences;
     await page.fill('#ce-pickFilter', 'Hoy hace muy buen tiempo'); await page.waitForTimeout(50);
@@ -695,10 +700,10 @@ server.listen(0, 'localhost', async () => {
       const pages2 = +/\/Count (\d+)/.exec(fs.readFileSync(await dl2.path()).toString('latin1'))[1];
       ok(pages2 > pages1, '加了填空／翻譯／連連看／聽寫，頁數變多', pages1 + '→' + pages2);
       await page.selectOption('[data-sel=cwssrc]', 'L:A1'); await page.waitForFunction(() => /共 \d+ 句/.test(document.getElementById('cwsCard').innerText));
-      ok((await text(page, '#cwsCard')).includes('共 100 句') && await page.$eval('[data-act=cwsmode][data-k=n10]', b => b.classList.contains('on')), '公開句庫 A1：共 100 句，預設隨機 10 句');
+      ok((await text(page, '#cwsCard')).includes('共 ' + BANK_N.A1 + ' 句') && await page.$eval('[data-act=cwsmode][data-k=n10]', b => b.classList.contains('on')), '公開句庫 A1：共 ' + BANK_N.A1 + ' 句，預設隨機 10 句');
       ok(await page.$('[data-act=cwsmode][data-k=all]') === null && await page.$('[data-act=cwsscript]') !== null, '超過 50 句沒有「全部」；公開句庫可選字體');
       await page.click('[data-act=cwsmode][data-k=pick]');
-      ok((await page.$$('.cws-row')).length === 100, '自己挑：列出 100 句');
+      ok((await page.$$('.cws-row')).length === BANK_N.A1, '自己挑：列出 ' + BANK_N.A1 + ' 句');
       await page.click('[data-act=cwsprev]'); await page.waitForSelector('.cws-prev img');
       ok((await page.$$('.cws-prev img')).length >= 2, '公開句庫也能預覽');
       await page.selectOption('[data-sel=cwssrc]', { label: '📚 第二課（改）' }); await page.waitForSelector('[data-act=cwsmake]:not([disabled])');
@@ -765,12 +770,12 @@ server.listen(0, 'localhost', async () => {
     await page.click('[data-pick=pack]'); await page.waitForSelector('#ce-pickList .notice');
     ok((await text(page, '#ce-pickList')).includes('主題包是訂閱版功能'), '免費：主題包上鎖');
     await page.click('[data-pick=pool]'); await page.waitForSelector('#ce-pickList label');
-    ok((await page.$$('#ce-pickList label')).length === 100 && (await page.$$eval('#ce-lvlSel option', o => o.map(x => x.textContent).join(','))) === 'A1,A2,🔒 B1', '免費：公開句庫 A1 可用，B1 有鎖頭');
+    ok((await page.$$('#ce-pickList label')).length === BANK_N.A1 && (await page.$$eval('#ce-lvlSel option', o => o.map(x => x.textContent).join(','))) === 'A1,A2,🔒 B1', '免費：公開句庫 A1 可用，B1 有鎖頭');
     await page.selectOption('#ce-lvlSel', 'B1'); await page.waitForSelector('.modal.sub');
     ok(await page.$eval('#ce-lvlSel', s => s.value) === 'A1', '免費：選 B1 跳「建議訂閱」，等級維持 A1');
     await page.click('.modal.sub [data-m=close]');
     await page.selectOption('#ce-lvlSel', 'A2'); await page.waitForTimeout(300);
-    ok((await page.$$('#ce-pickList label')).length === 100 && !(await page.$('.modal.sub')), '免費：A2 可以選');
+    ok((await page.$$('#ce-pickList label')).length === BANK_N.A2 && !(await page.$('.modal.sub')), '免費：A2 可以選');
     await page.evaluate(() => __profesor.go('game/corre/sheet')); await page.waitForSelector('#cwsCard');   // 沒改東西，不會問
     ok((await text(page, '#cwsCard')).includes('學習單是訂閱功能') && !(await page.$('[data-act=cwsmake]')), '免費：學習單上鎖');
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
