@@ -203,7 +203,7 @@ server.listen(0, 'localhost', async () => {
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
 
   console.log('\n[E] 四種語言、手機寬度');
-  for(const [lang, w] of [['sc', '自定义字库'], ['es', 'Mis temas'], ['en', 'Custom word banks']]){
+  for(const [lang, w] of [['sc', '自订字库'], ['es', 'Mis temas'], ['en', 'Custom word banks']]){
     const { page, errors, ctx } = await open(browser, { q: '?dev=dragon', hash: '#/game/dragon/content', lang });
     await page.waitForSelector('#dragonCard [data-act=dgnew]');
     ok((await text(page, '#dragonCard')).includes(w), lang + '：卡片文字含「' + w + '」');
@@ -211,7 +211,7 @@ server.listen(0, 'localhost', async () => {
 
   console.log('\n[F] 說明頁：四種語言都有墨龍段落');
   { let r;
-    for(const [lang, w] of [['tc', '自訂字庫'], ['sc', '自定字库'], ['es', 'Bancos propios'], ['en', 'word banks']]){
+    for(const [lang, w] of [['tc', '自訂字庫'], ['sc', '自订字库'], ['es', 'Bancos propios'], ['en', 'word banks']]){
       r = await open(browser, { q: '?dev=dragon', hash: '#/game/dragon/help', lang }); await r.page.waitForSelector('#hDragon');
       ok((await text(r.page, '#hDragon')).includes(w) && (await text(r.page, '.gsw')).length > 0, lang + '：說明頁有墨龍段落與跳轉鈕');
       ok(await noOverflow(r.page), lang + '：說明頁沒有橫向捲動'); ok(r.errors.length === 0, lang + '：沒有頁面錯誤', r.errors); await r.ctx.close(); } }

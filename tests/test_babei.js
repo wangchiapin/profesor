@@ -94,7 +94,7 @@ server.listen(0, 'localhost', async () => {
 
   console.log('\n[A] 沒有 ?dev：把／被還沒開放，一般老師看到維修中');
   { const { page, errors, ctx } = await open(browser);
-    ok((await page.$$('.grow.faded')).length === 2, '首頁：把、被的卡片變淡（維修中）');
+    ok((await page.$$('.grow.faded')).length === 3, '首頁：把、被、天打雷劈的卡片變淡（維修中）');
     await page.click('.grow.faded .pill.fill'); await page.waitForTimeout(200);
     ok((await page.$eval('#toast', e => e.textContent)).includes('維修中'), '點卡片只出現「維修中」');
     await go(page, '#/game/ba/links');
