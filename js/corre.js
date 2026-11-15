@@ -23,7 +23,7 @@ const MAX_DECOY = 5, DECOY_LEN = 4;   // 每句干擾字：最多 5 個，每個
 const LIBS = ['https://cdn.jsdelivr.net/npm/opencc-js@1.4.1/dist/umd/full.js', 'https://cdn.jsdelivr.net/npm/pinyin-pro@3.20.0/dist/index.js'];
 // 讀音以教育部《重編國語辭典修訂本》為準。pinyin-pro 預設是大陸讀音，所以先放一份「台灣讀音例外表」（與教師頁相同）。
 const TW_PINYIN = {
-  '還是': 'hái shì', '還有': 'hái yǒu', '還要': 'hái yào', '還沒': 'hái méi', '還差': 'hái chà',
+  '還是': 'hái shì', '還有': 'hái yǒu', '還要': 'hái yào', '還沒': 'hái méi', '還差': 'hái chā',
   '嗎': 'ma', '誰': 'shéi', '幾': 'jǐ', '喔': 'ō', '唷': 'yō', '耶': 'ye', '啦': 'la', '囉': 'luo',
   '什麼': 'shén me', '謝謝': 'xiè xie', '麻煩': 'má fan', '我們': 'wǒ men', '你們': 'nǐ men',
   '東西': 'dōng xi', '朋友': 'péng yǒu', '覺得': 'jué de', '著': 'zhe', '只': 'zhǐ',

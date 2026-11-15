@@ -1,11 +1,11 @@
 // GoodTeacher 多音字規則（跟跑吧的句子管理工具 corre/manager 同一份資料與同一套判斷）。
-// 資料檔：https://wangchiapin.github.io/corre/manager/gt-readings.json（GoodTeacher 拼音字體 2026-10-13 版）。
+// 資料檔：https://wangchiapin.github.io/corre/manager/gt-readings.json（GoodTeacher 拼音字體 2026-11-15 版）。
 // 把／被「自己寫句子」用它幫每個詞配讀音；讀不到資料就丟錯，不退回別的讀音（讀音一律照 GoodTeacher）。
 (function(){
 'use strict';
 const URL_GT = 'https://wangchiapin.github.io/corre/manager/gt-readings.json';
 // GoodTeacher 規則還沒涵蓋的詞，維持原讀音（同句子管理工具）
-const GT_EXC = new Set(['東西', '幾乎', '寧可', '動不動', '為', '鑰匙', '當真']);
+const GT_EXC = new Set(['東西', '動不動', '為', '當真']);
 const HANZI_RE = /[㐀-鿿]/;
 let GT = null, readyP = null;
 function ready(){
