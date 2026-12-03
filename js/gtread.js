@@ -1,6 +1,6 @@
 // GoodTeacher 多音字規則（跟跑吧的句子管理工具 corre/manager 同一份資料與同一套判斷）。
-// 資料檔：https://wangchiapin.github.io/corre/manager/gt-readings.json（GoodTeacher 拼音字體 2026-11-15 版）。
-// 把／被「自己寫句子」用它幫每個詞配讀音；讀不到資料就丟錯，不退回別的讀音（讀音一律照 GoodTeacher）。
+// 資料檔：https://wangchiapin.github.io/corre/manager/gt-readings.json（由 game-kit bank/build_gt_json.js 產生）。
+// 跑吧自訂句庫、墨龍自訂主題、色數學習單、把／被「自己寫句子」都用它配讀音；讀不到資料就丟錯，不退回別的讀音（讀音一律照 GoodTeacher）。
 (function(){
 'use strict';
 const URL_GT = 'https://wangchiapin.github.io/corre/manager/gt-readings.json';

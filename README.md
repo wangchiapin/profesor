@@ -195,3 +195,8 @@ node tests/test_dragon.js [截圖資料夾]   # 墨龍（需 CORRE_LIBS，遊戲
 - 常數集中在 `data.js` 的 `ADM`；各處用 `DATA.MAX_CLASSES`、`DRAGON.MAX_T/MAX_W/MAX_SETS`、`CORRE.PRO_SLOTS` 等 getter 讀取。
 - Firestore 規則不用改：規則的 `isAdmin()`＋全域 admin 規則本來就讓管理員寫入不受限。學生端寫入（class_scores、class_plays）與讀取付費句庫看的是**老師的 `site_plans/{uid}`**，所以管理員要有一筆長期有效的方案文件（plan `pro`，expiresAt 設很遠，如 2099）。
 - 遊戲端（跑吧、墨龍、把、被）也放寬：自訂句子 300、圖片代碼 1～9、墨龍主題／單字上限。
+
+## 讀音（2026-12-03，版本 7-58）
+- 老師中心所有自動產生的拼音（跑吧自訂句庫的「自動產生／批次匯入」、墨龍自訂主題、色數學習單、把／被自己寫句子）一律套 GoodTeacher 規則（`js/gtread.js`）。規則讀不到就顯示錯誤，不用別的讀音。
+- 規則檔是 `corre/manager/gt-readings.json`，由 game-kit `bank/build_gt_json.js` 產生；game-kit 的 `bank/gt/tools/regen_all.sh` 會一起更新，改完要推 corre。
+- 已經存好的句庫、主題不會自動改（墨龍重新產生時也保留原本的拼音）。

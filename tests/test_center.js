@@ -77,6 +77,7 @@ async function open(browser, { seedOpt, user = TEACH, ls = {}, hash = '' } = {})
   await page.route('**/*', r => {
     const u = r.request().url();
     if(u.startsWith('http://localhost')) return r.continue();
+    if(u === 'https://wangchiapin.github.io/corre/manager/gt-readings.json'){ if(global.GT_FAIL) return r.fulfill({ status: 500, body: '' }); const f = path.join(CORRE_DIR, 'manager', 'gt-readings.json'); return fs.existsSync(f) ? r.fulfill({ status: 200, contentType: 'application/json', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' }); }
     if(u.includes('gstatic.com/firebasejs')) return r.fulfill({ status: 200, contentType: 'application/javascript', body: '' });
     if(LIBS && u.includes('cdn.jsdelivr.net/npm/opencc-js')) return r.fulfill({ status: 200, contentType: 'application/javascript', body: LIBS.opencc });
     if(LIBS && u.includes('cdn.jsdelivr.net/npm/pinyin-pro')) return r.fulfill({ status: 200, contentType: 'application/javascript', body: LIBS.pinyin });
@@ -597,6 +598,16 @@ server.listen(0, 'localhost', async () => {
       ok(rows.length === 6 && rows[5][1] === '苹果' && rows[5][2] === 'píng guǒ', '自動產生：簡體、台灣拼音', rows);
       ok(rows[1][2] === 'bú' && rows[3][2] === 'yí', '「不」「一」變調', rows.map(r => r[2]));
       ok(await page.inputValue('#ce-en') === '[en] 我不要一个苹果', '英文留空 → 自動翻譯');
+      // 讀音一律照 GoodTeacher：這些詞固定檢查（之後改規則要跟著更新）
+      const GT_CASES = [['我們 坐 火車', 'wǒ men|zuò|huǒ chē'], ['你 還 好 嗎', 'nǐ|hái|hǎo|ma'], ['他 跑 得 很 快', 'tā|pǎo|de|hěn|kuài'], ['銀行', 'yín háng'], ['下載', 'xià zǎi'], ['掙錢', 'zhèng qián'], ['剝削', 'bō xuè'], ['煞車', 'shā chē'], ['著急', 'zhāo jí'], ['店鋪', 'diàn pù'], ['牛仔褲', 'niú zǎi kù'], ['崗位', 'gǎng wèi'], ['阿嬤', 'ā mà'], ['東西', 'dōng xi'], ['他 為 家人 工作', 'tā|wèi|jiā rén|gōng zuò'], ['我 不 要 一 個', 'wǒ|bú|yào|yí|ge']];
+      const got = await page.evaluate(async cs => { await CORRE.ready(); const out = []; for(const c of cs) out.push(CORRE.makeTokens(c[0]).pinyin.join('|')); return { out, one: await CORRE.pinyinOf('火車') }; }, GT_CASES);
+      GT_CASES.forEach((c, i) => ok(got.out[i] === c[1], '批次匯入讀音照 GoodTeacher：' + c[0] + ' → ' + c[1], got.out[i]));
+      ok(got.one === 'huǒ chē', '墨龍主題／色數用的單詞拼音也照 GoodTeacher', got.one);
+      await page.fill('#ce-sent', '他 跑 得 很 快'); await page.fill('#ce-esTop', 'x'); await page.fill('#ce-enTop', 'x');
+      await page.click('#ce-gen'); await page.waitForFunction(() => [...document.querySelectorAll('#ce-tokens .tk input')].some(i => i.value === '快'));
+      ok((await page.$$eval('#ce-tokens .tk', r => r.map(x => x.querySelectorAll('input')[2].value))).join('|') === 'tā|pǎo|de|hěn|kuài', '「自動產生」按鈕讀音照 GoodTeacher');
+      await page.fill('#ce-sent', '我 不 要 一 個 蘋果'); await page.fill('#ce-esTop', 'No quiero una manzana.'); await page.fill('#ce-enTop', '');
+      await page.click('#ce-gen'); await page.waitForFunction(() => [...document.querySelectorAll('#ce-tokens .tk input')].some(i => i.value === '蘋果'));
       await page.click('#ce-addSent'); await page.waitForTimeout(50);
     }else{
       await page.evaluate(() => { document.getElementById('ce-preview').hidden = false; });
@@ -1138,7 +1149,7 @@ server.listen(0, 'localhost', async () => {
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
   { // 中心的版本號
     const ix = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-    ok(!/\?v=(5-4|6-1|6-2|6-3|6-4|6-5|6-6|6-7|6-8|7-1|7-2|7-3|7-4|7-5|7-6|7-7|7-8|7-9|7-10|7-11|7-12|7-13|7-14|7-15|7-16|7-17|7-18|7-19|7-20|7-21|7-22|7-23|7-24|7-25|7-26|7-27|7-28|7-29|7-30|7-31|7-32|7-33|7-34|7-35|7-36|7-37|7-38|7-39|7-40|7-41|7-42|7-43|7-44|7-45|7-46|7-47|7-48|7-49|7-50|7-51|7-52|7-53|7-54|7-55|7-56)\b/.test(ix) && (ix.match(/\?v=7-57/g) || []).length >= 12 && ix.includes('js/help.js?v=7-57') && ix.includes('js/pubbank.js?v=7-57') && ix.includes('js/rayo.js?v=7-57') && ix.includes('js/rayo-ws.js?v=7-57'), 'index.html 的 css／js 都改成 ?v=7-57（含 help.js、pubbank.js、rayo.js）'); }
+    ok(!/\?v=(5-4|6-1|6-2|6-3|6-4|6-5|6-6|6-7|6-8|7-1|7-2|7-3|7-4|7-5|7-6|7-7|7-8|7-9|7-10|7-11|7-12|7-13|7-14|7-15|7-16|7-17|7-18|7-19|7-20|7-21|7-22|7-23|7-24|7-25|7-26|7-27|7-28|7-29|7-30|7-31|7-32|7-33|7-34|7-35|7-36|7-37|7-38|7-39|7-40|7-41|7-42|7-43|7-44|7-45|7-46|7-47|7-48|7-49|7-50|7-51|7-52|7-53|7-54|7-55|7-56)\b/.test(ix) && (ix.match(/\?v=7-58/g) || []).length >= 12 && ix.includes('js/help.js?v=7-58') && ix.includes('js/pubbank.js?v=7-58') && ix.includes('js/rayo.js?v=7-58') && ix.includes('js/rayo-ws.js?v=7-58'), 'index.html 的 css／js 都改成 ?v=7-58（含 help.js、pubbank.js、rayo.js）'); }
   { // 第 4 批：說明頁四語都提到 🚩 題目回報
     const hs = fs.readFileSync(path.join(ROOT, 'js/help.js'), 'utf8');
     ok((hs.match(/🚩/g) || []).length === 4 && hs.includes('這題怪怪的') && hs.includes('这题怪怪的') && hs.includes('Algo raro en esta pregunta') && hs.includes("Something's off here"), '說明頁四語都有「🚩 這題怪怪的」'); }
@@ -1572,6 +1583,18 @@ server.listen(0, 'localhost', async () => {
   }
 
 
+  if(LIBS){
+    console.log('\n[GT] 讀音規則讀不到：不產生、顯示錯誤，不用別的讀音');
+    global.GT_FAIL = true;
+    const { page, ctx } = await open(browser, { ls: { profesorLang: 'tc' }, hash: '#/game/corre/content' });
+    await page.waitForSelector('[data-act=bankedit]'); await page.click('[data-act=bankedit]'); await etab(page, 'add', 'one');
+    await page.fill('#ce-sent', '火車'); await page.fill('#ce-esTop', 'tren'); await page.click('#ce-gen');
+    await page.waitForFunction(() => /載入失敗/.test(document.getElementById('ce-genSt').textContent));
+    ok(await page.$eval('#ce-preview', e => e.hidden), '讀不到 GoodTeacher 規則：不顯示拼音結果');
+    global.GT_FAIL = false;
+    await page.click('#ce-gen'); await page.waitForSelector('#ce-preview:not([hidden])');
+    ok(true, '網路恢復後再按一次就成功'); await ctx.close();
+  }
   await browser.close(); server.close();
   console.log(`\n通過 ${pass}，失敗 ${fail}`); process.exit(fail ? 1 : 0);
 });

@@ -21,7 +21,8 @@ const MAX_DECOY = 5, DECOY_LEN = 4;   // 每句干擾字：最多 5 個，每個
 
 // ================= 繁簡轉換與拼音（台灣讀音）：兩個函式庫只在編輯器裡用到，第一次用時才載入 =================
 const LIBS = ['https://cdn.jsdelivr.net/npm/opencc-js@1.4.1/dist/umd/full.js', 'https://cdn.jsdelivr.net/npm/pinyin-pro@3.20.0/dist/index.js'];
-// 讀音以教育部《重編國語辭典修訂本》為準。pinyin-pro 預設是大陸讀音，所以先放一份「台灣讀音例外表」（與教師頁相同）。
+// 讀音一律照 GoodTeacher：pinyin-pro＋下面的台灣讀音例外表只是底稿，最後都用 GoodTeacher 多音字規則（js/gtread.js 的 GTR）校正。
+// GoodTeacher 規則讀不到就丟錯，不退回底稿讀音。
 const TW_PINYIN = {
   '還是': 'hái shì', '還有': 'hái yǒu', '還要': 'hái yào', '還沒': 'hái méi', '還差': 'hái chā',
   '嗎': 'ma', '誰': 'shéi', '幾': 'jǐ', '喔': 'ō', '唷': 'yō', '耶': 'ye', '啦': 'la', '囉': 'luo',
@@ -35,12 +36,14 @@ const TW_PINYIN = {
   '睡覺': 'shuì jiào', '公車': 'gōng chē', '公車站': 'gōng chē zhàn', '休息': 'xiū xí', '衣服': 'yī fú',
   '意思': 'yì si', '媽媽': 'mā ma', '對不起': 'duì bu qǐ', '有空': 'yǒu kòng', '便宜': 'pián yí'
 };
-const TW_WHOLE_CELL = { '和': 'hàn', '了': 'le' };   // 整格只有這一個字時才套用
+const TW_WHOLE_CELL = { '和': 'hàn', '了': 'le', '為': 'wèi' };   // 整格只有這一個字時才套用
 let libsP = null;
 function loadLibs(){
-  if(window.OpenCC && window.pinyinPro) return Promise.resolve();
+  return Promise.all([loadConvLibs(), GTR.ready().catch(e => { console.error(e); throw new Error(tr('libFail')); })]).then(() => {});
+}
+function loadConvLibs(){
   if(!libsP){
-    libsP = Promise.all(LIBS.map(src => new Promise((res, rej) => {
+    libsP = Promise.all(LIBS.map(src => (src.includes('opencc') ? window.OpenCC : window.pinyinPro) ? Promise.resolve() : new Promise((res, rej) => {
       const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error(tr('libFail')));
       document.head.appendChild(s);
     }))).then(() => {
@@ -85,10 +88,12 @@ function fixYiBu(trad, arr){
     return nt === 4 ? 'yí' : 'yì';
   });
 }
+// 一句話的逐詞拼音：底稿（例外表、一／不變調）→ 整句套 GoodTeacher 規則。呼叫前要先 await loadLibs()
+const pinyinList = (trad, simp) => GTR.apply(trad, fixYiBu(trad, trad.map((t, i) => toPinyinTW(t, simp[i]))));
 function makeTokens(raw){
   const trad = raw.trim().split(/\s+/).filter(Boolean);
   const simp = trad.map(t => toSimplified(t));
-  return { trad, simp, pinyin: fixYiBu(trad, trad.map((t, i) => toPinyinTW(t, simp[i]))) };
+  return { trad, simp, pinyin: pinyinList(trad, simp) };
 }
 const countHan = arr => Array.from((arr || []).join('')).filter(c => HAS_HAN.test(c)).length;
 const keyOf = trad => (trad || []).join('');
@@ -318,7 +323,7 @@ async function runGenerate(){
   try{
     await loadLibs();
     const simp = trad.map(t => toSimplified(t));
-    const py = fixYiBu(trad, trad.map((t, i) => toPinyinTW(t, simp[i])));
+    const py = pinyinList(trad, simp);
     let es = $('esTop').value.trim(), en = $('enTop').value.trim(), auto = false, enFailed = false;
     if(!es){ setSt(st, tr('genTranslating')); es = await translateZh(simp.join(''), 'es'); $('esTop').value = es; auto = true; }
     if(!en){ try{ en = await translateZh(simp.join(''), 'en'); $('enTop').value = en; auto = true; }catch(e){ enFailed = true; } }
@@ -924,7 +929,7 @@ async function makeWorksheet(data, opt){
 
 // 色數自訂顏色用：一段中文 → 台灣讀音拼音（例：米白 → mǐ bái）
 async function simpOf(text){ await loadLibs(); return toSimplified(String(text || '')); }
-async function pinyinOf(text){ await loadLibs(); const t = String(text || '').trim(); return t ? toPinyinTW(t, toSimplified(t)).trim() : ''; }
+async function pinyinOf(text){ await loadLibs(); const t = String(text || '').trim(); return t ? GTR.apply([t], [toPinyinTW(t, toSimplified(t)).trim()])[0] : ''; }
 window.CORRE = { simpOf, buildPdf, pinyinOf, tr, open, close, mount, capture, isDirty, summary, paused, remove, bankName, bankOf, qrCanvas, makeWorksheet,
   FREE_SLOTS, get PRO_SLOTS(){ return adm() ? window.DATA.ADM.bank : PRO_SLOTS; }, MAX_CHARS, ZY, _toneFix: fixYiBu, ready: loadLibs, makeTokens };
 })();
