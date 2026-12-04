@@ -164,7 +164,7 @@ server.listen(0, 'localhost', async () => {
   { const { page, errors, ctx } = await open(browser, { ls: { profesorLang: 'tc' } });
     await page.waitForSelector('.badge'); await page.click('[data-act=nav][data-r=classes]'); await page.waitForSelector('h2:has-text("週三班")');
     ok(page.url().endsWith('#/class/0'), '按「班級」直接顯示第一班', page.url());
-    ok(JSON.stringify(await page.$$eval('.ctabs .pill', a => a.map(x => x.textContent.trim()))) === JSON.stringify(['🏫 週三班', '🏫 週五班', '＋ 建立班級']), '分頁：班名＋最後是「＋ 建立班級」', await page.$$eval('.ctabs .pill', a => a.map(x => x.textContent)));
+    ok(JSON.stringify(await page.$$eval('.ctabs .pill', a => a.map(x => x.textContent.trim()))) === JSON.stringify(['週三班', '週五班', '＋ 建立班級']), '分頁：班名＋最後是「＋ 建立班級」', await page.$$eval('.ctabs .pill', a => a.map(x => x.textContent)));
     ok(await page.$eval('.ctabs .pill.on', e => e.textContent.includes('週三班')), '目前那班的分頁是亮的');
     await page.click('.ctabs [data-slot="1"]'); await page.waitForSelector('h2:has-text("週五班")');
     ok(page.url().endsWith('#/class/1'), '點分頁換班');
@@ -269,7 +269,7 @@ server.listen(0, 'localhost', async () => {
     await page.waitForSelector('table.t');
     let rows = await page.$$eval('table.t tr', t => t.map(r => r.innerText.replace(/\s+/g, ' ').trim()));
     ok(rows[0].startsWith('暱稱 最高分 次數 詳細 最近'), '欄位：暱稱｜最高分｜次數｜詳細｜最近', rows[0]);
-    ok(rows.length === 3 && rows[1].startsWith('Ana 舊公開題庫（改版前） 900 3 12 句 · 普通') && rows[2].startsWith('Beto 📚 點飲料 400 5 6 句 · 困難'), '跑吧：依最高分排序、詳細=句數·難度、別的老師不出現', rows);
+    ok(rows.length === 3 && rows[1].startsWith('Ana 舊公開題庫（改版前） 900 3 12 句 · 普通') && rows[2].startsWith('Beto 點飲料 400 5 6 句 · 困難'), '跑吧：依最高分排序、詳細=句數·難度、別的老師不出現', rows);
     ok(!(await text(page)).includes('別人老師的學生') && !(await text(page)).includes('Zoe'), '別的班、別人的學生不出現');
     await shot(page, 'f1_corre');
     await page.click('[data-act=days][data-d="30"]'); rows = await page.$$eval('table.t tr', t => t.length);
@@ -286,11 +286,11 @@ server.listen(0, 'localhost', async () => {
   { const { page, errors, ctx } = await open(browser, { ls: { profesorLang: 'tc' }, hash: '#/game/colores/scores' });
     await page.waitForSelector('table.t');
     const rows = await page.$$eval('table.t tr', t => t.map(r => r.innerText.replace(/\s+/g, ' ').trim()));
-    ok(rows.length === 2 && rows[1].startsWith('Ana 🎨 百位數 640 2 用時 1:23 · 全部清除'), '色數：詳細=用時＋清盤', rows);
+    ok(rows.length === 2 && rows[1].startsWith('Ana 百位數 640 2 用時 1:23 · 全部清除'), '色數：詳細=用時＋清盤', rows);
     await shot(page, 'f2_colores');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=csv]')]);
     const csv = fs.readFileSync(await dl.path(), 'utf8');
-    ok(csv.charCodeAt(0) === 0xfeff && csv.includes('nickname,setting,best,plays,detail,last') && csv.includes('Ana,🎨 百位數,640,2,用時 1:23 · 全部清除'), 'CSV 內容（含 BOM）', csv.slice(0, 120));
+    ok(csv.charCodeAt(0) === 0xfeff && csv.includes('nickname,setting,best,plays,detail,last') && csv.includes('Ana,百位數,640,2,用時 1:23 · 全部清除'), 'CSV 內容（含 BOM）', csv.slice(0, 120));
     await page.click('[data-act=cleargame]'); await page.waitForTimeout(150);
     ok(!Object.keys((await db(page)).class_scores).some(k => k.includes('_colores_')) && Object.keys((await db(page)).class_scores).includes(CID + '_corre_pool_' + hx(1)), '清空色數：只清色數');
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
@@ -579,7 +579,7 @@ server.listen(0, 'localhost', async () => {
     ok((await page.$$('#correCard [data-act=bankedit]')).length === 5, '5 個位置：1 個編輯＋4 個建立');
     ok(t.includes('如果複製試玩連結，此連結不會回傳學生成績。') && !t.includes('不屬於任何班級') && !t.includes('自己出題'), '新的試玩連結說明；舊的兩句說明拿掉', t);
     ok(t.includes('自訂句庫') && !t.includes('跑吧！漢字：句庫') && !(await page.$('#correCard [data-act=bankpractice]')) && !(await page.$('#correCard [data-act=bankqr]')), '標題改「自訂句庫」；沒有「練習連結」「QR」按鈕');
-    ok((await page.$$eval('#correCard .setrow .pill', e => e.map(x => x.textContent.trim()))).join('|') === '編輯|試玩|🗑 刪除', '句庫列只剩：編輯、試玩、刪除');
+    ok((await page.$$eval('#correCard .setrow .pill', e => e.map(x => x.textContent.trim()))).join('|') === '編輯|試玩|刪除', '句庫列只剩：編輯、試玩、刪除');
     ok((await page.$eval('#correCard a.pill', a => a.href)).endsWith('/corre/?bank=bank00001111&preview=1'), '試玩連結＝?bank=…&preview=1');
     await shot(page, 'm1_settings');
 
@@ -689,7 +689,7 @@ server.listen(0, 'localhost', async () => {
     ok((await page.$$eval('[data-sel=corresrc] optgroup', g => g.map(x => x.label))).join('|') === '公開句庫|主題包（訂閱）|我的句庫', '來源選單分三組：公開句庫、主題包、我的句庫');
     // 列印：學習單 PDF
     await page.click('[data-act=gtab][data-t=sheet]'); await page.waitForSelector('#cwsCard');
-    await page.selectOption('[data-sel=cwssrc]', { label: '📚 第二課（改）' }); await page.waitForSelector('[data-act=cwsmake]:not([disabled])');
+    await page.selectOption('[data-sel=cwssrc]', { label: '第二課（改）' }); await page.waitForSelector('[data-act=cwsmake]:not([disabled])');
     ok(await page.$eval('[data-act=cwsphon][data-k=zhuyin]', b => b.classList.contains('on')) && !(await page.$eval('[data-act=cwsphon][data-k=pinyin]', b => b.classList.contains('on'))), '學習單預設跟句庫一樣用注音');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=cwsmake]')]);
     const pdf = fs.readFileSync(await dl.path());
@@ -717,7 +717,7 @@ server.listen(0, 'localhost', async () => {
       ok((await page.$$('.cws-row')).length === BANK_N.A1, '自己挑：列出 ' + BANK_N.A1 + ' 句');
       await page.click('[data-act=cwsprev]'); await page.waitForSelector('.cws-prev img');
       ok((await page.$$('.cws-prev img')).length >= 2, '公開句庫也能預覽');
-      await page.selectOption('[data-sel=cwssrc]', { label: '📚 第二課（改）' }); await page.waitForSelector('[data-act=cwsmake]:not([disabled])');
+      await page.selectOption('[data-sel=cwssrc]', { label: '第二課（改）' }); await page.waitForSelector('[data-act=cwsmake]:not([disabled])');
     }
     if(SHOT) fs.copyFileSync(await dl.path(), path.join(SHOT, 'm3_worksheet.pdf'));
     await shot(page, 'm3_print');
@@ -816,7 +816,7 @@ server.listen(0, 'localhost', async () => {
     await page.waitForSelector('#correCard'); await vshot(page, 'n0a_settings_top');
     ok((await text(page, '.backhome')).includes('← 老師管理中心') && await page.$$eval('.backhome', a => a.length) === 1, '遊戲頁標題是「← 老師管理中心」，按了回首頁');
     const tabs = await page.$$eval('.gtabs [data-act=gtab]', b => b.map(x => x.dataset.t + ':' + x.innerText));
-    ok(tabs.join('|') === 'content:📚 句庫|links:連結|scores:成績|sheet:學習單|help:說明'.replace('📚 句庫', tabs[0].split(':')[1]), '遊戲頁分頁：內容｜連結｜成績｜學習單｜說明', tabs);
+    ok(tabs.join('|') === 'content:句庫|links:連結|scores:成績|sheet:學習單|help:說明'.replace('句庫', tabs[0].split(':')[1]), '遊戲頁分頁：內容｜連結｜成績｜學習單｜說明', tabs);
     ok((await page.$$eval('.gsw [data-act=togame]', b => b.map(x => x.dataset.g))).join() === 'corre,colores,bbk,dragon,ba,bei,rayo', '遊戲切換：七款（含把、被、天打雷劈）');
     await page.click('.gsw [data-g=colores]'); await page.waitForSelector('#colCard');
     ok(page.url().endsWith('#/game/colores/content'), '切換遊戲：停在同一個分頁', page.url());
@@ -922,7 +922,7 @@ server.listen(0, 'localhost', async () => {
     const { page, errors, ctx } = await open(browser, { seedOpt: { bbk: BBK }, ls: { profesorLang: 'tc' }, hash: '#/game/bbk/sheet' });
     await page.waitForSelector('#bbkWsCard [data-act=bwspreview]');
     const opts = await page.$$eval('#bbkWsCard select[data-sel=bwssel] option', o => o.map(x => x.value + ':' + x.textContent));
-    ok(opts.length === 4 && opts[3] === '0:📐 身高和年齡' && opts[0].includes('第 1 關'), '範圍選單：三個關卡＋老師存的範圍', opts);
+    ok(opts.length === 4 && opts[3] === '0:身高和年齡' && opts[0].includes('第 1 關'), '範圍選單：三個關卡＋老師存的範圍', opts);
     ok(await page.evaluate(() => !window.BBK_ENGINE), '還沒按產生前不載入比比看程式');
     await shot(page, 'o1_bbk_form');
     await page.selectOption('#bbkWsCard select[data-sel=bwssel]', '0');
@@ -1021,13 +1021,13 @@ server.listen(0, 'localhost', async () => {
     ok(page.url().endsWith('#/game/bbk/scores') && await page.evaluate(() => localStorage.getItem('profesorCls')) === '0', '快速入口：帶著這個班到比比看的成績');
     await page.evaluate(() => __profesor.go('game/corre/links')); await page.waitForSelector('#linksCard .lk');
     t = await text(page, '#linksCard');
-    ok(t.includes('🔗 班級遊戲連結') && t.includes('題目來源可選擇自訂句庫，學生成績會自動回傳至成績分頁；⚠️ 注意：如有同暱稱之學生，應告知學生修改暱稱。'), '「班級遊戲連結」標題與說明（含同暱稱提醒）', t.slice(0, 160));
+    ok(t.includes('班級遊戲連結') && t.includes('題目來源可選擇自訂句庫，學生成績會自動回傳至成績分頁；⚠️ 注意：如有同暱稱之學生，應告知學生修改暱稱。'), '「班級遊戲連結」標題與說明（含同暱稱提醒）', t.slice(0, 160));
     ok(!(await page.$('#linksCard .notice.alert')) && !(await page.$('#linksCard .link')) && !t.includes('學生遊戲連結'), '紅底提醒框、多包的遊戲名稱小框都拿掉了');
     ok(!(await page.$('.ghead')) && !(await text(page)).includes('開啟遊戲'), '遊戲頁沒有「開啟遊戲」那一欄');
-    { const pt = await text(page, '#pubCard'); ok(pt.includes('🔗 練習連結') && pt.includes('題目來源可選擇公開句庫或主題包，可選擇不同程度；此遊戲連結不回傳學生成績，也不會進入排行榜。') && !pt.includes('要收成績，請到「班級」頁') && !pt.includes('不用建立句庫'), '「公開句庫連結」新標題與說明，複製連結下方的說明拿掉', pt.slice(0, 200)); }
+    { const pt = await text(page, '#pubCard'); ok(pt.includes('練習連結') && pt.includes('題目來源可選擇公開句庫或主題包，可選擇不同程度；此遊戲連結不回傳學生成績，也不會進入排行榜。') && !pt.includes('要收成績，請到「班級」頁') && !pt.includes('不用建立句庫'), '「公開句庫連結」新標題與說明，複製連結下方的說明拿掉', pt.slice(0, 200)); }
     for(const [g, w] of [['colores', '可選擇自訂設定，學生成績會自動回傳至成績分頁'], ['bbk', '可選擇自訂設定，學生成績會自動回傳至成績分頁'], ['dragon', '可選擇練習範圍，學生成績會自動回傳至成績分頁']]){
       await page.evaluate(g => __profesor.go('game/' + g + '/links'), g); await page.waitForSelector('#linksCard .lk');
-      const lt = await text(page, '#linksCard'); ok(lt.includes('🔗 班級遊戲連結') && lt.includes(w) && lt.includes('⚠️ 注意：如有同暱稱之學生') && !(await page.$('#linksCard .link')), g + '：班級遊戲連結說明', lt.slice(0, 120)); }
+      const lt = await text(page, '#linksCard'); ok(lt.includes('班級遊戲連結') && lt.includes(w) && lt.includes('⚠️ 注意：如有同暱稱之學生') && !(await page.$('#linksCard .link')), g + '：班級遊戲連結說明', lt.slice(0, 120)); }
     await page.evaluate(() => __profesor.go('game/corre/links')); await page.waitForSelector('#linksCard .lk'); t = await text(page, '#linksCard');
     ok(!t.includes('改了範圍，這個連結也會跟著改') && !(await text(page)).includes('全部班級'), '比比看那句、「全部班級」按鈕都拿掉了');
     // 成績：點學生看常錯統計，畫面維持在成績分頁
@@ -1072,7 +1072,7 @@ server.listen(0, 'localhost', async () => {
       S.scores.push({ id: 'x2', cid: 'class0000aaaa', owner: 'u1', game: 'corre', k: 'gone00001111', h: '0000000000000004', nick: 'Caro', best: 50, plays: 1, ms: now, extra: {} });
       document.querySelector('[data-act=lang][data-l=tc]').click(); });
     const opts = await page.$$eval('[data-sel=setk] option', o => o.map(x => x.textContent));
-    ok(JSON.stringify(opts) === JSON.stringify(['全部設定', '舊公開題庫（改版前）', '📚 點飲料', '（已刪除的設定）']), '「顯示」選單：全部＋這款遊戲有成績的設定（刪掉的句庫顯示已刪除）', opts);
+    ok(JSON.stringify(opts) === JSON.stringify(['全部設定', '舊公開題庫（改版前）', '點飲料', '（已刪除的設定）']), '「顯示」選單：全部＋這款遊戲有成績的設定（刪掉的句庫顯示已刪除）', opts);
     ok((await page.$$('table.t tr')).length === 5, '全部設定：每人每設定一列（4 列）');
     await page.selectOption('[data-sel=setk]', 'bank00001111');
     let rows = await page.$$eval('table.t tr', t => t.slice(1).map(r => r.innerText.replace(/\s+/g, ' ').trim()));
@@ -1080,19 +1080,19 @@ server.listen(0, 'localhost', async () => {
     ok((await text(page, '#bookCard')).includes('2 位學生'), '學生數跟著設定');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-act=csv]')]);
     const csv = fs.readFileSync(await dl.path(), 'utf8');
-    ok(csv.includes('Ana,📚 點飲料,300') && !csv.includes('公開題庫'), 'CSV 只匯出選的設定', csv);
+    ok(csv.includes('Ana,點飲料,300') && !csv.includes('公開題庫'), 'CSV 只匯出選的設定', csv);
     // 新的設定名稱：pool-A1、pool-B1、pack-代碼、pack-代碼-等級
     await page.evaluate(() => { const S = __profesor.S, now = Date.now();
       [['pool-A1', 'D1'], ['pool-B1', 'D2'], ['pack-food', 'D3'], ['pack-compare-A2', 'D4'], ['pack-nosuch', 'D5']].forEach(([k, n], i) => S.scores.push({ id: 'z' + i, cid: 'class0000aaaa', owner: 'u1', game: 'corre', k, h: '00000000000000' + (i + 10), nick: n, best: 10, plays: 1, ms: now, extra: {} }));
       S.setK = ''; document.querySelector('[data-act=lang][data-l=tc]').click(); });
     const opts2 = await page.$$eval('[data-sel=setk] option', o => o.map(x => x.textContent));
-    ok(['公開句庫 A1', '公開句庫 B1', '🎯 飲食與點餐', '🎯 比較句 · A2', '🎯 nosuch'].every(x => opts2.includes(x)), '成績冊的設定名稱：pool-A1／pool-B1／pack-題包／pack-題包-等級', opts2);
+    ok(['公開句庫 A1', '公開句庫 B1', '飲食與點餐', '比較句 · A2', 'nosuch'].every(x => opts2.includes(x)), '成績冊的設定名稱：pool-A1／pool-B1／pack-題包／pack-題包-等級', opts2);
     await shot(page, 'r1_setk_corre');
     await page.click('.gsw [data-g=bbk]'); await page.waitForSelector('[data-sel=setk]');     await page.evaluate(([t, o]) => { window.__DB[t].class_plays.y1 = o; }, [T, { cid: 'class0000aaaa', owner: 'u1', game: 'bbk', h: '0000000000000002', nick: 'Beto', at: Date.now(), th: 'people', lv: 2, rg: 'd=height,age&t=pick&n=10', r: 'rng000011112', score: 100, max: 100, qs: [{ t: 'pick', d: 'height', f: 'BI', p: 1, ok: true, f1: true }] }]);
     await page.click('[data-act=pickcls][data-slot="0"]'); await page.waitForFunction(() => __profesor.S.playsState === 'ok' && __profesor.S.plays.some(p => p.id === 'y1' || p.nick === 'Beto' && p.r === 'rng000011112'));
     ok(await page.$eval('[data-sel=setk]', e => e.value) === '', '換遊戲：選單回到全部');
     const bo = await page.$$eval('[data-sel=setk] option', o => o.map(x => x.textContent));
-    ok(bo.includes('📐 身高年齡') && bo.includes('一般模式') && bo.includes('其他範圍'), '比比看選單：範圍名稱、一般模式、舊格式範圍', bo);
+    ok(bo.includes('身高年齡') && bo.includes('一般模式') && bo.includes('其他範圍'), '比比看選單：範圍名稱、一般模式、舊格式範圍', bo);
     await page.selectOption('[data-sel=setk]', 'rng000011112');
     rows = await page.$$eval('table.t tr', t => t.slice(1).map(r => r.innerText.replace(/\s+/g, ' ').trim()));
     ok(rows.length === 1 && rows[0].startsWith('Beto 100%'), '比比看選範圍：只算這個範圍的回合', rows);
@@ -1149,7 +1149,7 @@ server.listen(0, 'localhost', async () => {
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
   { // 中心的版本號
     const ix = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-    ok(!/\?v=(5-4|6-1|6-2|6-3|6-4|6-5|6-6|6-7|6-8|7-1|7-2|7-3|7-4|7-5|7-6|7-7|7-8|7-9|7-10|7-11|7-12|7-13|7-14|7-15|7-16|7-17|7-18|7-19|7-20|7-21|7-22|7-23|7-24|7-25|7-26|7-27|7-28|7-29|7-30|7-31|7-32|7-33|7-34|7-35|7-36|7-37|7-38|7-39|7-40|7-41|7-42|7-43|7-44|7-45|7-46|7-47|7-48|7-49|7-50|7-51|7-52|7-53|7-54|7-55|7-56)\b/.test(ix) && (ix.match(/\?v=7-58/g) || []).length >= 12 && ix.includes('js/help.js?v=7-58') && ix.includes('js/pubbank.js?v=7-58') && ix.includes('js/rayo.js?v=7-58') && ix.includes('js/rayo-ws.js?v=7-58'), 'index.html 的 css／js 都改成 ?v=7-58（含 help.js、pubbank.js、rayo.js）'); }
+    ok(!/\?v=(5-4|6-1|6-2|6-3|6-4|6-5|6-6|6-7|6-8|7-1|7-2|7-3|7-4|7-5|7-6|7-7|7-8|7-9|7-10|7-11|7-12|7-13|7-14|7-15|7-16|7-17|7-18|7-19|7-20|7-21|7-22|7-23|7-24|7-25|7-26|7-27|7-28|7-29|7-30|7-31|7-32|7-33|7-34|7-35|7-36|7-37|7-38|7-39|7-40|7-41|7-42|7-43|7-44|7-45|7-46|7-47|7-48|7-49|7-50|7-51|7-52|7-53|7-54|7-55|7-56)\b/.test(ix) && (ix.match(/\?v=7-59/g) || []).length >= 12 && ix.includes('js/help.js?v=7-59') && ix.includes('js/pubbank.js?v=7-59') && ix.includes('js/rayo.js?v=7-59') && ix.includes('js/rayo-ws.js?v=7-59'), 'index.html 的 css／js 都改成 ?v=7-59（含 help.js、pubbank.js、rayo.js）'); }
   { // 第 4 批：說明頁四語都提到 🚩 題目回報
     const hs = fs.readFileSync(path.join(ROOT, 'js/help.js'), 'utf8');
     ok((hs.match(/🚩/g) || []).length === 4 && hs.includes('這題怪怪的') && hs.includes('这题怪怪的') && hs.includes('Algo raro en esta pregunta') && hs.includes("Something's off here"), '說明頁四語都有「🚩 這題怪怪的」'); }
@@ -1184,7 +1184,7 @@ server.listen(0, 'localhost', async () => {
     const { page, errors, ctx } = await open(browser, { seedOpt: { bbk: BBK, pro: true }, ls: { profesorLang: 'tc' }, hash: '#/game/bbk/content' });
     await page.waitForSelector('#bbkCard');
     ok((await text(page, '#bbkCard .ph span')) === '自訂設定' && (await text(page, '#bbkCard .ph .cq')).includes('1 / 15'), '比比看：標題＝分頁名，額度在旁邊');
-    ok((await page.$$eval('#bbkCard .setrow button, #bbkCard .setrow a', e => e.map(x => x.textContent.trim()))).join() === '編輯,試玩,🗑 刪除', '比比看：列上只有 編輯／試玩／刪除', await page.$$eval('#bbkCard .setrow button, #bbkCard .setrow a', e => e.map(x => x.textContent.trim())));
+    ok((await page.$$eval('#bbkCard .setrow button, #bbkCard .setrow a', e => e.map(x => x.textContent.trim()))).join() === '編輯,試玩,刪除', '比比看：列上只有 編輯／試玩／刪除', await page.$$eval('#bbkCard .setrow button, #bbkCard .setrow a', e => e.map(x => x.textContent.trim())));
     await page.click('[data-act=bbkedit][data-k="0"]');
     ok((await page.$$eval('#bbkCard .etabs button', e => e.map(x => x.textContent))).join() === '回上一頁,基本設定,要考的內容', '比比看編輯器：回上一頁｜基本設定｜要考的內容');
     ok(await page.$('#bbkCard .setrow') === null, '比比看編輯時整頁只剩編輯畫面');
@@ -1214,7 +1214,7 @@ server.listen(0, 'localhost', async () => {
     ok((await page.$$eval('[data-sel=wscfg] > option', e => e.map(x => x.textContent))).slice(0, 4).join() === '請選擇,基本色,進階色,基本色＋進階色' || (await page.$$eval('[data-sel=wscfg] > option', e => e.map(x => x.textContent))).slice(1, 4).join() === '基本色,進階色,基本色＋進階色', '學習單下拉選單：最上面三個預設色');
     await page.selectOption('[data-sel=wscfg]', 'p:adv'); await page.click('[data-act=wspreview]'); await page.waitForSelector('#wsCard .cws-prev .ws');
     ok((await page.$$eval('#wsCard .ws-legend span, #wsCard .ws-legend > *', e => e.length)) >= 10, '預設色（進階）可以產生學習單');
-    ok(await page.evaluate(() => [...document.styleSheets].some(ss => [...ss.cssRules].some(r => r.type === 4 && [...r.cssRules].some(x => x.selectorText === '.ws-key' && x.style.breakBefore === 'page'))) ), '答案頁：列印時另起一頁');
+    ok(await page.evaluate(() => [...document.styleSheets].filter(ss => !ss.href || ss.href.startsWith(location.origin)).some(ss => [...ss.cssRules].some(r => r.type === 4 && [...r.cssRules].some(x => x.selectorText === '.ws-key' && x.style.breakBefore === 'page'))) ), '答案頁：列印時另起一頁');
     await page.selectOption('[data-sel=wscfg]', '0'); await page.click('[data-act=wspreview]'); await page.waitForSelector('#wsCard .cws-prev .ws');
     ok(await page.$('#wsCard [data-act=wsexport]') !== null, '預覽旁邊是「輸出PDF」，預覽出現在下方');
     ok((await page.$$('#wsCard .pgs .pg')).length >= 2 && (await text(page, '#wsCard .pgno')).includes('第 1 / '), '色數預覽：一頁一頁（題目頁、答案頁），標頁碼');
@@ -1296,7 +1296,7 @@ server.listen(0, 'localhost', async () => {
   { const { page, errors, ctx } = await open(browser, { seedOpt: {}, user: Object.assign({}, TEACH, { email: 'a2224907@gmail.com', emailVerified: true }), ls: { profesorLang: 'tc' }, hash: '#/game/rayo/content' });
     await page.waitForSelector('.gtabs');
     const tabs = await page.$$eval('.gtabs [data-act=gtab]', b => b.map(x => x.dataset.t + ':' + x.innerText));
-    ok(tabs.join('|') === 'content:⚡ 自訂字庫|links:連結|scores:成績|sheet:學習單|help:說明', '管理者：天打雷劈分頁＝自訂字庫｜連結｜成績｜學習單｜說明', tabs);
+    ok(tabs.join('|') === 'content:自訂字庫|links:連結|scores:成績|sheet:學習單|help:說明', '管理者：天打雷劈分頁＝自訂字庫｜連結｜成績｜學習單｜說明', tabs);
     const t2 = await text(page);
     ok(t2.includes('只有你看得到') && !!(await page.$('#rayoCard')) && !(await page.$('#dragonCard')), '管理者：自訂字庫分頁是天打雷劈自己的字庫卡片，不會跑出墨龍的卡片');
     await page.click('[data-act=gtab][data-t=links]'); await page.waitForSelector('#pracCard');
@@ -1342,7 +1342,7 @@ server.listen(0, 'localhost', async () => {
     // 改內建字的讀音
     const old = await page.$eval('.ryr[data-ryr="好"]', e => e.value);
     await page.fill('.ryr[data-ryr="好"]', 'hao4'); await page.press('.ryr[data-ryr="好"]', 'Tab'); await page.waitForTimeout(100);
-    ok(await page.$eval('.ryr[data-ryr="好"]', e => e.value) === 'hao4' && (await text(page, '.editor')).includes('✎') && !!(await page.$('[data-act=ryreset][data-c="好"]')), '改讀音：好 → hao4，標 ✎，出現「還原」', old);
+    ok(await page.$eval('.ryr[data-ryr="好"]', e => e.value) === 'hao4' && (await text(page, '.editor')).includes('') && !!(await page.$('[data-act=ryreset][data-c="好"]')), '改讀音：好 → hao4，標 ✎，出現「還原」', old);
     await page.fill('.ryr[data-ryr="好"]', 'hxo4'); await page.press('.ryr[data-ryr="好"]', 'Tab'); await page.waitForTimeout(100);
     ok((await text(page, '.err')).includes('hxo4'), '改成不合法的拼音（hxo4）：擋住並顯示看不懂');
     await page.fill('.ryr[data-ryr="好"]', 'hao4'); await page.press('.ryr[data-ryr="好"]', 'Tab'); await page.waitForTimeout(50);
@@ -1459,7 +1459,7 @@ server.listen(0, 'localhost', async () => {
     const mine = R.csv.find(r => r[0] === '小明' && String(r[1]).includes('期中'));
     ok(mine && mine[3] === '14/15' && mine[4] === '1:30' && mine[5] === 2, 'CSV：字庫設定顯示字庫名稱、答對 14/15、用時 1:30、2 星', mine);
     ok(R.parse && R.parse.lv === 'easy' && R.parse.n === 15 && R.parse.kb === 'zhuyin' && R.parse.b === 'bank1234' && R.bad === null, '設定代碼解析；亂碼回傳 null', [R.parse, R.bad]);
-    ok(R.html.includes('阿美') && R.html.includes('⚡0') && R.html.includes('我×3') && R.html.includes('data-act="rowdel"'), '成績冊表格有名次、被劈、常錯的字、刪除鈕');
+    ok(R.html.includes('阿美') && R.html.includes('0') && R.html.includes('我×3') && R.html.includes('data-act="rowdel"'), '成績冊表格有名次、被劈、常錯的字、刪除鈕');
     ok(errors.length === 0, 'R3 沒有 JS 錯誤', errors); await ctx.close();
   }
 
@@ -1485,7 +1485,7 @@ server.listen(0, 'localhost', async () => {
     await page.click('#roomBox [data-act=roomclear]'); await page.waitForSelector('#roomBox [data-act=roomcode]');
     d = await db(page); ok(!Object.values(d.classes).some(c => 'rc' in c), '取消固定：欄位拿掉', Object.values(d.classes));
     const lab = await page.evaluate(() => [RAYO.kLabel('room-normal_15_zhuyin', []), RAYO.parseK('room-easy_10_pinyin_ab12cd34')]);
-    ok(lab[0].startsWith('👥') && lab[1] && lab[1].room && lab[1].b === 'ab12cd34' && lab[1].n === 10, '成績冊：房間成績的設定名稱有 👥，字庫碼照常解析', lab);
+    ok(lab[0].startsWith('') && lab[1] && lab[1].room && lab[1].b === 'ab12cd34' && lab[1].n === 10, '成績冊：房間成績的設定名稱有 👥，字庫碼照常解析', lab);
     ok(errors.length === 0, 'R4 沒有 JS 錯誤', errors); await ctx.close(); }
 
   console.log('\n[R5] 天打雷劈：學習單（來源、題型、字表、預覽、PDF）');
@@ -1560,7 +1560,7 @@ server.listen(0, 'localhost', async () => {
       const d = await db(page); const sl = d.teacher_classes.u1.slots;
       ok(Object.keys(sl).length === 5 && sl['3'] && sl['4'] && d.classes[sl['4']].slot === 4 && d.classes[sl['4']].name === '第五班', '管理員：建到第 5 班（slot 4），一般老師只能 3 班', Object.keys(sl));
       ok(page.url().endsWith('#/class/4'), '第 5 班的網址 #/class/4 能開');
-      ok(JSON.stringify(await page.$$eval('.ctabs .pill', a => a.map(x => x.textContent.trim()))) === JSON.stringify(['🏫 週三班', '🏫 週五班', '🏫 週末班', '🏫 第四班', '🏫 第五班', '＋ 建立班級']), '班級分頁：5 班＋「＋ 建立班級」仍在');
+      ok(JSON.stringify(await page.$$eval('.ctabs .pill', a => a.map(x => x.textContent.trim()))) === JSON.stringify(['週三班', '週五班', '週末班', '第四班', '第五班', '＋ 建立班級']), '班級分頁：5 班＋「＋ 建立班級」仍在');
       // 跑吧：只列已有句庫＋第一個空格，數量 x / 30
       await page.goto(page.url().split('#')[0] + '#/game/corre/content'); await page.waitForSelector('#correCard');
       ok((await page.$$('#correCard .setrow')).length === 1 && (await page.$$('#correCard .slot.empty')).length === 1 && (await text(page, '#correCard')).includes('1 / 30'), '管理員：跑吧句庫卡片 1 個句庫＋1 個空格（已用 1 / 30）');

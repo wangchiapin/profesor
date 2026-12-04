@@ -169,7 +169,7 @@ function parseK(k){
 function kLabel(k, banks){
   const p = parseK(k); if(!p) return T('setOther');
   let s = (p.room ? '👥 ' : '') + lvName(p.lv) + ' · ' + T('rayoNQ', { n: p.n }) + ' · ' + kbName(p.kb);
-  if(p.b){ const b = (banks || []).find(x => x.sid && x.sid.slice(0, 8) === p.b); s += ' · ' + (b ? '⚡ ' + b.name : T('setDeleted')); }
+  if(p.b){ const b = (banks || []).find(x => x.sid && x.sid.slice(0, 8) === p.b); s += ' · ' + (b ? '' + b.name : T('setDeleted')); }
   return s;
 }
 
@@ -212,7 +212,7 @@ function bookHtml(scores, plays, days, sk, banks, simp){
   let h = '<div class="tablewrap"><table class="t nw"><tr>' + (sk ? '<th>#</th>' : '') + [T('thNick'), sk ? '' : T('rayoColSet'), T('rayoColStrikes'), T('rayoColCorrect'), T('rayoColTime'), T('rayoColStars'), T('rayoColPlays'), T('rayoColLast'), T('rayoColWrong')]
     .filter((x, i) => !(i === 1 && sk)).map(x => '<th>' + esc(x) + '</th>').join('') + '<th></th></tr>' +
     list.map((x, i) => '<tr>' + (sk ? '<td>' + (i + 1) + '</td>' : '') + '<td><b>' + esc(x.r.nick) + '</b></td>' + (sk ? '' : '<td>' + esc(kLabel(x.r.k, banks)) + '</td>') +
-      '<td>⚡' + x.e.s + '</td><td>' + x.e.c + '/' + x.e.n + '</td><td>' + fmtT(x.e.t) + '</td><td>' + stars(x.e.st) + '</td><td>' + (x.r.plays || 1) + '</td><td>' + esc(fdt(x.r.ms)) + '</td><td>' +
+      '<td>' + x.e.s + '</td><td>' + x.e.c + '/' + x.e.n + '</td><td>' + fmtT(x.e.t) + '</td><td>' + stars(x.e.st) + '</td><td>' + (x.r.plays || 1) + '</td><td>' + esc(fdt(x.r.ms)) + '</td><td>' +
       esc(wrongLine(x.w, 5)) + '</td><td><button class="x" data-act="rowdel" data-id="' + esc(x.r.id) + '" data-nick="' + esc(x.r.nick) + '" aria-label="' + esc(T('del')) + '">✕</button></td></tr>').join('') + '</table></div>';
   // 整班常錯的字
   const all = wrongStats(plays, days, sk, '');

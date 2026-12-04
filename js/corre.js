@@ -266,8 +266,8 @@ function renderSents(){
     if(s.decoy && s.decoy.length) info.appendChild(mk('div', 'dc', tr('decoyShow', { w: (ED.script === 'simp' && s.decoySimp ? s.decoySimp : s.decoy).join('・') })));
     info.appendChild(mk('small', null, tr('sentCount', { n: countHan(s.trad) })));
     const acts = mk('div', 'acts');
-    const e = mk('button', 'x', '✏️'); e.title = tr('updSent'); e.addEventListener('click', () => startEdit(i));
-    const d = mk('button', 'x', '🗑'); d.title = I18N.t('del');
+    const e = mk('button', 'x', '✎'); e.title = tr('updSent'); e.addEventListener('click', () => startEdit(i));
+    const d = mk('button', 'x', '✕'); d.title = I18N.t('del');
     d.addEventListener('click', () => {
       ED.sentences.splice(i, 1);
       if(editingIdx === i) resetForm(); else if(editingIdx > i) editingIdx--;
@@ -740,8 +740,9 @@ async function makeWorksheet(data, opt){
     blank: Array.isArray(s.blank) ? s.blank : null
   }));
   const FF = '"Noto Sans TC","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif';
+  const SF = '"Noto Serif TC","Noto Serif SC","Songti TC","Noto Serif CJK TC",serif';   // 大標題用明體（跟網頁的雜誌風一致）
   const all = sents.map(s => s.words.join('') + s.py.join('') + ZY.conv(s.py.join(' ')) + s.tr).join('') + (data.name || '') + Object.keys(L).map(k => L[k]).join('') + '0123456789.:_ ';
-  try{ await Promise.all([document.fonts.load('900 44px "Noto Sans TC"', all), document.fonts.load('500 26px "Noto Sans TC"', all)]); }catch(e){}
+  try{ await Promise.all([document.fonts.load('900 46px "Noto Serif TC"', all), document.fonts.load('900 46px "Noto Serif SC"', all), document.fonts.load('900 44px "Noto Sans TC"', all), document.fonts.load('500 26px "Noto Sans TC"', all)]); }catch(e){}
   const pages = [];
   let cv, c, y;
   const newPage = () => { cv = document.createElement('canvas'); cv.width = PDFW; cv.height = PDFH; c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#fff'; c.fillRect(0, 0, PDFW, PDFH); c.setTransform(k, 0, 0, k, 0, 0); c.textBaseline = 'alphabetic'; c.textAlign = 'left'; pages.push(cv); y = M; };
@@ -791,7 +792,7 @@ async function makeWorksheet(data, opt){
   const sentCells = (s, idx, blank, rev, extra) => {
     const lines = layout(s.words, s.py, M + 70, W - M * 2 - 70, 26, 0, blank);
     ensure(lines.length * (lineH + 10) + (extra || 40));
-    font(700, 30); c.fillStyle = '#0a6b73'; c.fillText((idx + 1) + '.', M, y + (opt.pinyin ? PY + 6 : 0) + 40);
+    font(700, 30); c.fillStyle = '#1e4a37'; c.fillText((idx + 1) + '.', M, y + (opt.pinyin ? PY + 6 : 0) + 40);
     lines.forEach(line => { line.forEach(o => drawCell(o.ci, o.x, y, rev)); y += lineH + 10; });
   };
   const blankOf = (s, idx) => {
@@ -803,14 +804,14 @@ async function makeWorksheet(data, opt){
   let first = true;
   const section = title => {
     if(!first) newPage(); first = false;
-    font(700, 28); c.fillStyle = '#0a6b73'; c.fillText(title, M, y + 28); y += 52;
+    font(700, 28); c.fillStyle = '#1e4a37'; c.fillText(title, M, y + 28); y += 52;
   };
   newPage();
-  font(900, 46); c.fillStyle = '#0a6b73'; c.fillText(data.name || '', M, y + 44); y += 70;
+  c.font = '900 46px ' + SF; c.fillStyle = '#151a17'; c.fillText(data.name || '', M, y + 44); y += 70;
   font(500, 26); c.fillStyle = '#333';
   c.fillText(L.name + ' ____________________', M, y + 26);
   c.fillText(L.date + ' ______________', W / 2 + 40, y + 26); y += 58;
-  hr(M, W - M, y, '#0a6b73', 3); y += 30;
+  hr(M, W - M, y, '#151a17', 6); y += 30;
   // 1. 句子總表（讀一讀）
   if(T.read){
     section(L.s1);
@@ -828,11 +829,11 @@ async function makeWorksheet(data, opt){
       const sh = seededShuffle(s.words.map((w, i) => i), idx + 1);
       const lines = layout(sh.map(i => s.words[i]), sh.map(i => s.py[i] || ''), M + 70, W - M * 2 - 70, 18, 14);
       ensure(44 + lines.length * (lineH + 34) + 80);
-      font(700, 30); c.fillStyle = '#0a6b73'; c.fillText((idx + 1) + '.', M, y + 40);
+      font(700, 30); c.fillStyle = '#1e4a37'; c.fillText((idx + 1) + '.', M, y + 40);
       font(500, 24); c.fillStyle = '#666'; c.fillText(s.tr, M + 70, y + 26); y += 44;
       lines.forEach(line => {
         line.forEach(o => {
-          c.strokeStyle = '#0a6b73'; c.lineWidth = 2.5;
+          c.strokeStyle = '#1e4a37'; c.lineWidth = 2.5;
           const bx = o.x - 14, bw = o.ci.w + 28, bh = lineH + 20;
           c.beginPath(); if(c.roundRect) c.roundRect(bx, y - 4, bw, bh, 12); else c.rect(bx, y - 4, bw, bh); c.stroke();
           drawCell(o.ci, o.x, y + 6);
@@ -862,7 +863,7 @@ async function makeWorksheet(data, opt){
       font(500, 30);
       const tl = wrapText(s.tr || '', W - M * 2 - 70);
       ensure(tl.length * 40 + 2 * 78 + 40);
-      font(700, 30); c.fillStyle = '#0a6b73'; c.fillText((idx + 1) + '.', M, y + 30);
+      font(700, 30); c.fillStyle = '#1e4a37'; c.fillText((idx + 1) + '.', M, y + 30);
       font(500, 30); c.fillStyle = '#222'; tl.forEach(t => { c.fillText(t, M + 70, y + 30); y += 40; });
       y += 20;
       for(let k = 0; k < 2; k++){ hr(M + 70, W - M, y + 56, '#999', 1.5); y += 78; }
@@ -885,12 +886,12 @@ async function makeWorksheet(data, opt){
       ensure(rows.reduce((a, r) => a + r.h, 0) + 20);
       rows.forEach((r, i) => {
         const y0 = y;
-        font(700, 28); c.fillStyle = '#0a6b73'; c.fillText(ch[i].no + '.', M, y0 + 34);
+        font(700, 28); c.fillStyle = '#1e4a37'; c.fillText(ch[i].no + '.', M, y0 + 34);
         font(700, 32); c.fillStyle = '#111'; r.lw.forEach((t, k) => c.fillText(t, M + 56, y0 + 34 + k * 42));
-        c.strokeStyle = '#0a6b73'; c.lineWidth = 2.5;
+        c.strokeStyle = '#1e4a37'; c.lineWidth = 2.5;
         c.beginPath(); c.arc(650 * sx, y0 + 22, 8, 0, Math.PI * 2); c.stroke();
         c.beginPath(); c.arc(680 * sx, y0 + 22, 8, 0, Math.PI * 2); c.stroke();
-        font(700, 26); c.fillStyle = '#0a6b73'; c.fillText(String.fromCharCode(65 + i), 705 * sx, y0 + 32);
+        font(700, 26); c.fillStyle = '#1e4a37'; c.fillText(String.fromCharCode(65 + i), 705 * sx, y0 + 32);
         font(500, 24); c.fillStyle = '#333'; r.rw.forEach((t, k) => c.fillText(t, 745 * sx, y0 + 32 + k * 32));
         y += r.h;
       });
@@ -905,15 +906,15 @@ async function makeWorksheet(data, opt){
     section(L.s6);
     sents.forEach((s, idx) => {
       ensure(110);
-      font(700, 30); c.fillStyle = '#0a6b73'; c.fillText((idx + 1) + '.', M, y + 60);
+      font(700, 30); c.fillStyle = '#1e4a37'; c.fillText((idx + 1) + '.', M, y + 60);
       hr(M + 70, W - M, y + 70, '#999', 1.5); y += 110;
     });
     ans.push({ t: L.n6, fn: () => sents.forEach((s, idx) => { sentCells(s, idx, null, true); y += 20; }) });
   }
   if(ans.length){
     newPage();
-    font(900, 40); c.fillStyle = '#0a6b73'; c.fillText(L.ans, M, y + 38); y += 70;
-    ans.forEach(a => { ensure(140); font(700, 28); c.fillStyle = '#0a6b73'; c.fillText(a.t, M, y + 28); y += 50; a.fn(); y += 20; });
+    c.font = '900 40px ' + SF; c.fillStyle = '#151a17'; c.fillText(L.ans, M, y + 38); y += 70;
+    ans.forEach(a => { ensure(140); font(700, 28); c.fillStyle = '#1e4a37'; c.fillText(a.t, M, y + 28); y += 50; a.fn(); y += 20; });
   }
   pages.forEach((p, i) => {
     const g = p.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#999'; g.font = '500 22px ' + FF; g.textAlign = 'center';

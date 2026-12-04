@@ -32,22 +32,23 @@ async function makeWorksheet(words, opt){
   const L = lang === 'zh' ? (opt.simp ? SC : TC.zh) : TC[lang];
   const TY = opt.types || {};
   const FF = '"Noto Sans TC","PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif';
+  const SF = '"Noto Serif TC","Noto Serif SC","Songti TC","Noto Serif CJK TC",serif';   // 大標題用明體（跟網頁的雜誌風一致）
   const wText = w => opt.simp ? (w.s || w.c) : w.c;
   const txt = words.map(w => w.c + (w.s || '') + (w.r || []).map(c => py(c) + zy(c) + bare(c)).join('')).join('') + Object.keys(L).map(k => L[k]).join('') + (opt.title || '') + '略ABCDEFGHIJKLMNOPQRST0123456789.:_-/()→… ';
-  try{ await Promise.all([document.fonts.load('900 56px "Noto Sans TC"', txt), document.fonts.load('500 28px "Noto Sans TC"', txt)]); }catch(e){}
+  try{ await Promise.all([document.fonts.load('900 46px "Noto Serif TC"', txt), document.fonts.load('900 46px "Noto Serif SC"', txt), document.fonts.load('900 56px "Noto Sans TC"', txt), document.fonts.load('500 28px "Noto Sans TC"', txt)]); }catch(e){}
   const K = opt.scale || 1, LW = PDFW / K, LH = PDFH / K;   // 字大小：用畫布縮放，版面照比例重排
   const pages = [];
   let cv, c, y, curTitle = '';
   const newPage = () => { cv = document.createElement('canvas'); cv.width = PDFW; cv.height = PDFH; c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, PDFW, PDFH); c.setTransform(K, 0, 0, K, 0, 0); c.textBaseline = 'alphabetic'; pages.push(cv); y = PM; };
   const font = (w, px) => { c.font = w + ' ' + px + 'px ' + FF; };
   const head = title => {
-    font(900, 46); c.fillStyle = '#0a6b73'; c.textAlign = 'left'; c.fillText(title, PM, y + 44); y += 70;
+    c.font = '900 46px ' + SF; c.fillStyle = '#151a17'; c.textAlign = 'left'; c.fillText(title, PM, y + 44); y += 70;
     font(500, 26); c.fillStyle = '#333'; c.fillText(L.name + ' ____________________', PM, y + 26); c.fillText(L.date + ' ______________', LW / 2 + 40, y + 26); y += 58;
-    c.strokeStyle = '#0a6b73'; c.lineWidth = 3; c.beginPath(); c.moveTo(PM, y); c.lineTo(LW - PM, y); c.stroke(); y += 30;
+    c.strokeStyle = '#151a17'; c.lineWidth = 6; c.beginPath(); c.moveTo(PM, y); c.lineTo(LW - PM, y); c.stroke(); y += 30;
   };
   const ensure = h => { if(y + h > LH - PM - 40){ newPage(); head(curTitle); } };
-  const instr = text => { ensure(160); font(700, 28); c.fillStyle = '#0a6b73'; c.textAlign = 'left'; c.fillText(text, PM, y + 28); y += 58; };
-  const num = (i, top) => { font(700, 30); c.fillStyle = '#0a6b73'; c.textAlign = 'left'; c.fillText((i + 1) + '.', PM, top + 56); };
+  const instr = text => { ensure(160); font(700, 28); c.fillStyle = '#1e4a37'; c.textAlign = 'left'; c.fillText(text, PM, y + 28); y += 58; };
+  const num = (i, top) => { font(700, 30); c.fillStyle = '#1e4a37'; c.textAlign = 'left'; c.fillText((i + 1) + '.', PM, top + 56); };
   const line = (x1, x2, yy) => { c.strokeStyle = '#555'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x1, yy); c.lineTo(x2, yy); c.stroke(); };
   const bigChar = (w, x, top) => { font(900, 56); c.fillStyle = '#111'; c.textAlign = 'left'; c.fillText(wText(w), x, top + 58); };
   const ans = [];   // { type, items:[…] }
@@ -94,7 +95,7 @@ async function makeWorksheet(words, opt){
   if(opt.list){
     const showPy = opt.pinyin !== false, showZy = !!opt.zhuyin, cols = [PM + 120, PM + 120 + (showPy ? 360 : 0)];
     curTitle = (opt.title ? opt.title + ' · ' : '') + L.title + ' · ' + L.list; newPage(); head(curTitle);
-    font(700, 26); c.fillStyle = '#0a6b73'; c.textAlign = 'left'; c.fillText(L.h_c, PM, y + 26);
+    font(700, 26); c.fillStyle = '#1e4a37'; c.textAlign = 'left'; c.fillText(L.h_c, PM, y + 26);
     if(showPy) c.fillText(L.h_py, cols[0], y + 26);
     if(showZy) c.fillText(L.h_zy, cols[1], y + 26);
     y += 46;

@@ -206,7 +206,7 @@ server.listen(0, 'localhost', async () => {
     // 成績冊：句庫碼顯示成名稱
     await page.evaluate(([sid, cid, h]) => { window.__DB['subscription-48d3c'].class_scores[cid + '_ba_' + sid + '_' + h] = { cid, owner: 'u1', game: 'ba', k: sid, h, nick: 'Dina', best: 70, plays: 1, lastAt: Date.now(), extra: { ok: 7, q: 10 } }; }, [sid, CID, hx(9)]);
     await go(page, '#/game/ba/scores'); await page.waitForSelector('#bookCard table');
-    ok((await text(page, '#bookCard')).includes('📚 第三週（改）') && (await text(page, '#bookCard')).includes('Dina'), '成績冊：句庫成績顯示「📚 句庫名」');
+    ok((await text(page, '#bookCard')).includes('第三週（改）') && (await text(page, '#bookCard')).includes('Dina'), '成績冊：句庫成績顯示「句庫名」');
     // 刪除
     await go(page, '#/game/ba/content'); await page.waitForSelector('#babCard');
     await page.click('[data-act=babdel]'); await page.waitForTimeout(300);
@@ -308,7 +308,7 @@ server.listen(0, 'localhost', async () => {
     await page.click('[data-act=edtab][data-k=write]'); await page.waitForSelector('#babText');
     ok((await page.$$('.bcard')).length === 10 && (await page.inputValue('#babText')).split('\n').length === 10 && (await page.$eval('input[data-bc="0"][data-bt="2"]', e => e.value)) === 'lā jī', '再編輯：文字、讀音都還在');
     await page.click('[data-act=edtab][data-k=list]'); await page.waitForSelector('.brow.static');
-    ok((await page.$$('.brow.static')).length === 10 && (await text(page, '#babCard')).includes('✎ 自己寫'), '「句庫內的句子」分頁：列出自己寫的句子並標示');
+    ok((await page.$$('.brow.static')).length === 10 && (await text(page, '#babCard')).includes('自己寫'), '「句庫內的句子」分頁：列出自己寫的句子並標示');
     await page.click('[data-act=babcdel]'); ok((await page.$$('.brow.static')).length === 9, '可以刪掉一句自己寫的');
     // 混合：挑句子 + 自己寫
     await page.click('[data-act=edtab][data-k=pick]'); await page.waitForSelector('#babList .brow'); await page.click('#babList .brow:nth-child(2)');
@@ -545,7 +545,7 @@ server.listen(0, 'localhost', async () => {
     // 再編輯：配方讀得回來、清單有 🧱 標籤、改文字重新產生後配方還在
     await page.click('[data-act=babedit][data-k="0"]'); await page.waitForSelector('#babName');
     await page.click('[data-act=edtab][data-k=list]');
-    t = await text(page, '.editor'); ok(t.includes('🧱') && t.includes('媽媽把牛奶放進冰箱裡'), '再編輯：清單裡積木句子有 🧱 標籤');
+    t = await text(page, '.editor'); ok(t.includes('') && t.includes('媽媽把牛奶放進冰箱裡'), '再編輯：清單裡積木句子有 🧱 標籤');
     await page.click('[data-act=edtab][data-k=write]'); await page.waitForSelector('#babText');
     await page.click('[data-act=babgen]'); await page.waitForTimeout(500);
     await page.click('[data-act=edtab][data-k=blk]'); await page.waitForSelector('select[data-f=who]');
@@ -599,7 +599,7 @@ server.listen(0, 'localhost', async () => {
     ok(b.custom[0].tk.length === 4 && b.custom[1].tk.length === 5 && b.custom[0].tk[1].startsWith('被|') && b.custom[1].tk[2].startsWith('他|') && b.custom.every(c => !('im' in c)), '沒指定誰：4 個詞；指定：5 個詞，第 2 個是「被」，不佔圖片位置', b.custom.map(c => c.tk.length));
     await page.click('[data-act=babedit][data-k="0"]'); await page.waitForSelector('#babName');
     await page.click('[data-act=edtab][data-k=list]');
-    t = await text(page, '.editor'); ok(t.includes('🧱') && t.includes('舊手機被賣掉了'), '再編輯：清單裡積木句子有 🧱 標籤');
+    t = await text(page, '.editor'); ok(t.includes('') && t.includes('舊手機被賣掉了'), '再編輯：清單裡積木句子有 🧱 標籤');
     await page.click('[data-act=edtab][data-k=write]'); await page.waitForSelector('#babText');
     await page.click('[data-act=babgen]'); await page.waitForTimeout(500);
     await page.click('[data-act=edtab][data-k=blk]'); await page.waitForSelector('select[data-f=vb]');

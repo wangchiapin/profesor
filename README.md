@@ -200,3 +200,7 @@ node tests/test_dragon.js [截圖資料夾]   # 墨龍（需 CORRE_LIBS，遊戲
 - 老師中心所有自動產生的拼音（跑吧自訂句庫的「自動產生／批次匯入」、墨龍自訂主題、色數學習單、把／被自己寫句子）一律套 GoodTeacher 規則（`js/gtread.js`）。規則讀不到就顯示錯誤，不用別的讀音。
 - 規則檔是 `corre/manager/gt-readings.json`，由 game-kit `bank/build_gt_json.js` 產生；game-kit 的 `bank/gt/tools/regen_all.sh` 會一起更新，改完要推 corre。
 - 已經存好的句庫、主題不會自動改（墨龍重新產生時也保留原本的拼音）。
+
+## 介面風格（2026-12-04，版本 7-59）
+
+改成雜誌內頁風、主色墨綠（取代原本的無印咖啡色與膠囊按鈕）：頂端整塊墨綠刊頭、大標題用 Noto Serif（Google Fonts）、區塊用粗底線分段、按鈕微直角、次要動作多用底線文字；拿掉按鈕與標題上的裝飾圖示（保留 🔒、🔧、👥 與遊戲裡按鈕的 🚩）。學習單（網頁版與 PDF）、網站圖示 icon.png、分享預覽圖 og.jpg 也一起改成同一套。

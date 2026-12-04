@@ -122,11 +122,11 @@ function rgLabel(rg){
 function bbkStudent(plays, h, days){
   const all = plays.filter(r => inDays(r.ms, days)), mine = all.filter(r => r.h === h);
   const s = students(plays).find(x => x.h === h);
-  return '<div class="row"><button class="pill sm" data-act="stuback">' + esc(T('studentBack')) + '</button></div><h3>👤 ' + esc(s ? s.nick : '') + '</h3>' +
+  return '<div class="row"><button class="pill sm" data-act="stuback">' + esc(T('studentBack')) + '</button></div><h3>' + esc(s ? s.nick : '') + '</h3>' +
     '<div class="tablewrap"><table class="t"><tr><th>' + [T('colTime'), T('colContent'), T('colScore')].map(esc).join('</th><th>') + '</th></tr>' +
     mine.map(r => '<tr><td>' + ftime(r.ms) + '</td><td>' + esc(T('levelN', { n: r.lv })) + '<small>' + esc(rgLabel(r.rg)) + '</small></td><td>' + r.score + '/' + r.max + '</td></tr>').join('') + '</table></div>' +
     bbkStats(mine) +
-    '<div class="row"><button class="pill" data-act="studel" data-h="' + esc(h) + '" data-nick="' + esc(s ? s.nick : '') + '">🗑 ' + esc(T('delStudent')) + '</button></div>';
+    '<div class="row"><button class="pill" data-act="studel" data-h="' + esc(h) + '" data-nick="' + esc(s ? s.nick : '') + '">' + esc(T('delStudent')) + '</button></div>';
 }
 function csvBbk(plays, days, lab){
   const out = [['time', 'nick', 'setting', 'level', 'range', 'round_score', 'round_max', 'q', 'type', 'feature', 'pattern', 'direction', 'correct', 'first_try', 'items', 'tf_statement']];

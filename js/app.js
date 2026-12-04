@@ -56,7 +56,7 @@ async function copyText(text){
 function copyBox(text){
   const old = document.querySelector('.modal.cp'); if(old) old.remove();
   const m = document.createElement('div'); m.className = 'modal cp';
-  m.innerHTML = '<div class="box"><h3>🔗 ' + esc(T('copyTitle')) + '</h3><p class="hint">' + esc(T('copyHint')) + '</p>' +
+  m.innerHTML = '<div class="box"><h3>' + esc(T('copyTitle')) + '</h3><p class="hint">' + esc(T('copyHint')) + '</p>' +
     '<textarea class="cpbox" readonly rows="3">' + esc(text) + '</textarea>' +
     '<div class="row" style="justify-content:center"><button class="pill fill" data-m="cp">' + esc(T('copyLink')) + '</button>' +
     (navigator.share ? '<button class="pill" data-m="share">' + esc(T('shareLink')) + '</button>' : '') +
@@ -233,7 +233,7 @@ function homeHtml(){
 // 班級頁最上面的分頁：每班一個（顯示班名），最後是「＋ 建立班級」（還沒滿 3 班才有）
 function classTabsHtml(active){
   const A = S.a, P = A.plan, slots = Object.keys(A.classes).sort((x, y) => x - y);
-  let h = '<div class="ctabs">' + slots.map(k => '<button class="pill ' + (active === k ? 'on' : '') + '" data-act="openclass" data-slot="' + k + '">🏫 ' + esc(A.classes[k].data.name) + '</button>').join('');
+  let h = '<div class="ctabs">' + slots.map(k => '<button class="pill ' + (active === k ? 'on' : '') + '" data-act="openclass" data-slot="' + k + '">' + esc(A.classes[k].data.name) + '</button>').join('');
   if(slots.length < DATA.MAX_CLASSES){
     if(P.active && A.clsReady) h += '<button class="pill add ' + (active === 'new' ? 'on' : '') + '" data-act="newclass">＋ ' + esc(T('createClass')) + '</button>';
     else if(!P.active) h += '<button class="pill add lockbtn" data-act="needsub">🔒 ' + esc(T('createClass')) + '</button>';
@@ -269,7 +269,7 @@ function srcOptions(cur, withBanks){
   if(S.packs && S.packs.length) h += '<optgroup label="' + esc(T('srcPacks')) + '">' + S.packs.map(p =>
     '<option value="P:' + esc(p.id) + '" ' + (cur === 'P:' + p.id ? 'selected' : '') + '>' + lock + esc(packLabel(p)) + '</option>').join('') + '</optgroup>';
   if(withBanks && S.a.banks.length) h += '<optgroup label="' + esc(T('srcMine')) + '">' + S.a.banks.map(b =>
-    '<option value="B:' + esc(b.sid) + '" ' + (cur === 'B:' + b.sid ? 'selected' : '') + '>📚 ' + esc(b.name || ('#' + (b.slot + 1))) + '</option>').join('') + '</optgroup>';
+    '<option value="B:' + esc(b.sid) + '" ' + (cur === 'B:' + b.sid ? 'selected' : '') + '>' + esc(b.name || ('#' + (b.slot + 1))) + '</option>').join('') + '</optgroup>';
   return h + '';
 }
 function srcLvOptions(cur){
@@ -305,7 +305,7 @@ function linkCardHtml(game){
     if(banks.length){
       if(!banks.some(b => b.sid === S.baSrc[game])) S.baSrc[game] = '';
       h += '<div class="field"><label>' + esc(T('baSrcLabel')) + '</label><select data-sel="basrc"><option value="">' + esc(T('baSrcLevels')) + '</option>' +
-        banks.map(b => '<option value="' + esc(b.sid) + '" ' + (S.baSrc[game] === b.sid ? 'selected' : '') + '>📚 ' + esc(b.name || ('#' + (b.slot + 1))) + '</option>').join('') + '</select></div>';
+        banks.map(b => '<option value="' + esc(b.sid) + '" ' + (S.baSrc[game] === b.sid ? 'selected' : '') + '>' + esc(b.name || ('#' + (b.slot + 1))) + '</option>').join('') + '</select></div>';
     }
     url = DATA.linkBaBei(game, c.cid, S.baSrc[game]);
   }else if(game === 'rayo'){
@@ -315,11 +315,11 @@ function linkCardHtml(game){
     if(!A.dragonReady) return h + '<p class="hint">' + esc(T('bbkUnavailable')) + '</p></div>';
     const D = A.dragon;
     h += '<div class="field"><label>' + esc(T('dragonRangeLabel')) + '</label><select data-sel="dragonsel"><option value="">' + esc(T('dragonRangeAll')) + '</option>' +
-      D.sets.map((it, i) => '<option value="' + i + '" ' + (S.dragonSel === String(i) ? 'selected' : '') + '>🐉 ' + esc(it.name) + '</option>').join('') + '</select></div>';
+      D.sets.map((it, i) => '<option value="' + i + '" ' + (S.dragonSel === String(i) ? 'selected' : '') + '>' + esc(it.name) + '</option>').join('') + '</select></div>';
     const it = S.dragonSel !== '' ? D.sets[+S.dragonSel] : null;
     if(it){
       h += '<p class="hint">' + esc(DR.setSummary(it, D.themes)) + '</p>';
-      if(!it.sid) return h + '<div class="row"><button class="pill fill sm" data-act="dragonmake">🔗 ' + esc(T('makeLink')) + '</button></div>' + (S.msg ? '<div class="err">' + esc(S.msg) + '</div>' : '') + '</div>';
+      if(!it.sid) return h + '<div class="row"><button class="pill fill sm" data-act="dragonmake">' + esc(T('makeLink')) + '</button></div>' + (S.msg ? '<div class="err">' + esc(S.msg) + '</div>' : '') + '</div>';
     }else if(!D.sets.length) h += '<p class="hint">' + esc(T('dragonNoSets')) + '</p>';
     url = DATA.linkDragon(c.cid, it ? it.sid : '');
   }else if(game === 'corre'){
@@ -335,19 +335,19 @@ function linkCardHtml(game){
       A.configs.map((it, i) => '<option value="' + i + '" ' + (S.colCfg === String(i) ? 'selected' : '') + '>' + esc((it.cfg && it.cfg.name) || ('#' + (i + 1))) + '</option>').join('') + '</select></div>';
     const it = S.colCfg !== '' ? A.configs[+S.colCfg] : null;
     if(!it) return h + '</div>';
-    if(!it.sid) return h + '<div class="row"><button class="pill fill sm" data-act="colmake">🔗 ' + esc(T('makeLink')) + '</button></div></div>';
+    if(!it.sid) return h + '<div class="row"><button class="pill fill sm" data-act="colmake">' + esc(T('makeLink')) + '</button></div></div>';
     url = DATA.linkColores(c.cid, it.sid);
   }else{
     if(!A.bbkReady) h += '<p class="hint">' + esc(T('bbkUnavailable')) + '</p>';
     else if(!A.bbk.length) h += '<p class="hint">' + esc(T('bbkNoSets')) + '</p>';
     else{
       h += '<div class="field"><label>' + esc(T('bbkRangeLabel')) + '</label><select data-sel="bbksel"><option value="">' + esc(T('bbkRangeNormal')) + '</option>' +
-        A.bbk.map((it, i) => '<option value="' + i + '" ' + (S.bbkSel === String(i) ? 'selected' : '') + '>📐 ' + esc(it.name) + '</option>').join('') + '</select></div>';
+        A.bbk.map((it, i) => '<option value="' + i + '" ' + (S.bbkSel === String(i) ? 'selected' : '') + '>' + esc(it.name) + '</option>').join('') + '</select></div>';
     }
     const it = S.bbkSel !== '' ? A.bbk[+S.bbkSel] : null;
     if(it){
       h += '<p class="hint">' + esc(bbkSummary(it)) + '</p>';
-      if(!it.sid) return h + '<div class="row"><button class="pill fill sm" data-act="bbkmake">🔗 ' + esc(T('makeLink')) + '</button></div>' + (S.msg ? '<div class="err">' + esc(S.msg) + '</div>' : '') + '</div>';
+      if(!it.sid) return h + '<div class="row"><button class="pill fill sm" data-act="bbkmake">' + esc(T('makeLink')) + '</button></div>' + (S.msg ? '<div class="err">' + esc(S.msg) + '</div>' : '') + '</div>';
     }
     url = DATA.linkBbk(c.cid, it ? it.sid : '');
   }
@@ -379,19 +379,19 @@ function setLabel(game, k){
     if(k === 'pool') return T('setOldPool');
     let m = /^pool-(A1|A2|B1)$/.exec(k); if(m) return T('srcLevel', { l: m[1] });
     m = /^pack-(.+?)(?:-(A1|A2|B1))?$/.exec(k);
-    if(m){ const p = (S.packs || []).find(x => x.id === m[1]); return '🎯 ' + (p ? packLabel(p) : m[1]) + (m[2] ? ' · ' + m[2] : ''); }
-    const b = (A.banks || []).find(x => x.sid === k); return b ? '📚 ' + CORRE.bankName(b) : T('setDeleted');
+    if(m){ const p = (S.packs || []).find(x => x.id === m[1]); return '' + (p ? packLabel(p) : m[1]) + (m[2] ? ' · ' + m[2] : ''); }
+    const b = (A.banks || []).find(x => x.sid === k); return b ? '' + CORRE.bankName(b) : T('setDeleted');
   }
   if(game === 'colores'){
     if(k === 'link') return T('setOldLink');
-    const it = (A.configs || []).find(x => x.sid === k); return it ? '🎨 ' + ((it.cfg && it.cfg.name) || '#') : T('setDeleted');
+    const it = (A.configs || []).find(x => x.sid === k); return it ? '' + ((it.cfg && it.cfg.name) || '#') : T('setDeleted');
   }
-  if(isBaBei(game)){ const bk = ((A.babanks || {})[game] || []).find(x => x.sid === k); if(bk) return '📚 ' + (bk.name || '#'); const m = new RegExp('^lv([1-' + (game === 'bei' ? 4 : 3) + '])$').exec(k); return m ? T('levelN', { n: m[1] }) : (k === 'old' ? T('setOther') : T('setDeleted')); }   // 把有 3 關、被有 4 關（遊戲端送 lv1～lv3／lv1～lv4）
+  if(isBaBei(game)){ const bk = ((A.babanks || {})[game] || []).find(x => x.sid === k); if(bk) return '' + (bk.name || '#'); const m = new RegExp('^lv([1-' + (game === 'bei' ? 4 : 3) + '])$').exec(k); return m ? T('levelN', { n: m[1] }) : (k === 'old' ? T('setOther') : T('setDeleted')); }   // 把有 3 關、被有 4 關（遊戲端送 lv1～lv3／lv1～lv4）
   if(game === 'rayo') return RY.kLabel(k, ((A.rayo || {}).banks) || []);
-  if(game === 'dragon'){ const l = DR.themeLabel(k, (A.dragon || {}).themes); return l ? '🐉 ' + l : T('setDeleted'); }
+  if(game === 'dragon'){ const l = DR.themeLabel(k, (A.dragon || {}).themes); return l ? '' + l : T('setDeleted'); }
   if(k === 'normal') return T('rangeNormal');
   if(k === 'other') return T('setOther');
-  const it = (A.bbk || []).find(x => x.sid === k); return it ? '📐 ' + it.name : T('setDeleted');
+  const it = (A.bbk || []).find(x => x.sid === k); return it ? '' + it.name : T('setDeleted');
 }
 function curSetK(keys){ return keys.indexOf(S.setK) >= 0 ? S.setK : ''; }
 function setPickHtml(g, keys, sk){
@@ -421,7 +421,7 @@ function bookHtml(){
     h += '<p class="hint">' + esc(T('students', { n: BOOKS.studentCount(g, S.scores, sk) })) + '</p>' + BOOKS.scoreTable(g, S.scores, S.days, sk, lab);
     if(isBaBei(g)) h += BOOKS.babStats(S.bplays || [], g, S.days, sk, null);
   }
-  h += '<div class="row"><button class="pill sm" data-act="refresh">🔄 ' + esc(T('refresh')) + '</button><button class="pill sm" data-act="csv">⬇ ' + esc(T('csv')) + '</button>' + (isBaBei(g) ? '<button class="pill sm" data-act="csvq">⬇ ' + esc(T('baCsvQ')) + '</button>' : '') +
+  h += '<div class="row"><button class="pill sm" data-act="refresh">' + esc(T('refresh')) + '</button><button class="pill sm" data-act="csv">' + esc(T('csv')) + '</button>' + (isBaBei(g) ? '<button class="pill sm" data-act="csvq">' + esc(T('baCsvQ')) + '</button>' : '') +
     '<button class="pill sm" data-act="cleargame">' + esc(T('clearGame')) + '</button></div>';
   return h;
 }
@@ -429,17 +429,17 @@ function classHtml(){
   const c = classOf(S.cur);
   if(!c) return classTabsHtml(String(S.cur)) + '<p class="hint">' + esc(T('noClasses')) + '</p>';
   let h = classTabsHtml(String(S.cur)) + planNoticeHtml() +
-    '<div class="card" id="clsCard"><h2>🏫 ' + esc(c.data.name) + '</h2>' +
+    '<div class="card" id="clsCard"><h2>' + esc(c.data.name) + '</h2>' +
     '<div class="field"><label>' + esc(T('classNameLabel')) + '</label><div class="inline"><input type="text" id="clsName" maxlength="40" value="' + esc(c.data.name) + '"><button class="pill sm" data-act="classrename">' + esc(T('rename')) + '</button></div></div>' +
     '<div class="field"><label>' + esc(T('boardTitle')) + '</label><div class="row" style="margin-top:0">' +
     '<button class="pill sm ' + (c.data.showBoard ? 'on' : '') + '" data-act="board" data-v="1">' + esc(T('on')) + '</button><button class="pill sm ' + (!c.data.showBoard ? 'on' : '') + '" data-act="board" data-v="0">' + esc(T('off')) + '</button></div>' +
     '<p class="hint">' + esc(T('boardHint')) + '</p></div>' +
-    '<div class="row"><button class="pill sm" data-act="classdelete">🗑 ' + esc(T('deleteClass')) + '</button></div>' +
+    '<div class="row"><button class="pill sm" data-act="classdelete">' + esc(T('deleteClass')) + '</button></div>' +
     (S.msg ? '<div class="err">' + esc(S.msg) + '</div>' : '') + '</div>';
   h += '<div class="card" id="shortCard"><h3>' + esc(T('classShortcuts')) + '</h3><p class="hint">' + esc(T('classShortcutsHint')) + '</p>' +
     GAME_IDS.map(g => '<div class="grow' + (gameOpen(g) ? '' : ' faded') + '"><div class="ginfo"><b>' + (gameOpen(g) ? '' : '🔧 ') + esc(T(GAME_KEY[g])) + '</b></div><div class="row" style="margin:0">' +
-      '<button class="pill sm" data-act="togame" data-g="' + g + '" data-t="links" data-slot="' + esc(String(S.cur)) + '">🔗 ' + esc(T('gtLinks')) + '</button>' +
-      '<button class="pill sm" data-act="togame" data-g="' + g + '" data-t="scores" data-slot="' + esc(String(S.cur)) + '">📊 ' + esc(T('gtScores')) + '</button></div></div>').join('') + '</div>';
+      '<button class="pill sm" data-act="togame" data-g="' + g + '" data-t="links" data-slot="' + esc(String(S.cur)) + '">' + esc(T('gtLinks')) + '</button>' +
+      '<button class="pill sm" data-act="togame" data-g="' + g + '" data-t="scores" data-slot="' + esc(String(S.cur)) + '">' + esc(T('gtScores')) + '</button></div></div>').join('') + '</div>';
   return h;
 }
 // ---- 比比看：練習範圍 ----
@@ -457,8 +457,8 @@ function bbkEditorHtml(){
   const tab = E.tab || 'basic';
   const fName = '<div class="field"><label>' + esc(T('bbkName')) + '</label><input type="text" id="bbkName" maxlength="40" placeholder="' + esc(T('bbkNamePh')) + '" value="' + esc(dr.name) + '"></div>';
   const fTheme = '<div class="field"><label>' + esc(T('bbkTheme')) + '</label><div class="row" style="margin-top:0">' +
-    BBK.THEMES.map(x => x[2] ? '<button class="pill sm ' + (dr.th === x[0] ? 'on' : '') + '" data-act="bbkth" data-k="' + x[0] + '">' + x[1] + ' ' + esc(T('th_' + x[0])) + '</button>'
-      : '<button class="pill sm thlock" data-act="bbkthsoon" data-k="' + x[0] + '">' + x[1] + ' ' + esc(T('th_' + x[0])) + ' · 🔒 ' + esc(T('thSoon')) + '</button>').join('') + '</div>' +
+    BBK.THEMES.map(x => x[1] ? '<button class="pill sm ' + (dr.th === x[0] ? 'on' : '') + '" data-act="bbkth" data-k="' + x[0] + '">' + esc(T('th_' + x[0])) + '</button>'
+      : '<button class="pill sm thlock" data-act="bbkthsoon" data-k="' + x[0] + '">' + esc(T('th_' + x[0])) + ' · 🔒 ' + esc(T('thSoon')) + '</button>').join('') + '</div>' +
     (S.bbkThNote ? '<p class="hint">🔒 ' + esc(T('thSoonNote')) + '</p>' : '') + '</div>';
   const fLevel = '<div class="field"><label>' + esc(T('bbkLevel')) + '</label><div class="row" style="margin-top:0">' +
     [1, 2, 3].map(n => '<button class="pill sm ' + (dr.lv === n ? 'on' : '') + '" data-act="bbklv" data-k="' + n + '">' + n + '</button>').join('') + '</div></div>';
@@ -488,10 +488,10 @@ function bbkCardHtml(){
   if(E) return '<div class="card" id="bbkCard">' + bbkEditorHtml() + '</div>';
   if(!A.bbk.length) h += '<p class="hint">' + esc(T('bbkEmpty')) + '</p>';
   A.bbk.forEach((it, i) => {
-    h += '<div class="setrow"><div><b>📐 ' + esc(it.name) + '</b><small>' + esc(bbkSummary(it)) + '</small></div><div class="row">' +
+    h += '<div class="setrow"><div><b>' + esc(it.name) + '</b><small>' + esc(bbkSummary(it)) + '</small></div><div class="row">' +
       '<button class="pill sm" data-act="bbkedit" data-k="' + i + '">' + esc(T('edit')) + '</button>' +
       (it.sid ? '<a class="pill sm" href="' + esc(DATA.linkBbkPractice(it.sid)) + '" target="_blank" rel="noopener">' + esc(T('test')) + '</a>' : '<button class="pill sm" data-act="bbkplay" data-k="' + i + '">' + esc(T('test')) + '</button>') +
-      '<button class="pill sm" data-act="bbkdel" data-k="' + i + '">🗑 ' + esc(T('del')) + '</button></div></div>';
+      '<button class="pill sm" data-act="bbkdel" data-k="' + i + '">' + esc(T('del')) + '</button></div></div>';
   });
   {
     if(A.bbk.length < max) h += '<div class="row"><button class="pill fill sm" data-act="bbknew">＋ ' + esc(T('bbkNew')) + '</button></div>';
@@ -554,10 +554,10 @@ function colCardHtml(){
   if(!A.configs.length) h += '<p class="hint">' + esc(T('colEmpty')) + '</p>';
   A.configs.forEach((it, i) => {
     const c = it.cfg || {};
-    h += '<div class="setrow"><div><b>🎨 ' + esc(c.name || ('#' + (i + 1))) + '</b><small>' + esc(colSummary(c)) + '</small></div><div class="row">' +
+    h += '<div class="setrow"><div><b>' + esc(c.name || ('#' + (i + 1))) + '</b><small>' + esc(colSummary(c)) + '</small></div><div class="row">' +
       '<button class="pill sm" data-act="coledit" data-k="' + i + '">' + esc(T('edit')) + '</button>' +
       (it.sid ? '<a class="pill sm" href="' + esc(DATA.linkColoresPractice(it.sid)) + '" target="_blank" rel="noopener">' + esc(T('test')) + '</a>' : '<button class="pill sm" data-act="colplay" data-k="' + i + '">' + esc(T('test')) + '</button>') +
-      '<button class="pill sm" data-act="coldel" data-k="' + i + '">🗑 ' + esc(T('del')) + '</button></div></div>';
+      '<button class="pill sm" data-act="coldel" data-k="' + i + '">' + esc(T('del')) + '</button></div></div>';
   });
   {
     if(A.configs.length < max) h += '<div class="row"><button class="pill fill sm" data-act="colnew">＋ ' + esc(T('colNew')) + '</button></div>';
@@ -577,11 +577,11 @@ function correCardHtml(){
   for(let i = 0; i < CORRE.PRO_SLOTS; i++){
     const b = CORRE.bankOf(A, i);
     if(b){
-      h += '<div class="setrow"><div><b>📚 ' + esc(CORRE.bankName(b)) + '</b><small>' + esc(CORRE.tr('slotN', { n: i + 1 }) + ' · ' + CORRE.summary(b, P)) + '</small>' +
+      h += '<div class="setrow"><div><b>' + esc(CORRE.bankName(b)) + '</b><small>' + esc(CORRE.tr('slotN', { n: i + 1 }) + ' · ' + CORRE.summary(b, P)) + '</small>' +
         (CORRE.paused(b, P) ? '<small class="err">' + esc(CORRE.tr('paused')) + '</small>' : '') + '</div><div class="row">' +
         '<button class="pill sm" data-act="bankedit" data-k="' + i + '">' + esc(T('edit')) + '</button>' +
         '<a class="pill sm" href="' + esc(DATA.linkCorrePractice(b.sid) + '&preview=1') + '" target="_blank" rel="noopener">' + esc(T('test')) + '</a>' +
-        '<button class="pill sm" data-act="bankdel" data-k="' + i + '">🗑 ' + esc(T('del')) + '</button></div></div>';
+        '<button class="pill sm" data-act="bankdel" data-k="' + i + '">' + esc(T('del')) + '</button></div></div>';
     }else if(i < CORRE.FREE_SLOTS || P.active){
       if(P.admin){ if(emptyShown) continue; emptyShown = true; }
       h += '<div class="slot empty"><span class="mut">' + esc(CORRE.tr('slotN', { n: i + 1 })) + '</span><button class="pill fill sm" data-act="bankedit" data-k="' + i + '">＋ ' + esc(T('correNew')) + '</button></div>';
@@ -600,7 +600,7 @@ function pubCardHtml(){
   ensurePacks();
   S.pubSrc = srcCur(S.pubSrc || 'L:A1');
   const o = srcObj(S.pubSrc, S.pubLv), url = DATA.linkCorrePublic(o);
-  let h = '<div class="card" id="pubCard"><h3>🔗 ' + esc(T('pubTitle')) + '</h3><p class="hint">' + esc(T('pubHint')) + '</p>' + srcFieldsHtml('pub', S.pubSrc, S.pubLv, false);
+  let h = '<div class="card" id="pubCard"><h3>' + esc(T('pubTitle')) + '</h3><p class="hint">' + esc(T('pubHint')) + '</p>' + srcFieldsHtml('pub', S.pubSrc, S.pubLv, false);
   h += '<div class="url" data-url="pub">' + esc(url) + '</div><div class="row">' +
     '<button class="pill fill sm" data-act="copy" data-url="' + esc(url) + '">' + esc(T('copyLink')) + '</button>' +
     '<button class="pill sm" data-act="pubqr" data-url="' + esc(url) + '">' + esc(T('qr')) + '</button>' +
@@ -617,7 +617,7 @@ function dragonThemeEditorHtml(){
   if(tab === 'basic'){
     h += '<div class="field"><label>' + esc(T('dragonThemeName')) + '</label><input type="text" id="dgName" maxlength="12" placeholder="' + esc(T('dragonThemeNamePh')) + '" value="' + esc(dr.name) + '"></div>' +
       '<div class="field"><label>' + esc(T('dragonWordsLabel')) + '</label><textarea id="dgText" rows="8" placeholder="' + esc(T('dragonWordsPh')) + '">' + esc(dr.text) + '</textarea><p class="hint">' + esc(T('dragonTextHint', { min: DR.MIN_W, max: DR.MAX_W })) + '</p></div>' +
-      '<div class="row"><button class="pill sm" data-act="dggen">⚙️ ' + esc(T(dr.rows ? 'dragonRegen' : 'dragonGen')) + '</button>' + (dr.rows ? '<span class="hint" style="flex:1;min-width:180px;margin:0">' + esc(T('dragonRegenHint')) + '</span>' : '') + '</div>';
+      '<div class="row"><button class="pill sm" data-act="dggen">' + esc(T(dr.rows ? 'dragonRegen' : 'dragonGen')) + '</button>' + (dr.rows ? '<span class="hint" style="flex:1;min-width:180px;margin:0">' + esc(T('dragonRegenHint')) + '</span>' : '') + '</div>';
   }else if(dr.rows){
     h += '<p class="hint">' + esc(T('dragonRowsHint')) + '</p><div class="tablewrap"><table class="t nw dgt"><tr><th>' + [T('dragonColTrad'), T('dragonColSimp'), T('dragonColPy'), 'ES', 'EN', ''].map(esc).join('</th><th>') + '</th></tr>' +
       dr.rows.map((r, i) => '<tr><td><b>' + esc(r.t) + '</b></td>' + ['s', 'p', 'es', 'en'].map(f => '<td><input type="text" data-dgr="' + i + '" data-f="' + f + '" maxlength="60" value="' + esc(r[f]) + '"></td>').join('') +
@@ -636,7 +636,7 @@ function dragonSetEditorHtml(){
   return h + '<div class="row"><button class="pill fill sm" data-act="dssave">' + esc(T('save')) + '</button><button class="pill sm" data-act="dscancel">' + esc(T('cancel')) + '</button></div></div>';
 }
 function dragonQuickHtml(){
-  let h = '<div class="card" id="dragonQuick"><h3>🔗 ' + esc(T('dragonQuickTitle')) + '</h3>';
+  let h = '<div class="card" id="dragonQuick"><h3>' + esc(T('dragonQuickTitle')) + '</h3>';
   if(!DR.ready()) return h + maintBox() + '</div>';
   const A = S.a, P = A.plan;
   if(!A.dragonReady) return h + '<div class="notice">' + esc(T('bbkUnavailable')) + '</div></div>';
@@ -651,15 +651,15 @@ function dragonQuickHtml(){
 }
 function dragonCardHtml(){
   const P = S.a.plan;
-  if(!DR.ready()) return '<div class="card" id="dragonCard">' + phHead('🐉 ' + T('dragonTitle')) + maintBox() + '</div>';
-  if(!S.a.dragonReady) return '<div class="card" id="dragonCard">' + phHead('🐉 ' + T('dragonTitle')) + '<div class="notice">' + esc(T('bbkUnavailable')) + '</div></div>';
+  if(!DR.ready()) return '<div class="card" id="dragonCard">' + phHead('' + T('dragonTitle')) + maintBox() + '</div>';
+  if(!S.a.dragonReady) return '<div class="card" id="dragonCard">' + phHead('' + T('dragonTitle')) + '<div class="notice">' + esc(T('bbkUnavailable')) + '</div></div>';
   const D = S.a.dragon, E = S.dragonEdit;
-  if(!P.active) return '<div class="card" id="dragonCard">' + phHead('🐉 ' + T('dragonTitle')) + lockedNote() + '</div>';
+  if(!P.active) return '<div class="card" id="dragonCard">' + phHead('' + T('dragonTitle')) + lockedNote() + '</div>';
   if(E) return '<div class="card" id="dragonCard">' + dragonThemeEditorHtml() + '</div>';
-  let h = '<div class="card" id="dragonCard">' + phHead('🐉 ' + T('dragonTitle'), T('bbkQuota', { n: D.themes.length, max: DR.MAX_T }));
+  let h = '<div class="card" id="dragonCard">' + phHead('' + T('dragonTitle'), T('bbkQuota', { n: D.themes.length, max: DR.MAX_T }));
   D.themes.forEach((t, i) => {
     h += '<div class="setrow"><div><b>★ ' + esc(t.name) + '</b><small>' + esc(T('dragonWordCount', { n: t.words.length })) + '</small></div><div class="row">' +
-      '<button class="pill sm" data-act="dgedit" data-k="' + i + '">' + esc(T('edit')) + '</button><button class="pill sm" data-act="dgdel" data-k="' + i + '">🗑 ' + esc(T('del')) + '</button></div></div>';
+      '<button class="pill sm" data-act="dgedit" data-k="' + i + '">' + esc(T('edit')) + '</button><button class="pill sm" data-act="dgdel" data-k="' + i + '">' + esc(T('del')) + '</button></div></div>';
   });
   if(D.themes.length < DR.MAX_T) h += '<div class="row"><button class="pill fill sm" data-act="dgnew">＋ ' + esc(T('dragonThemeNew')) + '</button></div>';
   else h += '<div class="notice">' + esc(T('dragonThemeFull')) + '</div>';
@@ -668,16 +668,16 @@ function dragonCardHtml(){
 }
 function dragonRangesHtml(){
   const P = S.a.plan, T0 = T('dragonSetsTitle');
-  if(!DR.ready()) return '<div class="card" id="dragonSets">' + phHead('🎯 ' + T0) + maintBox() + '</div>';
-  if(!S.a.dragonReady) return '<div class="card" id="dragonSets">' + phHead('🎯 ' + T0) + '<div class="notice">' + esc(T('bbkUnavailable')) + '</div></div>';
+  if(!DR.ready()) return '<div class="card" id="dragonSets">' + phHead('' + T0) + maintBox() + '</div>';
+  if(!S.a.dragonReady) return '<div class="card" id="dragonSets">' + phHead('' + T0) + '<div class="notice">' + esc(T('bbkUnavailable')) + '</div></div>';
   const D = S.a.dragon, SE = S.dragonSetEdit;
-  if(!P.active) return '<div class="card" id="dragonSets">' + phHead('🎯 ' + T0) + lockedNote() + '</div>';
-  let h = '<div class="card" id="dragonSets">' + phHead('🎯 ' + T0, T('bbkQuota', { n: D.sets.length, max: DR.MAX_SETS }));
+  if(!P.active) return '<div class="card" id="dragonSets">' + phHead('' + T0) + lockedNote() + '</div>';
+  let h = '<div class="card" id="dragonSets">' + phHead('' + T0, T('bbkQuota', { n: D.sets.length, max: DR.MAX_SETS }));
   D.sets.forEach((it, i) => {
-    h += '<div class="setrow"><div><b>🐉 ' + esc(it.name) + '</b><small>' + esc(DR.setSummary(it, D.themes)) + '</small></div><div class="row">' +
+    h += '<div class="setrow"><div><b>' + esc(it.name) + '</b><small>' + esc(DR.setSummary(it, D.themes)) + '</small></div><div class="row">' +
       '<button class="pill sm" data-act="dsedit" data-k="' + i + '">' + esc(T('edit')) + '</button>' +
       (it.sid ? '<a class="pill sm" href="' + esc(DATA.linkDragonSet(it.sid)) + '" target="_blank" rel="noopener">' + esc(T('test')) + '</a>' : '<button class="pill sm" data-act="dsplay" data-k="' + i + '">' + esc(T('test')) + '</button>') +
-      '<button class="pill sm" data-act="dsdel" data-k="' + i + '">🗑 ' + esc(T('del')) + '</button></div></div>';
+      '<button class="pill sm" data-act="dsdel" data-k="' + i + '">' + esc(T('del')) + '</button></div></div>';
     if(SE && SE.i === i) h += dragonSetEditorHtml();
   });
   if(SE && SE.i < 0) h += dragonSetEditorHtml();
@@ -713,7 +713,7 @@ function rayoEditorHtml(){
       RY.wordsOfLevel(dr.lv).map(w => { const on = dr.chars.some(x => x.c === w.c); return '<button class="rych ' + (on ? 'on' : '') + '" data-act="rytog" data-c="' + esc(w.c) + '">' + esc(S.a && I18N.getLang() === 'sc' ? (w.s || w.c) : w.c) + '</button>'; }).join('') + '</div></div>';
     // 2. 貼一段文字
     h += '<div class="field"><label>' + esc(T('rayoPasteLabel')) + '</label><textarea id="ryText" rows="3" placeholder="' + esc(T('rayoPastePh')) + '">' + esc(dr.text) + '</textarea></div>' +
-      '<div class="row"><button class="pill sm" data-act="rypaste">⚙️ ' + esc(T('rayoPasteBtn')) + '</button></div>';
+      '<div class="row"><button class="pill sm" data-act="rypaste">' + esc(T('rayoPasteBtn')) + '</button></div>';
     if(dr.missing && dr.missing.length) h += '<p class="hint">' + esc(T('rayoMissing')) + '</p><div class="row" style="margin-top:0">' + dr.missing.map(c => '<button class="pill sm chip" data-act="rypickmiss" data-c="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div>';
     // 3. 加內建以外的字
     h += '<div class="field"><label>' + esc(T('rayoOutLabel')) + '</label><p class="hint">' + esc(T('rayoOutHint')) + '</p><div class="inline">' +
@@ -731,13 +731,13 @@ function rayoEditorHtml(){
 }
 function rayoCardHtml(){
   const A = S.a, P = A.plan, E = S.rayoEdit, max = RY.maxBanks(P.active);
-  if(!A.rayoReady) return '<div class="card" id="rayoCard">' + phHead('⚡ ' + T('rayoTitle')) + '<div class="notice">' + esc(T('bbkUnavailable')) + '</div></div>';
+  if(!A.rayoReady) return '<div class="card" id="rayoCard">' + phHead('' + T('rayoTitle')) + '<div class="notice">' + esc(T('bbkUnavailable')) + '</div></div>';
   if(E) return '<div class="card" id="rayoCard">' + rayoEditorHtml() + '</div>';
-  let h = '<div class="card" id="rayoCard">' + phHead('⚡ ' + T('rayoTitle'), T('bbkQuota', { n: A.rayo.banks.length, max }));
+  let h = '<div class="card" id="rayoCard">' + phHead('' + T('rayoTitle'), T('bbkQuota', { n: A.rayo.banks.length, max }));
   h += '<p class="hint">' + esc(T(P.active ? 'rayoHintPro' : 'rayoHintFree', { n: RY.maxChars(P.active) })) + '</p>';
   A.rayo.banks.forEach((b, i) => {
-    h += '<div class="setrow"><div><b>⚡ ' + esc(b.name) + '</b><small>' + esc(RY.summary(b)) + '</small></div><div class="row">' +
-      '<button class="pill sm" data-act="ryedit" data-k="' + i + '">' + esc(T('edit')) + '</button><button class="pill sm" data-act="rydel" data-k="' + i + '">🗑 ' + esc(T('del')) + '</button></div></div>';
+    h += '<div class="setrow"><div><b>' + esc(b.name) + '</b><small>' + esc(RY.summary(b)) + '</small></div><div class="row">' +
+      '<button class="pill sm" data-act="ryedit" data-k="' + i + '">' + esc(T('edit')) + '</button><button class="pill sm" data-act="rydel" data-k="' + i + '">' + esc(T('del')) + '</button></div></div>';
   });
   if(A.rayo.banks.length < max) h += '<div class="row"><button class="pill fill sm" data-act="rynew">＋ ' + esc(T('rayoNew')) + '</button></div>';
   else h += '<div class="notice">' + esc(T(P.active ? 'rayoFullPro' : 'rayoFullFree', { n: max })) + (P.active ? '' : ' <a href="' + DATA.PORTAL_URL + '" target="_blank" rel="noopener">' + esc(T('subscribe')) + '</a>') + '</div>';
@@ -747,12 +747,12 @@ function rayoCardHtml(){
 // 練習連結（不回傳成績，免費也能用）：遊戲網址，或帶自己的字庫（?b=字庫碼）
 function rayoPracticeHtml(){
   const A = S.a;
-  let h = '<div class="card" id="pracCard"><h3>🔗 ' + esc(T('pracTitle')) + '</h3><p class="hint">' + esc(T('pracHintRayo')) + '</p>';
+  let h = '<div class="card" id="pracCard"><h3>' + esc(T('pracTitle')) + '</h3><p class="hint">' + esc(T('pracHintRayo')) + '</p>';
   if(!A.rayoReady) return h + '<div class="notice">' + esc(T('bbkUnavailable')) + '</div></div>';
   const k = S.rayoPrac, it = k !== '' ? A.rayo.banks[+k] : null;
   h += '<div class="field"><label>' + esc(T('rayoBankPick')) + '</label><select data-sel="rayoprac"><option value="">' + esc(T('rayoBankAll')) + '</option>' +
-    A.rayo.banks.map((b, i) => '<option value="' + i + '" ' + (k === String(i) ? 'selected' : '') + '>⚡ ' + esc(b.name) + '</option>').join('') + '</select></div>';
-  if(it && !it.sid) return h + '<div class="row"><button class="pill fill sm" data-act="ryprmake">🔗 ' + esc(T('makeLink')) + '</button></div>' + (S.rayoMsg ? '<div class="err">' + esc(S.rayoMsg) + '</div>' : '') + '</div>';
+    A.rayo.banks.map((b, i) => '<option value="' + i + '" ' + (k === String(i) ? 'selected' : '') + '>' + esc(b.name) + '</option>').join('') + '</select></div>';
+  if(it && !it.sid) return h + '<div class="row"><button class="pill fill sm" data-act="ryprmake">' + esc(T('makeLink')) + '</button></div>' + (S.rayoMsg ? '<div class="err">' + esc(S.rayoMsg) + '</div>' : '') + '</div>';
   const url = it ? DATA.linkRayoPractice(it.sid) : DATA.GAME_URL.rayo;
   h += '<div class="url" data-url="rayoprac">' + esc(url) + '</div><div class="row">' +
     '<button class="pill fill sm" data-act="copy" data-url="' + esc(url) + '">' + esc(T('copyLink')) + '</button>' +
@@ -770,8 +770,8 @@ function rayoClassLink(h, c){
   if(L.lv && lvs.indexOf(L.lv) < 0) L.lv = '';
   if(L.n && !RY.nAllowed(+L.n, bank)) L.n = '';
   h += '<div class="field"><label>' + esc(T('rayoBankPick')) + '</label><select data-sel="rayobank"><option value="">' + esc(T('rayoBankAll')) + '</option>' +
-    A.rayo.banks.map((b, i) => '<option value="' + i + '" ' + (L.b === String(i) ? 'selected' : '') + '>⚡ ' + esc(b.name) + '</option>').join('') + '</select></div>';
-  if(bank && !bank.sid) return { done: true, h: h + '<div class="row"><button class="pill fill sm" data-act="rymake">🔗 ' + esc(T('makeLink')) + '</button></div>' + (S.rayoMsg ? '<div class="err">' + esc(S.rayoMsg) + '</div>' : '') + '</div>' };
+    A.rayo.banks.map((b, i) => '<option value="' + i + '" ' + (L.b === String(i) ? 'selected' : '') + '>' + esc(b.name) + '</option>').join('') + '</select></div>';
+  if(bank && !bank.sid) return { done: true, h: h + '<div class="row"><button class="pill fill sm" data-act="rymake">' + esc(T('makeLink')) + '</button></div>' + (S.rayoMsg ? '<div class="err">' + esc(S.rayoMsg) + '</div>' : '') + '</div>' };
   const sel = (key, label, opts) => '<div class="field"><label>' + esc(T(label)) + '</label><select data-sel="rayo' + key + '"><option value="">' + esc(T('rayoLockFree')) + '</option>' + opts + '</select></div>';
   h += '<p class="hint">' + esc(T('rayoLockHint')) + '</p>' +
     sel('lv', 'rayoLockLv', lvs.map(k => '<option value="' + k + '" ' + (L.lv === k ? 'selected' : '') + '>' + esc(RY.lvName(k)) + '</option>').join('')) +
@@ -786,10 +786,10 @@ function classPickHtml(){
   if(!ks.length) return '<div class="notice">' + esc(T('noClasses')) + '</div><div class="row">' +
     (A.plan.active && A.clsReady ? '<button class="pill fill sm" data-act="newclass">＋ ' + esc(T('createClass')) + '</button>' : lockBtn(T('createClass'))) + '</div>';
   return '<div class="field"><label>' + esc(T('pickClass')) + '</label><div class="ctabs">' +
-    ks.map(k => '<button class="pill ' + (S.cls === k ? 'on' : '') + '" data-act="pickcls" data-slot="' + k + '">🏫 ' + esc(A.classes[k].data.name) + '</button>').join('') + '</div></div>';
+    ks.map(k => '<button class="pill ' + (S.cls === k ? 'on' : '') + '" data-act="pickcls" data-slot="' + k + '">' + esc(A.classes[k].data.name) + '</button>').join('') + '</div></div>';
 }
 function classLinksHtml(g){
-  return '<div class="card" id="linksCard"><h3>🔗 ' + esc(T('linksTitle')) + '</h3><p class="hint">' + esc(T({ corre: 'linksHintCorre', colores: 'linksHintColores', bbk: 'linksHintBbk', dragon: 'linksHintDragon', ba: 'linksHintBa', bei: 'linksHintBa', rayo: 'linksHintRayo' }[g])) + '</p>' + classPickHtml() +
+  return '<div class="card" id="linksCard"><h3>' + esc(T('linksTitle')) + '</h3><p class="hint">' + esc(T({ corre: 'linksHintCorre', colores: 'linksHintColores', bbk: 'linksHintBbk', dragon: 'linksHintDragon', ba: 'linksHintBa', bei: 'linksHintBa', rayo: 'linksHintRayo' }[g])) + '</p>' + classPickHtml() +
     (clsC() ? linkCardHtml(g) : '') + '</div>';
 }
 // 色數的預設色：遊戲本來就支援 ?t=（把設定編進網址），不用建連結碼、不寫資料庫
@@ -807,7 +807,7 @@ function colPresetUrl(kind){
 // 色數、比比看：不屬於班級的練習連結（不回傳成績）
 function practiceCardHtml(g){
   const A = S.a;
-  let h = '<div class="card" id="pracCard"><h3>🔗 ' + esc(T('pracTitle')) + '</h3><p class="hint">' + esc(T(g === 'colores' ? 'pracHintCol' : 'pracHintBbk')) + '</p>';
+  let h = '<div class="card" id="pracCard"><h3>' + esc(T('pracTitle')) + '</h3><p class="hint">' + esc(T(g === 'colores' ? 'pracHintCol' : 'pracHintBbk')) + '</p>';
   let url = '';
   if(g === 'colores'){
     if(!A.extrasReady) return h + '<div class="notice">' + esc(T('bbkUnavailable')) + '</div></div>';
@@ -819,16 +819,16 @@ function practiceCardHtml(g){
     else{
       const it = A.configs[+k];
       if(!it) return h + '</div>';
-      if(!it.sid) return h + '<div class="row"><button class="pill fill sm" data-act="colprmake">🔗 ' + esc(T('makeLink')) + '</button></div></div>';
+      if(!it.sid) return h + '<div class="row"><button class="pill fill sm" data-act="colprmake">' + esc(T('makeLink')) + '</button></div></div>';
       url = DATA.linkColoresPractice(it.sid);
     }
   }else{
     if(!A.bbkReady) return h + '<div class="notice">' + esc(T('bbkUnavailable')) + '</div></div>';
     const k = S.bbkPrac || '';
     h += '<div class="field"><label>' + esc(T('bbkRangeLabel')) + '</label><select data-sel="bbkprac"><option value="">' + esc(T('bbkRangeNormal')) + '</option>' +
-      A.bbk.map((it, i) => '<option value="' + i + '" ' + (k === String(i) ? 'selected' : '') + '>📐 ' + esc(it.name) + '</option>').join('') + '</select></div>';
+      A.bbk.map((it, i) => '<option value="' + i + '" ' + (k === String(i) ? 'selected' : '') + '>' + esc(it.name) + '</option>').join('') + '</select></div>';
     const it = k !== '' ? A.bbk[+k] : null;
-    if(it && !it.sid) return h + '<div class="row"><button class="pill fill sm" data-act="bbkprmake">🔗 ' + esc(T('makeLink')) + '</button></div></div>';
+    if(it && !it.sid) return h + '<div class="row"><button class="pill fill sm" data-act="bbkprmake">' + esc(T('makeLink')) + '</button></div></div>';
     url = it ? DATA.linkBbkPractice(it.sid) : DATA.GAME_URL.bbk;
   }
   h += '<div class="url" data-url="' + g + 'prac">' + esc(url) + '</div><div class="row">' +
@@ -840,7 +840,7 @@ function practiceCardHtml(g){
 // 把／被：練習連結（不回傳成績）＝遊戲網址本身
 function baPracticeHtml(g){
   const url = DATA.GAME_URL[g];
-  return '<div class="card" id="pracCard"><h3>🔗 ' + esc(T('pracTitle')) + '</h3><p class="hint">' + esc(T('pracHintBa')) + '</p>' +
+  return '<div class="card" id="pracCard"><h3>' + esc(T('pracTitle')) + '</h3><p class="hint">' + esc(T('pracHintBa')) + '</p>' +
     '<div class="url" data-url="' + g + 'prac">' + esc(url) + '</div><div class="row">' +
     '<button class="pill fill sm" data-act="copy" data-url="' + esc(url) + '">' + esc(T('copyLink')) + '</button>' +
     '<button class="pill sm" data-act="qr" data-url="' + esc(url) + '" data-game="' + g + '">' + esc(T('qr')) + '</button>' +
@@ -985,14 +985,14 @@ function babBlkHtml(E){
     '<div class="field"><label>' + esc(T('baBlkPl')) + '</label><select data-sel="babblk" data-f="pl">' + d.pl.filter(p => ob.to[p.k]).map(p => { const pp = p.v ? p.v[ob.to[p.k] === 'stick' ? 'stick' : 'hang'] : p; return opt(p.k, b.pl, lab(pp.tk, pp.es)); }).join('') + '</select></div>';
   }
   if(r) h += '<div class="bcard"><div class="bsent"><b>' + esc(r.tk.map(zh).join('')) + '</b></div><div class="bes">' + esc(r.es) + '<br>' + esc(r.en) + '</div></div>';
-  h += '<div class="row"><button class="pill fill sm" data-act="babblkadd">＋ ' + esc(T('baBlkAdd')) + lock + '</button><button class="pill sm" data-act="babblkrand">🎲 ' + esc(T('baBlkRand')) + '</button></div>';
+  h += '<div class="row"><button class="pill fill sm" data-act="babblkadd">＋ ' + esc(T('baBlkAdd')) + lock + '</button><button class="pill sm" data-act="babblkrand">' + esc(T('baBlkRand')) + '</button></div>';
   if(mine.length) h += '<p class="hint">' + esc(T('baBlkMine', { n: mine.length })) + '</p>' + mine.map(x =>
     '<div class="brow on static"><span class="bt"><b>' + esc(x.c.tk.map(t => sc ? t.sc : t.tc).join('')) + '</b><small>' + esc(x.c.es) + '</small></span><span class="bl">🧱</span><button class="x" data-act="babcdel" data-k="' + x.i + '" aria-label="' + esc(T('del')) + '">✕</button></div>').join('');
   return h;
 }
 function babWriteCardHtml(c, i){
   return '<div class="bcard"><div class="bch"><span class="mut">' + (i + 1) + '</span><button class="x" data-act="babcdel" data-k="' + i + '" aria-label="' + esc(T('del')) + '">✕</button></div><div class="btoks">' +
-    c.tk.map((t, j) => '<div class="btk"><b>' + esc(baSimp() ? t.sc : t.tc) + '</b><input type="text" class="bpy" data-bc="' + i + '" data-bt="' + j + '" maxlength="40" value="' + esc(t.py) + '"><small id="bz-' + i + '-' + j + '">' + esc(t.zy) + '</small><em id="be-' + i + '-' + j + '" ' + (t.py !== t.py0 ? '' : 'hidden') + '>✎ ' + esc(T('baEdited')) + '</em></div>').join('') +
+    c.tk.map((t, j) => '<div class="btk"><b>' + esc(baSimp() ? t.sc : t.tc) + '</b><input type="text" class="bpy" data-bc="' + i + '" data-bt="' + j + '" maxlength="40" value="' + esc(t.py) + '"><small id="bz-' + i + '-' + j + '">' + esc(t.zy) + '</small><em id="be-' + i + '-' + j + '" ' + (t.py !== t.py0 ? '' : 'hidden') + '>' + esc(T('baEdited')) + '</em></div>').join('') +
     '</div><div class="bes">' + esc(c.es) + (c.en ? '<br>' + esc(c.en) : '') + '</div>' + babImgRowHtml(c, i) + '</div>';
 }
 function babImgRowHtml(c, i){
@@ -1011,10 +1011,10 @@ function baBankCardHtml(g){
   for(let i = 0; i < baSlotsShown(); i++){
     const b = list.find(x => x.slot === i);
     if(b){
-      h += '<div class="setrow"><div><b>📚 ' + esc(b.name || ('#' + (i + 1))) + '</b><small>' + esc(T('baSlotN', { n: i + 1 }) + ' · ' + T('baSummary', { n: b.ids.length + (b.custom || []).length })) + '</small></div><div class="row">' +
+      h += '<div class="setrow"><div><b>' + esc(b.name || ('#' + (i + 1))) + '</b><small>' + esc(T('baSlotN', { n: i + 1 }) + ' · ' + T('baSummary', { n: b.ids.length + (b.custom || []).length })) + '</small></div><div class="row">' +
         '<button class="pill sm" data-act="babedit" data-k="' + i + '">' + esc(T('edit')) + '</button>' +
         '<a class="pill sm" href="' + esc(DATA.linkBaBankPractice(g, b.sid)) + '" target="_blank" rel="noopener">' + esc(T('test')) + '</a>' +
-        '<button class="pill sm" data-act="babdel" data-k="' + i + '">🗑 ' + esc(T('del')) + '</button></div></div>';
+        '<button class="pill sm" data-act="babdel" data-k="' + i + '">' + esc(T('del')) + '</button></div></div>';
     }
   }
   if(list.length < max){
@@ -1149,8 +1149,8 @@ function wsFormHtml(){
     '<div class="field"><div class="row" style="margin-top:0">' + (W.kind === 'listen' ? '<button class="pill sm chip ' + (W.legend ? 'on' : '') + '" data-act="wslegend">' + (W.legend ? '✓ ' : '') + esc(T('wsLegendOpt')) + '</button>' : '') +
     '<button class="pill sm chip ' + (W.answers ? 'on' : '') + '" data-act="wsans">' + (W.answers ? '✓ ' : '') + esc(T('wsAnswersOpt')) + '</button></div></div>' +
     '<div class="row"><button class="pill" data-act="wspreview" ' + (W.cfg === '' ? 'disabled' : '') + '>' + esc(T('cwsPreview')) + '</button>' +
-    '<button class="pill fill" data-act="wsexport" ' + (W.cfg === '' ? 'disabled' : '') + '>📄 ' + esc(CORRE.tr('pdfMake')) + '</button></div>';
-  if(W.prev) h += '<div class="cws-prev"><div class="row"><b>' + esc(T('wsPrevTitle')) + '</b><button class="pill xs" data-act="wspreview">🔄 ' + esc(T('wsRemake')) + '</button><button class="pill xs" data-act="wsprevclose">' + esc(T('cwsPrevClose')) + '</button></div>' + pagedHtml(W.prev, W.size) + '</div>';
+    '<button class="pill fill" data-act="wsexport" ' + (W.cfg === '' ? 'disabled' : '') + '>' + esc(CORRE.tr('pdfMake')) + '</button></div>';
+  if(W.prev) h += '<div class="cws-prev"><div class="row"><b>' + esc(T('wsPrevTitle')) + '</b><button class="pill xs" data-act="wspreview">' + esc(T('wsRemake')) + '</button><button class="pill xs" data-act="wsprevclose">' + esc(T('cwsPrevClose')) + '</button></div>' + pagedHtml(W.prev, W.size) + '</div>';
   return h + '</div>';
 }
 // 色數學習單的拼音：數字和顏色只會用到這十幾個字，一個字一個字從跑吧的拼音資料庫（台灣讀音）查
@@ -1163,7 +1163,7 @@ async function colReadings(){
 }
 function wsSheetHtml(){
   return '<div class="ws-bar noprint"><div class="row"><button class="pill sm" data-act="wsback">← ' + esc(T('back')) + '</button>' +
-    '<button class="pill sm" data-act="' + (S.wsKind === 'bbk' ? 'bwsmake' : 'wsmake') + '">🔄 ' + esc(T('wsRemake')) + '</button><button class="pill fill sm" data-act="wsprint">🖨 ' + esc(T('wsPrint')) + '</button></div>' +
+    '<button class="pill sm" data-act="' + (S.wsKind === 'bbk' ? 'bwsmake' : 'wsmake') + '">' + esc(T('wsRemake')) + '</button><button class="pill fill sm" data-act="wsprint">' + esc(T('wsPrint')) + '</button></div>' +
     '<p class="hint">' + esc(T('wsPrintTip')) + '</p></div><div class="ws" style="zoom:' + sizeK(S.wsKind === 'bbk' ? S.bws.size : S.ws.size) + '">' + S.wsSheet + '</div>';
 }
 // ---- 列印：跑吧學習單 PDF ----
@@ -1224,7 +1224,7 @@ async function cwsLoadPool(){
 function cwsFormHtml(){
   const A = S.a, W = S.cws || (S.cws = cwsDefaults());
   let h = '<div class="card" id="cwsCard">';
-  if(!A.plan.active) return h + '<div class="notice">🔒 ' + esc(T('wsLocked')) + ' <a href="' + DATA.PORTAL_URL + '" target="_blank" rel="noopener">' + esc(T('subscribe')) + '</a></div><div class="row"><button class="pill fill" data-act="needsub">📄 ' + esc(CORRE.tr('pdfMake')) + '</button></div></div>';
+  if(!A.plan.active) return h + '<div class="notice">🔒 ' + esc(T('wsLocked')) + ' <a href="' + DATA.PORTAL_URL + '" target="_blank" rel="noopener">' + esc(T('subscribe')) + '</a></div><div class="row"><button class="pill fill" data-act="needsub">' + esc(CORRE.tr('pdfMake')) + '</button></div></div>';
   ensurePacks();
   const pills = (act, cur, list) => list.map(x => '<button class="pill sm ' + (String(cur) === String(x[0]) ? 'on' : '') + '" data-act="' + act + '" data-k="' + x[0] + '">' + esc(x[1]) + '</button>').join('');
   const chipB = (on, label, act, k) => '<button class="pill sm chip ' + (on ? 'on' : '') + '" data-act="' + act + '"' + (k ? ' data-k="' + k + '"' : '') + '>' + (on ? '✓ ' : '') + esc(label) + '</button>';
@@ -1270,7 +1270,7 @@ function cwsFormHtml(){
     '<div class="field"><label>' + esc(CORRE.tr('pdfSize')) + '</label><div class="row" style="margin-top:0">' + pills('cwssize', W.size, [[14, '14'], [16, '16'], [21, '21']]) + '</div></div>';
   const can = pool && chosen.length && anyType && !W.busy;
   h += '<div class="row"><button class="pill" data-act="cwsprev" ' + (can ? '' : 'disabled') + '>' + esc(T('cwsPreview')) + '</button>' +
-    '<button class="pill fill" data-act="cwsmake" ' + (can ? '' : 'disabled') + '>📄 ' + esc(W.busy ? CORRE.tr('pdfWorking') : CORRE.tr('pdfMake')) + '</button></div>' +
+    '<button class="pill fill" data-act="cwsmake" ' + (can ? '' : 'disabled') + '>' + esc(W.busy ? CORRE.tr('pdfWorking') : CORRE.tr('pdfMake')) + '</button></div>' +
     (pool && !anyType ? '<p class="hint">' + esc(T('cwsNoType')) + '</p>' : '') +
     (W.msg ? '<div class="' + (W.ok ? 'ok' : 'err') + '">' + esc(W.msg) + '</div>' : '');
   if(W.prev) h += '<div class="cws-prev"><div class="row"><b>' + esc(T('cwsPrevTitle', { n: W.prev.length })) + '</b><button class="pill xs" data-act="cwsprevclose">' + esc(T('cwsPrevClose')) + '</button></div>' +
@@ -1339,7 +1339,7 @@ async function bawLoadPool(){
 function bawFormHtml(){
   const A = S.a, g = S.g, W = bawW();
   let h = '<div class="card" id="bawCard">';
-  if(!A.plan.active) return h + '<div class="notice">🔒 ' + esc(T('wsLocked')) + ' <a href="' + DATA.PORTAL_URL + '" target="_blank" rel="noopener">' + esc(T('subscribe')) + '</a></div><div class="row"><button class="pill fill" data-act="needsub">📄 ' + esc(CORRE.tr('pdfMake')) + '</button></div></div>';
+  if(!A.plan.active) return h + '<div class="notice">🔒 ' + esc(T('wsLocked')) + ' <a href="' + DATA.PORTAL_URL + '" target="_blank" rel="noopener">' + esc(T('subscribe')) + '</a></div><div class="row"><button class="pill fill" data-act="needsub">' + esc(CORRE.tr('pdfMake')) + '</button></div></div>';
   const pills = (act, cur, list) => list.map(x => '<button class="pill sm ' + (String(cur) === String(x[0]) ? 'on' : '') + '" data-act="' + act + '" data-k="' + x[0] + '">' + esc(x[1]) + '</button>').join('');
   const chipB = (on, label, act, k) => '<button class="pill sm chip ' + (on ? 'on' : '') + '" data-act="' + act + '" data-k="' + k + '">' + (on ? '✓ ' : '') + esc(label) + '</button>';
   const pool = W.pool, chosen = pool ? bawChosen() : [];
@@ -1385,7 +1385,7 @@ function bawFormHtml(){
     '<div class="field"><label>' + esc(CORRE.tr('pdfSize')) + '</label><div class="row" style="margin-top:0">' + pills('bawsize', W.size, [[14, '14'], [16, '16'], [21, '21']]) + '</div></div>';
   const can = pool && chosen.length && anyType && !W.busy;
   h += '<div class="row"><button class="pill" data-act="bawprev" ' + (can ? '' : 'disabled') + '>' + esc(T('cwsPreview')) + '</button>' +
-    '<button class="pill fill" data-act="bawmake" ' + (can ? '' : 'disabled') + '>📄 ' + esc(W.busy ? CORRE.tr('pdfWorking') : CORRE.tr('pdfMake')) + '</button></div>' +
+    '<button class="pill fill" data-act="bawmake" ' + (can ? '' : 'disabled') + '>' + esc(W.busy ? CORRE.tr('pdfWorking') : CORRE.tr('pdfMake')) + '</button></div>' +
     (pool && !anyType ? '<p class="hint">' + esc(T('cwsNoType')) + '</p>' : '') +
     (W.msg ? '<div class="' + (W.ok ? 'ok' : 'err') + '">' + esc(W.msg) + '</div>' : '');
   if(W.prev) h += '<div class="cws-prev"><div class="row"><b>' + esc(T('cwsPrevTitle', { n: W.prev.length })) + '</b><button class="pill xs" data-act="bawprevclose">' + esc(T('cwsPrevClose')) + '</button></div>' +
@@ -1422,7 +1422,7 @@ function bwsFormHtml(){
   const mine = A.bbkReady ? A.bbk : [];
   h += '<div class="field"><label>' + esc(T('bwsRange')) + '</label><select data-sel="bwssel">' +
     [1, 2, 3].map(n => '<option value="L' + n + '" ' + (W.sel === 'L' + n ? 'selected' : '') + '>' + esc(T('bwsLevel', { n })) + '</option>').join('') +
-    (mine.length ? '<optgroup label="' + esc(T('bwsMine')) + '">' + mine.map((it, i) => '<option value="' + i + '" ' + (W.sel === String(i) ? 'selected' : '') + '>📐 ' + esc(it.name) + '</option>').join('') + '</optgroup>' : '') +
+    (mine.length ? '<optgroup label="' + esc(T('bwsMine')) + '">' + mine.map((it, i) => '<option value="' + i + '" ' + (W.sel === String(i) ? 'selected' : '') + '>' + esc(it.name) + '</option>').join('') + '</optgroup>' : '') +
     '</select>' + (W.sel[0] !== 'L' && mine[+W.sel] ? '<p class="hint">' + esc(bbkSummary(mine[+W.sel])) + '</p>' : '') + '</div>' +
     '<div class="field"><label>' + esc(T('wsCount')) + '</label><div class="row" style="margin-top:0">' + pills('bwsn', W.n, [[5, '5'], [10, '10'], [15, '15'], [20, '20']]) + '</div></div>' +
     '<div class="field"><label>' + esc(T('wsScript')) + '</label><div class="row" style="margin-top:0">' + pills('bwssimp', W.simp ? 1 : 0, [[0, '繁體'], [1, '简体']]) + '</div></div>' +
@@ -1431,9 +1431,9 @@ function bwsFormHtml(){
     '<div class="field"><label>' + esc(CORRE.tr('pdfSize')) + '</label><div class="row" style="margin-top:0">' + pills('bwssize', W.size, [[14, '14'], [16, '16'], [21, '21']]) + '</div></div>' +
     '<div class="field"><div class="row" style="margin-top:0"><button class="pill sm chip ' + (W.answers ? 'on' : '') + '" data-act="bwsans">' + (W.answers ? '✓ ' : '') + esc(T('wsAnswersOpt')) + '</button></div></div>' +
     '<div class="row"><button class="pill" data-act="bwspreview" ' + (W.busy ? 'disabled' : '') + '>' + esc(W.busy ? T('loading') : T('cwsPreview')) + '</button>' +
-    '<button class="pill fill" data-act="bwsexport" ' + (W.busy ? 'disabled' : '') + '>📄 ' + esc(CORRE.tr('pdfMake')) + '</button></div>' +
+    '<button class="pill fill" data-act="bwsexport" ' + (W.busy ? 'disabled' : '') + '>' + esc(CORRE.tr('pdfMake')) + '</button></div>' +
     (W.msg ? '<div class="err">' + esc(W.msg) + '</div>' : '');
-  if(W.prev) h += '<div class="cws-prev"><div class="row"><b>' + esc(T('wsPrevTitle')) + '</b><button class="pill xs" data-act="bwspreview">🔄 ' + esc(T('wsRemake')) + '</button><button class="pill xs" data-act="bwsprevclose">' + esc(T('cwsPrevClose')) + '</button></div>' + pagedHtml(W.prev, W.size) + '</div>';
+  if(W.prev) h += '<div class="cws-prev"><div class="row"><b>' + esc(T('wsPrevTitle')) + '</b><button class="pill xs" data-act="bwspreview">' + esc(T('wsRemake')) + '</button><button class="pill xs" data-act="bwsprevclose">' + esc(T('cwsPrevClose')) + '</button></div>' + pagedHtml(W.prev, W.size) + '</div>';
   return h + '</div>';
 }
 // 做一張學習單（HTML）。失敗時把原因放進 W.msg，回傳 null
@@ -1481,7 +1481,7 @@ function dwsFormHtml(){
     '<div class="field"><label>' + esc(T('bwsPhon')) + '</label><div class="row" style="margin-top:0">' + pills('dwsphon', phonOf(W), PHON_LIST()) + '</div></div>' +
     '<div class="field"><label>' + esc(CORRE.tr('pdfSize')) + '</label><div class="row" style="margin-top:0">' + pills('dwssize', W.size, [[14, '14'], [16, '16'], [18, '18']]) + '</div></div>' +
     '<div class="row"><button class="pill" data-act="dwsprev" ' + (!dwsHas(W) || W.busy ? 'disabled' : '') + '>' + esc(T('cwsPreview')) + '</button>' +
-    '<button class="pill fill" data-act="dwsmake" ' + (!dwsHas(W) || W.busy ? 'disabled' : '') + '>📄 ' + esc(W.busy ? CORRE.tr('pdfWorking') : CORRE.tr('pdfMake')) + '</button></div>' +
+    '<button class="pill fill" data-act="dwsmake" ' + (!dwsHas(W) || W.busy ? 'disabled' : '') + '>' + esc(W.busy ? CORRE.tr('pdfWorking') : CORRE.tr('pdfMake')) + '</button></div>' +
     (W.msg ? '<div class="' + (W.ok ? 'ok' : 'err') + '">' + esc(W.msg) + '</div>' : '');
   if(W.prev) h += '<div class="cws-prev"><div class="row"><b>' + esc(T('cwsPrevTitle', { n: W.prev.length })) + '</b><button class="pill xs" data-act="dwsprevclose">' + esc(T('cwsPrevClose')) + '</button></div>' +
     W.prev.map(u => '<img src="' + u + '" alt="">').join('') + '</div>';
@@ -1518,7 +1518,7 @@ function rwsFormHtml(){
   h += '<p class="hint">' + esc(T('rwsHint')) + '</p><div class="field"><label>' + esc(T('rwsSrc')) + '</label><div class="row" style="margin-top:0">' +
     pills('rwssrc', W.src, [['bank', T('rwsSrcBank')], ['level', T('rwsSrcLevel')], ['pick', T('rwsSrcPick')]]) + '</div></div>';
   if(W.src === 'bank'){
-    h += banks.length ? '<div class="field"><div class="row" style="margin-top:0">' + banks.map((b, i) => chip(W.bank === String(i), '⚡ ' + b.name + '（' + b.chars.length + '）', 'rwsbank', i)).join('') + '</div></div>'
+    h += banks.length ? '<div class="field"><div class="row" style="margin-top:0">' + banks.map((b, i) => chip(W.bank === String(i), '' + b.name + '（' + b.chars.length + '）', 'rwsbank', i)).join('') + '</div></div>'
       : '<div class="notice">' + esc(T('rwsNoBank')) + '</div>';
   }else if(W.src === 'level'){
     h += '<div class="field"><div class="row" style="margin-top:0">' + RY.LEVELS.map(l => chip(W.lvs.indexOf(l) >= 0, l, 'rwslv', l)).join('') + '</div></div>';
@@ -1534,7 +1534,7 @@ function rwsFormHtml(){
     '<div class="field"><label>' + esc(T('bwsLang')) + '</label><div class="row" style="margin-top:0">' + pills('rwslang', W.lang, [['zh', T('bwsOnlyZh')], ['es', '中文＋Español'], ['en', '中文＋English']]) + '</div></div>' +
     '<div class="field"><label>' + esc(CORRE.tr('pdfSize')) + '</label><div class="row" style="margin-top:0">' + pills('rwssize', W.size, [[14, '14'], [16, '16'], [18, '18']]) + '</div></div>' +
     '<div class="row"><button class="pill" data-act="rwsprev" ' + (!rwsHas(W) || W.busy ? 'disabled' : '') + '>' + esc(T('cwsPreview')) + '</button>' +
-    '<button class="pill fill" data-act="rwsmake" ' + (!rwsHas(W) || W.busy ? 'disabled' : '') + '>📄 ' + esc(W.busy ? CORRE.tr('pdfWorking') : CORRE.tr('pdfMake')) + '</button></div>' +
+    '<button class="pill fill" data-act="rwsmake" ' + (!rwsHas(W) || W.busy ? 'disabled' : '') + '>' + esc(W.busy ? CORRE.tr('pdfWorking') : CORRE.tr('pdfMake')) + '</button></div>' +
     (W.msg ? '<div class="' + (W.ok ? 'ok' : 'err') + '">' + esc(W.msg) + '</div>' : '');
   if(W.prev) h += '<div class="cws-prev"><div class="row"><b>' + esc(T('cwsPrevTitle', { n: W.prev.length })) + '</b><button class="pill xs" data-act="rwsprev">' + esc(T('rwsAgain')) + '</button><button class="pill xs" data-act="rwsprevclose">' + esc(T('cwsPrevClose')) + '</button></div>' +
     W.prev.map(u => '<img src="' + u + '" alt="">').join('') + '</div>';
