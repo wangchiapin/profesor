@@ -204,3 +204,11 @@ node tests/test_dragon.js [截圖資料夾]   # 墨龍（需 CORRE_LIBS，遊戲
 ## 介面風格（2026-12-04，版本 7-59）
 
 改成雜誌內頁風、主色墨綠（取代原本的無印咖啡色與膠囊按鈕）：頂端整塊墨綠刊頭、大標題用 Noto Serif（Google Fonts）、區塊用粗底線分段、按鈕微直角、次要動作多用底線文字；拿掉按鈕與標題上的裝飾圖示（保留 🔒、🔧、👥 與遊戲裡按鈕的 🚩）。學習單（網頁版與 PDF）、網站圖示 icon.png、分享預覽圖 og.jpg 也一起改成同一套。
+
+## 學習單先藏起來（2026-12-09，版本 7-60）
+- 所有學習單入口都藏起來了：各遊戲的「學習單」分頁、`#/print`、句庫編輯器的「學習單拼音／注音」選項、說明頁與建議訂閱視窗裡提到學習單的句子。
+- 程式都還在，沒有刪：`cwsFormHtml`、`wsFormHtml`、`bwsFormHtml`、`dwsFormHtml`、`rwsFormHtml`、`bawFormHtml`（js/app.js），`js/colores.js`、`js/dragon.js`、`js/rayo-ws.js`、`CORRE.makeWorksheet`（js/corre.js）。
+- 開關是 `window.SHEETS_ON`（定義在 js/i18n.js 開頭），預設關。網址加 `?sheets=1` 就打開並記在這個瀏覽器，`?sheets=0` 關回去。
+- 完全恢復：把 i18n.js 的預設改成開，並拿掉 i18n.js 結尾的提示文字改寫區塊與 app.js 的 `helpNoSheets`。
+- 測試：每個測試的瀏覽器預設開啟開關，另有 `[學習單隱藏]` 一組測試確認預設看不到。
+- 沒有動到 Firestore 資料，Apps Script 同步不受影響。
