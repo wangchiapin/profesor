@@ -184,7 +184,7 @@ function shellHtml(){
       '<div class="optgrid">' +
       '<div class="field"><label>' + esc(tr('speed')) + '</label><div id="ce-g-speed"></div></div>' +
       '<div class="field"><label>' + esc(tr('script')) + '</label><div id="ce-g-script"></div></div>' +
-      '<div class="field"><label>' + esc(tr('phonetic')) + '</label><div id="ce-g-phonetic"></div></div>' +
+      (window.SHEETS_ON ? '<div class="field"><label>' + esc(tr('phonetic')) + '</label><div id="ce-g-phonetic"></div></div>' : '') +
       '<div class="field"><label>' + esc(tr('boss')) + '</label><div id="ce-g-boss"></div></div></div></div></div>' +
     '<div data-epanel="add"><div class="ctabs esubs" id="ce-subs">' +
       '<button class="pill sm" data-esub="one">' + esc(tr('subOne')) + '</button>' +
@@ -236,7 +236,7 @@ function setTab(t, sub){ if(!ED) return; if(t) ED.tab = t; if(sub) ED.sub = sub;
 function renderGroups(){
   $('g-speed').innerHTML = groupHtml('speed', ED.speed, [['facil', tr('facil')], ['normal', tr('normal')], ['dificil', tr('dificil')]]);
   $('g-script').innerHTML = groupHtml('script', ED.script, [['trad', tr('trad')], ['simp', tr('simp')]]);
-  $('g-phonetic').innerHTML = groupHtml('phonetic', ED.phonetic, [['pinyin', tr('phPinyin')], ['zhuyin', tr('phZhuyin')], ['both', tr('phBoth')]]);
+  if($('g-phonetic')) $('g-phonetic').innerHTML = groupHtml('phonetic', ED.phonetic, [['pinyin', tr('phPinyin')], ['zhuyin', tr('phZhuyin')], ['both', tr('phBoth')]]);
   $('g-boss').innerHTML = groupHtml('boss', ED.boss ? '1' : '0', [['1', tr('on')], ['0', tr('off')]]);
 }
 function markDirty(){ if(ED){ ED.dirty = true; const d = $('dirty'); if(d) d.hidden = false; } }

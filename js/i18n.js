@@ -1,3 +1,11 @@
+// 學習單開關：目前把所有學習單入口藏起來（程式都還在）。網址加 ?sheets=1 會打開並記在這個瀏覽器，?sheets=0 關回去。
+window.SHEETS_ON = (function(){
+  try{
+    const m = /[?&]sheets=([01])/.exec(location.search);
+    if(m){ if(m[1] === '1') localStorage.setItem('profesorSheets', '1'); else localStorage.removeItem('profesorSheets'); }
+    return localStorage.getItem('profesorSheets') === '1';
+  }catch(e){ return /[?&]sheets=1/.test(location.search); }
+})();
 // 介面文字：繁體中文、簡體中文、西班牙文、英文。每個詞條 = [繁, 简, es, en]。
 // 語言代碼：tc / sc / es / en
 (function(){
@@ -735,5 +743,13 @@ function t(key, params){
 }
 function setLang(l){ if(!langOk(l)) return; LANG = l; try{ localStorage.setItem('profesorLang', l); }catch(e){} document.documentElement.lang = HTML_LANG[l]; }
 document.documentElement.lang = HTML_LANG[LANG];
+// 學習單關閉時：提到學習單的幾句提示文字改成沒有學習單的版本（開關打開就維持原文）
+if(!window.SHEETS_ON){
+  const fix = (k, pairs) => { if(D[k]) D[k] = D[k].map((x, i) => pairs.reduce((a, [re, to]) => a.replace(re, to), x)); };
+  fix('subList', [[/\n(各遊戲的學習單|各游戏的学习单|Hojas de trabajo de cada juego|Worksheets for each game)$/, '']]);
+  fix('colSetsHint', [[/，也可以拿來印學習單/, ''], [/，也可以拿来列印学习单/, ''], [/ o úsala para imprimir hojas/, ''], [/, or use it to print worksheets/, '']]);
+  fix('gamesPick', [[/、學習單/, ''], [/、学习单/, ''], [/notas, fichas y ayuda/, 'notas y ayuda'], [/scores, worksheets and help/, 'scores and help']]);
+  fix('planFreeNote', [[/、學習單/, ''], [/、学习单/, ''], [/ y hacer hojas de trabajo/, ''], [/Crear clases, ver notas/, 'Crear clases y ver notas'], [/Creating classes, gradebooks and worksheets/, 'Creating classes and gradebooks']]);
+}
 window.I18N = { t, setLang, getLang: () => LANG, LANGS, D };
 })();

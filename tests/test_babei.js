@@ -74,7 +74,7 @@ async function open(browser, { seedOpt, q = '', hash = '', lang = 'tc', user = T
       if(m){ const f = path.join(CORRE_DIR, 'bank', m[1]); return fs.existsSync(f) ? r.fulfill({ status: 200, contentType: 'application/json', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' }); } }
     return r.abort();
   });
-  await page.addInitScript(`window.__SEED=${JSON.stringify(seed(seedOpt))};window.__USER=${JSON.stringify(user)};window.__GOOGLE=${JSON.stringify(user)};try{localStorage.setItem('profesorLang','${lang}')}catch(e){}`);
+  await page.addInitScript(`window.__SEED=${JSON.stringify(seed(seedOpt))};try{if(localStorage.getItem("profesorSheets")===null)localStorage.setItem("profesorSheets","1")}catch(e){};window.__USER=${JSON.stringify(user)};window.__GOOGLE=${JSON.stringify(user)};try{localStorage.setItem('profesorLang','${lang}')}catch(e){}`);
   await page.addInitScript(MOCK);
   await page.goto(BASE + '/index.html' + q + hash);
   await page.waitForSelector('.brand small');

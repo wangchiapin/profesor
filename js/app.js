@@ -9,7 +9,8 @@ const GAME_KEY = { corre: 'gameCorre', colores: 'gameColores', bbk: 'gameBbk', d
 const GAME_DESC = { corre: 'gameCorreDesc', colores: 'gameColoresDesc', bbk: 'gameBbkDesc', dragon: 'gameDragonDesc', ba: 'gameBaDesc', bei: 'gameBeiDesc', rayo: 'gameRayoDesc' };
 const GAME_IDS = ['corre', 'colores', 'bbk', 'dragon', 'ba', 'bei', 'rayo'];
 const isBaBei = g => g === 'ba' || g === 'bei';
-const GAME_TABS = ['content', 'ranges', 'links', 'scores', 'sheet', 'help'];
+const SHEETS_ON = !!window.SHEETS_ON;   // 學習單開關（預設關；網址加 ?sheets=1 打開，見 i18n.js）
+const GAME_TABS = ['content', 'ranges', 'links', 'scores', 'sheet', 'help'].filter(t => t !== 'sheet' || SHEETS_ON);
 const DR = window.DRAGON;
 const RY = window.RAYO;
 // 遊戲開關：維修中的遊戲，一般老師只看到「維修中」；管理員（或網址加 ?dev=遊戲代號，例如 ?dev=dragon）照常能用
@@ -91,7 +92,7 @@ function parseHash(){
     return { route: 'game', cur: null, g: h[1], gt: GAME_TABS.indexOf(h[2]) >= 0 && (h[2] !== 'ranges' || h[1] === 'dragon') ? h[2] : 'content' };
   }
   if(r === 'settings') return { route: 'home', cur: null, redirect: '#/game/' + S.g + '/content' };
-  if(r === 'print') return { route: 'home', cur: null, redirect: '#/game/' + S.g + '/sheet' };
+  if(r === 'print') return { route: 'home', cur: null, redirect: '#/game/' + S.g + (SHEETS_ON ? '/sheet' : '/content') };
   if(r === 'help') return { route: 'home', cur: null, redirect: '#/game/' + S.g + '/help' };
   if(r === 'class' && /^\d{1,2}$/.test(h[1] || '')) return { route: 'class', cur: h[1] };
   if(r === 'bank' && /^\d{1,2}$/.test(h[1] || '')) return { route: 'bank', cur: h[1] };
@@ -1089,7 +1090,7 @@ function gameHtml(){
   let h = '<div class="ctabs gsw">' + GAME_IDS.map(x => '<button class="pill ' + (g === x ? 'on' : '') + '" data-act="togame" data-g="' + x + '" data-t="' + S.gt + '">' + esc(T(GAME_KEY[x])) + '</button>').join('') + '</div>';
   if(!gameOpen(g)) return h + maintBox();
   if(gameMaint(g)) h += maintAdminBox();
-  h += '<div class="gtabs">' + [['content', GT_CONTENT[g]]].concat(g === 'dragon' ? [['ranges', 'gtRangesDragon']] : []).concat([['links', GT_LABEL.links], ['scores', GT_LABEL.scores], ['sheet', GT_LABEL.sheet], ['help', GT_LABEL.help]]).map(t =>
+  h += '<div class="gtabs">' + [['content', GT_CONTENT[g]]].concat(g === 'dragon' ? [['ranges', 'gtRangesDragon']] : []).concat([['links', GT_LABEL.links], ['scores', GT_LABEL.scores]]).concat(SHEETS_ON ? [['sheet', GT_LABEL.sheet]] : []).concat([['help', GT_LABEL.help]]).map(t =>
     '<button class="pill sm ' + (S.gt === t[0] ? 'on' : '') + '" data-act="gtab" data-t="' + t[0] + '">' + esc(T(t[1])) + '</button>').join('') + '</div>';
   if(S.gt === 'content') return h + (g === 'rayo' ? rayoCardHtml() : isBaBei(g) ? baBankCardHtml(g) : g === 'corre' ? correCardHtml() : g === 'colores' ? colCardHtml() : g === 'bbk' ? bbkCardHtml() : dragonCardHtml());
   if(S.gt === 'ranges') return h + (g === 'dragon' ? dragonRangesHtml() : '');
@@ -1099,7 +1100,12 @@ function gameHtml(){
   return h + helpHtml(g);
 }
 // ---- 遊戲設定說明（#/help）：內容在 js/help.js（靜態文字，四種語言）----
-function helpLang(){ const H = window.HELP || {}; return H[I18N.getLang()] || H.tc || { btn: '', sections: [], jump: [] }; }
+// 學習單關閉時，說明文字裡提到學習單的段落／詞藏起來（開關打開就用原文）
+const HELP_SHEET_BULLET = /^(<b>(學習單|学习单|Fichas?|Worksheets?)|各遊戲的學習單|各游戏的学习单|Hojas de trabajo de cada juego|Worksheets for each game)/;
+const helpNoSheets = v => Array.isArray(v) ? v.filter(x => !(typeof x === 'string' && HELP_SHEET_BULLET.test(x))).map(helpNoSheets)
+  : typeof v === 'string' ? v.replace(/、(學習單|学习单)( PDF)?/g, '').replace(/,? y fichas( en PDF)?/g, '').replace(/ and (PDF )?worksheets/g, '')
+  : (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, helpNoSheets(x)])) : v;
+function helpLang(){ const H = window.HELP || {}; const L = H[I18N.getLang()] || H.tc || { btn: '', sections: [], jump: [] }; return SHEETS_ON ? L : helpNoSheets(L); }
 function helpHtml(game){
   const H = helpLang();
   const mine = { corre: 'hCorre', colores: 'hCol', bbk: 'hBbk', dragon: 'hDragon', ba: 'hBa', bei: 'hBa', rayo: 'hRayo' }[game];

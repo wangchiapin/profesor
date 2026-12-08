@@ -87,7 +87,7 @@ async function open(browser, { seedOpt, user = TEACH, ls = {}, hash = '' } = {})
     { if(u === 'https://wangchiapin.github.io/cuidado-con-el-rayo/data/words.json'){ const f = path.join(RAYO_DIR, 'data', 'words.json'); return fs.existsSync(f) ? r.fulfill({ status: 200, contentType: 'application/json', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: 'no' }); } }   // 天打雷劈內建字庫：讀本機 cuidado-con-el-rayo 資料夾（RAYO_DIR 可指定）
     return r.abort();
   });
-  await page.addInitScript(`window.__SEED=${JSON.stringify(seed(seedOpt))};window.__USER=${JSON.stringify(user)};window.__GOOGLE=${JSON.stringify(TEACH)};` +
+  await page.addInitScript(`window.__SEED=${JSON.stringify(seed(seedOpt))};try{if(localStorage.getItem("profesorSheets")===null)localStorage.setItem("profesorSheets","1")}catch(e){};window.__USER=${JSON.stringify(user)};window.__GOOGLE=${JSON.stringify(TEACH)};` +
     Object.entries(ls).map(([k, v]) => `try{localStorage.setItem(${JSON.stringify(k)},${JSON.stringify(v)})}catch(e){}`).join(''));
   await page.addInitScript(MOCK);
   await page.goto(BASE + '/index.html' + hash);
@@ -1149,7 +1149,7 @@ server.listen(0, 'localhost', async () => {
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
   { // 中心的版本號
     const ix = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-    ok(!/\?v=(5-4|6-1|6-2|6-3|6-4|6-5|6-6|6-7|6-8|7-1|7-2|7-3|7-4|7-5|7-6|7-7|7-8|7-9|7-10|7-11|7-12|7-13|7-14|7-15|7-16|7-17|7-18|7-19|7-20|7-21|7-22|7-23|7-24|7-25|7-26|7-27|7-28|7-29|7-30|7-31|7-32|7-33|7-34|7-35|7-36|7-37|7-38|7-39|7-40|7-41|7-42|7-43|7-44|7-45|7-46|7-47|7-48|7-49|7-50|7-51|7-52|7-53|7-54|7-55|7-56)\b/.test(ix) && (ix.match(/\?v=7-59/g) || []).length >= 12 && ix.includes('js/help.js?v=7-59') && ix.includes('js/pubbank.js?v=7-59') && ix.includes('js/rayo.js?v=7-59') && ix.includes('js/rayo-ws.js?v=7-59'), 'index.html 的 css／js 都改成 ?v=7-59（含 help.js、pubbank.js、rayo.js）'); }
+    ok(!/\?v=(5-4|6-1|6-2|6-3|6-4|6-5|6-6|6-7|6-8|7-1|7-2|7-3|7-4|7-5|7-6|7-7|7-8|7-9|7-10|7-11|7-12|7-13|7-14|7-15|7-16|7-17|7-18|7-19|7-20|7-21|7-22|7-23|7-24|7-25|7-26|7-27|7-28|7-29|7-30|7-31|7-32|7-33|7-34|7-35|7-36|7-37|7-38|7-39|7-40|7-41|7-42|7-43|7-44|7-45|7-46|7-47|7-48|7-49|7-50|7-51|7-52|7-53|7-54|7-55|7-56)\b/.test(ix) && (ix.match(/\?v=7-60/g) || []).length >= 12 && ix.includes('js/help.js?v=7-60') && ix.includes('js/pubbank.js?v=7-60') && ix.includes('js/rayo.js?v=7-60') && ix.includes('js/rayo-ws.js?v=7-60'), 'index.html 的 css／js 都改成 ?v=7-60（含 help.js、pubbank.js、rayo.js）'); }
   { // 第 4 批：說明頁四語都提到 🚩 題目回報
     const hs = fs.readFileSync(path.join(ROOT, 'js/help.js'), 'utf8');
     ok((hs.match(/🚩/g) || []).length === 4 && hs.includes('這題怪怪的') && hs.includes('这题怪怪的') && hs.includes('Algo raro en esta pregunta') && hs.includes("Something's off here"), '說明頁四語都有「🚩 這題怪怪的」'); }
@@ -1582,6 +1582,49 @@ server.listen(0, 'localhost', async () => {
       ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
   }
 
+
+  {
+    console.log('\n[學習單隱藏] 預設看不到任何學習單入口（開關關閉；?sheets=1 才打開）');
+    const off = { profesorLang: 'tc', profesorSheets: '0' };
+    { const { page, errors, ctx } = await open(browser, { seedOpt: { pro: true }, ls: off, hash: '#/home' });
+      await page.waitForSelector('.badge');
+      const gs = ['corre', 'colores', 'bbk', 'dragon'];
+      let allOk = true, bad = '';
+      for(const g of gs){
+        await page.goto(BASE + '/index.html#/game/' + g + '/content'); await page.waitForSelector('.gtabs').catch(async e => { console.log('DBG', g, errors, (await page.$eval('body', b => b.innerText)).slice(0, 200)); throw e; });
+        const r = await page.$$eval('.gtabs .pill', els => els.map(e => e.dataset.t + ':' + e.textContent));
+        if(r.some(x => /sheet|學習單/.test(x)) || r.length < 4){ allOk = false; bad += g + '=' + r.join(',') + ' '; }
+      }
+      ok(allOk, '各遊戲頁的分頁沒有「學習單」', bad);
+      await page.goto(BASE + '/index.html#/game/corre/sheet'); await page.waitForSelector('.gtabs');
+      ok(await page.$eval('.gtabs .pill.on', e => e.dataset.t) === 'content', '直接開 #/game/…/sheet：退回題庫分頁，不出現學習單表單');
+      ok(!(await page.$('#cwsCard, #wsCard, #bwsCard, #dwsCard, #rwsCard')), '頁面上沒有學習單表單');
+      await page.goto(BASE + '/index.html#/print'); await page.waitForSelector('.gtabs');
+      ok(/\/content$/.test(page.url()), '舊網址 #/print 轉到題庫分頁，不是學習單');
+      await page.goto(BASE + '/index.html#/game/corre/help'); await page.waitForSelector('.hsec');
+      const ht = await page.$eval('body', e => e.innerText);
+      ok(!/學習單|學习單|Worksheet/.test(ht), '說明頁沒有提到學習單');
+      await page.goto(BASE + '/index.html#/home'); await page.waitForSelector('.badge');
+      ok(!/學習單/.test(await page.$eval('body', e => e.innerText)), '首頁沒有「學習單」字樣');
+      await page.goto(BASE + '/index.html#/bank/0'); await page.waitForSelector('#ce-tabs');
+      ok(!(await page.$('#ce-g-phonetic')), '句庫編輯器沒有「學習單的拼音／注音」選項');
+      ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
+    { const { page, errors, ctx } = await open(browser, { seedOpt: { pro: false }, ls: off, hash: '#/classes' });
+      await page.waitForSelector('.ctabs [data-act=needsub]'); await page.click('.ctabs [data-act=needsub]'); await page.waitForSelector('.modal.sub');
+      const mt = await page.$eval('.modal.sub', e => e.innerText);
+      ok(/建立班級和成績簿/.test(mt) && !/學習單/.test(mt), '建議訂閱視窗：有班級與成績簿，沒有學習單');
+      ok(!/學習單/.test(await page.$eval('body', e => e.innerText)), '免費版畫面沒有學習單字樣');
+      ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
+    { const { page, ctx } = await open(browser, { seedOpt: { pro: true }, ls: { profesorLang: 'tc' }, hash: '?sheets=0#/game/corre/content' });
+      await page.waitForSelector('.gtabs');
+      ok(await page.$('.gtabs [data-t=sheet]') === null, '?sheets=0：一開始是藏起來的');
+      await page.goto(BASE + '/index.html?sheets=1#/game/corre/content'); await page.waitForSelector('.gtabs');
+      ok(await page.$('.gtabs [data-t=sheet]') !== null, '網址加 ?sheets=1：學習單分頁出現');
+      await page.goto(BASE + '/index.html#/game/corre/content'); await page.waitForSelector('.gtabs');
+      ok(await page.$('.gtabs [data-t=sheet]') !== null, '?sheets=1 會記在這個瀏覽器，之後不用再加');
+      await page.goto(BASE + '/index.html?sheets=0#/game/corre/content'); await page.waitForSelector('.gtabs');
+      ok(await page.$('.gtabs [data-t=sheet]') === null, '?sheets=0：學習單分頁再藏起來'); await ctx.close(); }
+  }
 
   if(LIBS){
     console.log('\n[GT] 讀音規則讀不到：不產生、顯示錯誤，不用別的讀音');
