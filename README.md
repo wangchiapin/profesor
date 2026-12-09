@@ -212,3 +212,10 @@ node tests/test_dragon.js [截圖資料夾]   # 墨龍（需 CORRE_LIBS，遊戲
 - 完全恢復：把 i18n.js 的預設改成開，並拿掉 i18n.js 結尾的提示文字改寫區塊與 app.js 的 `helpNoSheets`。
 - 測試：每個測試的瀏覽器預設開啟開關，另有 `[學習單隱藏]` 一組測試確認預設看不到。
 - 沒有動到 Firestore 資料，Apps Script 同步不受影響。
+
+## 班級數：免費 1 班、訂閱 5 班（2026-12-09，版本 7-61）
+- 免費版可以建 1 個班級（slot 0），成績簿也一起開放；訂閱版最多 5 班（slot 0～4）。管理員仍是 `ADM.classes`。
+- 程式：`DATA.MAX_CLASSES` 依方案回傳（免費 1／訂閱 5）；免費滿 1 班後，「＋ 建立班級」變成上鎖並建議訂閱。
+- 訂閱到期：第 1 班照常（學生成績照記），其他班級唯讀（畫面有提示、新成績寫不進來），資料保留。
+- **Firestore 規則一定要先更新**（game-kit `firebase-rules/subscription-48d3c.rules.txt`，整份貼到 subscription-48d3c）：班級位置放寬到 0～4；第 1 班免費可建；`class_scores`、`class_plays` 的訂閱檢查改成 `classLive`（訂閱中，或是第 1 班）。規則沒更新前，免費老師建班會被擋。
+- 管理員的 `ADM.classes` 是 30，但規則只到 5 班（slot 0～4）；要真的建超過 5 班，規則的位置上限也要再放寬。

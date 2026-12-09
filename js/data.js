@@ -21,7 +21,8 @@ const GAME_URL = {
   rayo: 'https://wangchiapin.github.io/cuidado-con-el-rayo/'
 };
 const TEACHER_URL = { corre: GAME_URL.corre + 'teacher/', colores: GAME_URL.colores, bbk: GAME_URL.bbk, dragon: GAME_URL.dragon, ba: GAME_URL.ba, bei: GAME_URL.bei, rayo: GAME_URL.rayo };
-const MAX_CLASSES = 3;
+const MAX_CLASSES = 5, FREE_CLASSES = 1;   // 訂閱 5 班、免費 1 班（規則：slot 0 免費，1～4 要訂閱）
+let planOn = false;
 const ADMIN_EMAIL = 'a2224907@gmail.com';   // 管理員（Firestore 規則也是這個信箱）；管理員看得到維修中的遊戲
 const PLAN_OK = ['month', 'year', 'trial', 'pro'];
 // 管理員（ADMIN_EMAIL 已驗證登入）：視為訂閱中，班級、句庫、句數、主題、範圍等數量上限全部放寬到 ADM 的數字
@@ -73,7 +74,8 @@ async function loadAccount(user){
   plan.active = planActive(plan);
   const acct = { admin: !!(user.email === ADMIN_EMAIL && user.emailVerified), maint: {}, plan, cslots: {}, classes: {}, clsReady: true, banks: [], bslots: {}, configs: [], extrasReady: true, babanks: { ba: [], bei: [] }, babslots: { ba: {}, bei: {} }, baReady: true, bbk: [], bbkReady: true, dragon: { themes: [], sets: [] }, dragonReady: true, rayo: { banks: [] }, rayoReady: true };
   adminMode = acct.admin;
-  if(acct.admin){ plan.plan = 'pro'; plan.admin = true; plan.active = true; plan.expiresAt = null; }   // 管理員：視為訂閱中，不顯示到期日
+  if(acct.admin){ plan.plan = 'pro'; plan.admin = true; plan.active = true; plan.expiresAt = null; }
+  planOn = !!plan.active;   // 管理員：視為訂閱中，不顯示到期日
   try{
     const ix = await db.collection('teacher_classes').doc(user.uid).get();
     acct.cslots = ix.exists ? (ix.data().slots || {}) : {};
@@ -508,6 +510,6 @@ function sendFeedback(f){
   });
 }
 
-window.DATA = { isAdminMode, ADM, get MAX_CLASSES(){ return adminMode ? ADM.classes : MAX_CLASSES; }, get DRAGON_THEMES_MAX(){ return adminMode ? ADM.themes : DRAGON_THEMES_MAX; }, get DRAGON_WORDS_MAX(){ return adminMode ? ADM.words : DRAGON_WORDS_MAX; }, get DRAGON_SETS_MAX(){ return adminMode ? ADM.sets : DRAGON_SETS_MAX; }, init, onUser, login, logout, loadAccount, createClass, saveClass, deleteClass, loadScores, loadPlays, deleteDocs, sendFeedback,
+window.DATA = { isAdminMode, ADM, get MAX_CLASSES(){ return adminMode ? ADM.classes : planOn ? MAX_CLASSES : FREE_CLASSES; }, get DRAGON_THEMES_MAX(){ return adminMode ? ADM.themes : DRAGON_THEMES_MAX; }, get DRAGON_WORDS_MAX(){ return adminMode ? ADM.words : DRAGON_WORDS_MAX; }, get DRAGON_SETS_MAX(){ return adminMode ? ADM.sets : DRAGON_SETS_MAX; }, init, onUser, login, logout, loadAccount, createClass, saveClass, deleteClass, loadScores, loadPlays, deleteDocs, sendFeedback,
   ensureColoresSid, saveColoresCfg, deleteColoresCfg, coloresLinkOff, linkColoresPractice, coloresMax, saveBbkSet, deleteBbkSet, ensureBbkSid, bbkMax, saveRayoBank, deleteRayoBank, ensureRayoSid, linkRayoPractice, linkRayoJoin, linkRayo, saveDragonTheme, deleteDragonTheme, saveDragonSet, deleteDragonSet, ensureDragonSid, linkDragonQuick, linkDragonSet, linkDragon, DRAGON_WORDS_MIN, saveCorreBank, deleteCorreBank, saveBaBank, loadBaImgs, deleteBaBank, loadSentences, loadSentenceTokens, loadBlocks, linkBaBankPractice, linkCorrePractice, linkCorre, linkCorrePublic, linkColores, linkBbk, linkBbkPractice, linkBaBei, explain, isRealUser, PORTAL_URL, GAME_URL, TEACHER_URL, tsMs };
 })();

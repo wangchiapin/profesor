@@ -330,7 +330,7 @@ const D = {
   jumpBbkWs: ['比比看', '比比看', 'Compara', 'Compare'],
   subTitle: ['🔒 這是訂閱功能', '🔒 这是订阅功能', '🔒 Función de suscripción', '🔒 Subscriber feature'],
   subWhy: ['訂閱後可以使用：', '订阅后可以使用：', 'Con la suscripción puedes usar:', 'With a subscription you get:'],
-  subList: ['建立班級和成績簿（最多 3 班）\n跑吧句庫 5 個、每庫 80 句、自訂干擾字\n色數設定 15 組、自訂顏色與數字\n比比看範圍 15 組\n墨龍飛天自訂字庫 3 個、練習範圍 15 組\n各遊戲的學習單', '建立班级和成绩簿（最多 3 班）\n跑吧句库 5 个、每库 80 句、自订干扰字\n色数设定 15 组、自订颜色与数字\n比比看范围 15 组\n墨龙飞天自订主题 3 个、练习范围 15 组\n各游戏的学习单', 'Clases y libro de notas (hasta 3)\n5 bancos de Corre, 80 frases cada uno, distractores propios\n15 ajustes de Pop Colores, colores y números propios\n15 rangos de Compara\nEl dragón de tinta: 3 temas propios y 15 rangos\nHojas de trabajo de cada juego', 'Classes and gradebooks (up to 3)\n5 Run Hanzi banks, 80 sentences each, custom decoys\n15 Pop Colors sets, custom colors and numbers\n15 Compare ranges\nInk Dragon: 3 custom themes and 15 ranges\nWorksheets for each game'],
+  subList: ['建立班級和成績簿（最多 5 班，免費版 1 班）\n跑吧句庫 5 個、每庫 80 句、自訂干擾字\n色數設定 15 組、自訂顏色與數字\n比比看範圍 15 組\n墨龍飛天自訂字庫 3 個、練習範圍 15 組\n各遊戲的學習單', '建立班级和成绩簿（最多 5 班，免费版 1 班）\n跑吧句库 5 个、每库 80 句、自订干扰字\n色数设定 15 组、自订颜色与数字\n比比看范围 15 组\n墨龙飞天自订主题 3 个、练习范围 15 组\n各游戏的学习单', 'Clases y libro de notas (hasta 5; gratis: 1)\n5 bancos de Corre, 80 frases cada uno, distractores propios\n15 ajustes de Pop Colores, colores y números propios\n15 rangos de Compara\nEl dragón de tinta: 3 temas propios y 15 rangos\nHojas de trabajo de cada juego', 'Classes and gradebooks (up to 5; free: 1)\n5 Run Hanzi banks, 80 sentences each, custom decoys\n15 Pop Colors sets, custom colors and numbers\n15 Compare ranges\nInk Dragon: 3 custom themes and 15 ranges\nWorksheets for each game'],
   subGo: ['了解訂閱 →', '了解订阅 →', 'Ver la suscripción →', 'See the subscription →'],
   subLater: ['之後再說', '之后再说', 'Ahora no', 'Not now'],
   fbBtn: ['意見回饋', '意见回馈', 'Comentarios', 'Feedback'],
@@ -537,8 +537,8 @@ const D = {
   planWasExpired: ['{plan}（已到期）', '{plan}（已到期）', '{plan} (vencida)', '{plan} (expired)'],
   planUntil: ['到期日 {date}', '到期日 {date}', 'Vence el {date}', 'Valid until {date}'],
   planExpired: ['已於 {date} 到期', '已于 {date} 到期', 'Venció el {date}', 'Expired on {date}'],
-  planFreeNote: ['建立班級、成績簿、學習單需要訂閱。', '建立班级、成绩簿、学习单需要订阅。', 'Crear clases, ver notas y hacer hojas de trabajo requiere suscripción.', 'Creating classes, gradebooks and worksheets need a subscription.'],
-  planExpiredNote: ['訂閱已到期：學生的新成績傳不進來，舊的班級與成績仍可查看、匯出、刪除。', '订阅已到期：学生的新成绩传不进来，旧的班级与成绩仍可查看、汇出、删除。', 'Suscripción vencida: no llegan notas nuevas; puedes ver, exportar y borrar las anteriores.', 'Subscription expired: new scores cannot come in; existing classes and scores can still be viewed, exported and deleted.'],
+  planFreeNote: ['免費版可以建立 1 個班級；訂閱後可以建立 5 個班級。', '免费版可以建立 1 个班级；订阅后可以建立 5 个班级。', 'La versión gratuita permite 1 clase; con suscripción, hasta 5 clases.', 'The free plan allows 1 class; a subscription allows up to 5 classes.'],
+  planExpiredNote: ['訂閱已到期：第 1 班照常使用；其他班級的新成績傳不進來，舊的班級與成績仍可查看、匯出、刪除。', '订阅已到期：第 1 班照常使用；其他班级的新成绩传不进来，旧的班级与成绩仍可查看、汇出、删除。', 'Suscripción vencida: la clase 1 sigue funcionando; en las demás no llegan notas nuevas, pero puedes ver, exportar y borrar lo anterior.', 'Subscription expired: class 1 keeps working; other classes no longer receive new scores, but existing classes and scores can still be viewed, exported and deleted.'],
   subscribe: ['了解訂閱', '了解订阅', 'Ver suscripción', 'About subscribing'],
   usageTitle: ['用量', '用量', 'Uso', 'Usage'],
   usageClasses: ['班級（所有遊戲共用）', '班级（所有游戏共用）', 'Clases (compartidas por todos los juegos)', 'Classes (shared by all games)'],
@@ -556,7 +556,7 @@ const D = {
 
   // ---- 班級列表 ----
   classesTitle: ['我的班級', '我的班级', 'Mis clases', 'My classes'],
-  classesHint: ['最多 3 個班級，各遊戲共用；成績各遊戲分開記錄。', '最多 3 个班级，各游戏共用；成绩各游戏分开记录。', 'Hasta 3 clases, compartidas por todos los juegos; las notas se guardan por juego.', 'Up to 3 classes, shared by all the games; scores are kept per game.'],
+  classesHint: ['免費版 1 個班級，訂閱版最多 5 個，各遊戲共用；成績各遊戲分開記錄。', '免费版 1 个班级，订阅版最多 5 个，各游戏共用；成绩各游戏分开记录。', 'Gratis: 1 clase; con suscripción, hasta 5, compartidas por todos los juegos; las notas se guardan por juego.', 'Free: 1 class; subscribed: up to 5, shared by all the games; scores are kept per game.'],
   classNamePh: ['班級名稱', '班级名称', 'Nombre de la clase', 'Class name'],
   createClass: ['建立班級', '建立班级', 'Crear clase', 'Create class'],
   needName: ['請輸入班級名稱', '请输入班级名称', 'Escribe el nombre de la clase', 'Please enter a class name'],
@@ -569,7 +569,9 @@ const D = {
   jumpClass: ['班級', '班级', 'Clase', 'Class'],
   jumpLinks: ['學生遊戲連結', '学生游戏连结', 'Enlaces de juego', 'Game links'],
   jumpScores: ['成績', '成绩', 'Notas', 'Scores'],
-  classesFull: ['已經有 3 個班級了（最多 3 班）。要新的班級，請先刪掉一個。', '已经有 3 个班级了（最多 3 班）。要新的班级，请先删掉一个。', 'Ya tienes 3 clases (el máximo). Para crear otra, borra una primero.', 'You already have 3 classes (the maximum). Delete one to create another.'],
+  classesFull: ['已經有 {n} 個班級了（已達上限）。要新的班級，請先刪掉一個。', '已经有 {n} 个班级了（已达上限）。要新的班级，请先删掉一个。', 'Ya tienes {n} clases (el máximo). Para crear otra, borra una primero.', 'You already have {n} classes (the maximum). Delete one to create another.'],
+  classesFullFree: ['免費版只能有 1 個班級；訂閱後可以建立到 5 個班級。', '免费版只能有 1 个班级；订阅后可以建立到 5 个班级。', 'La versión gratuita permite 1 clase; con suscripción, hasta 5.', 'The free plan allows 1 class; a subscription allows up to 5.'],
+  classReadOnly: ['訂閱已到期：這個班級唯讀，學生的新成績不會記錄（只有第 1 班照常）。', '订阅已到期：这个班级唯读，学生的新成绩不会记录（只有第 1 班照常）。', 'Suscripción vencida: esta clase es de solo lectura y no recibe notas nuevas (solo la clase 1 sigue funcionando).', 'Subscription expired: this class is read-only and no longer records new scores (only class 1 keeps working).'],
   classNameLabel: ['班級名稱', '班级名称', 'Nombre de la clase', 'Class name'],
   renamed: ['已改名', '已改名', 'Renombrada', 'Renamed'],
   deleteClass: ['刪除班級', '删除班级', 'Borrar la clase', 'Delete class'],
@@ -749,7 +751,6 @@ if(!window.SHEETS_ON){
   fix('subList', [[/\n(各遊戲的學習單|各游戏的学习单|Hojas de trabajo de cada juego|Worksheets for each game)$/, '']]);
   fix('colSetsHint', [[/，也可以拿來印學習單/, ''], [/，也可以拿来列印学习单/, ''], [/ o úsala para imprimir hojas/, ''], [/, or use it to print worksheets/, '']]);
   fix('gamesPick', [[/、學習單/, ''], [/、学习单/, ''], [/notas, fichas y ayuda/, 'notas y ayuda'], [/scores, worksheets and help/, 'scores and help']]);
-  fix('planFreeNote', [[/、學習單/, ''], [/、学习单/, ''], [/ y hacer hojas de trabajo/, ''], [/Crear clases, ver notas/, 'Crear clases y ver notas'], [/Creating classes, gradebooks and worksheets/, 'Creating classes and gradebooks']]);
 }
 window.I18N = { t, setLang, getLang: () => LANG, LANGS, D };
 })();

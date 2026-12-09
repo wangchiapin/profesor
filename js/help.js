@@ -184,7 +184,7 @@ window.HELP = {
     "id": "hSub",
     "h": "訂閱後還可以",
     "items": [
-     "建立班級（最多 3 班），成績自動回傳到成績冊",
+     "建立班級（免費版 1 班，訂閱最多 5 班），成績自動回傳到成績冊",
      "比比看常錯統計、匯出 CSV",
      "各遊戲的學習單（列印／PDF，在各遊戲頁的「學習單」分頁；語言、拼音／注音、字體大小的設定在各遊戲都一樣）"
     ]
@@ -374,7 +374,7 @@ window.HELP = {
     "id": "hSub",
     "h": "订阅后还可以",
     "items": [
-     "建立班级（最多 3 班），成绩自动回传到成绩册",
+     "建立班级（免费版 1 班，订阅最多 5 班），成绩自动回传到成绩册",
      "比比看常错统计、汇出 CSV",
      "各游戏的学习单（列印／PDF，在各游戏页的“学习单”分页；语言、拼音／注音、字体大小的设定在各游戏都一样）"
     ]
@@ -564,7 +564,7 @@ window.HELP = {
     "id": "hSub",
     "h": "Con la suscripción, además",
     "items": [
-     "Crear clases (hasta 3); las notas llegan solas al libro de notas",
+     "Crear clases (gratis: 1; con suscripción, hasta 5); las notas llegan solas al libro de notas",
      "Errores frecuentes en Compara y Adivina y exportar CSV",
      "Hojas de trabajo de cada juego (imprimir / PDF, en la pestaña «Fichas» de cada juego; idioma, pinyin / zhuyin y tamaño de letra se eligen igual en todos)"
     ]
@@ -754,7 +754,7 @@ window.HELP = {
     "id": "hSub",
     "h": "With a subscription you also get",
     "items": [
-     "Classes (up to 3), with scores sent automatically to the gradebook",
+     "Classes (free: 1; subscribed: up to 5), with scores sent automatically to the gradebook",
      "Common mistakes in Compare & Guess, and CSV export",
      "Worksheets for each game (print / PDF, in each game’s “Worksheets” tab; language, pinyin / zhuyin and letter size work the same in all games)"
     ]

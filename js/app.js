@@ -236,9 +236,8 @@ function classTabsHtml(active){
   const A = S.a, P = A.plan, slots = Object.keys(A.classes).sort((x, y) => x - y);
   let h = '<div class="ctabs">' + slots.map(k => '<button class="pill ' + (active === k ? 'on' : '') + '" data-act="openclass" data-slot="' + k + '">' + esc(A.classes[k].data.name) + '</button>').join('');
   if(slots.length < DATA.MAX_CLASSES){
-    if(P.active && A.clsReady) h += '<button class="pill add ' + (active === 'new' ? 'on' : '') + '" data-act="newclass">＋ ' + esc(T('createClass')) + '</button>';
-    else if(!P.active) h += '<button class="pill add lockbtn" data-act="needsub">🔒 ' + esc(T('createClass')) + '</button>';
-  }
+    if(A.clsReady) h += '<button class="pill add ' + (active === 'new' ? 'on' : '') + '" data-act="newclass">＋ ' + esc(T('createClass')) + '</button>';
+  }else if(!P.active) h += '<button class="pill add lockbtn" data-act="needsub">🔒 ' + esc(T('createClass')) + '</button>';
   return h + '</div>';
 }
 function classesHtml(){
@@ -248,9 +247,8 @@ function classesHtml(){
   let h = classTabsHtml('new') + planNoticeHtml();
   if(!A.clsReady) h += '<div class="notice">' + esc(T('classesUnavailable')) + '</div>';
   h += '<div class="card"><h2>＋ ' + esc(T('createClass')) + '</h2><p class="hint">' + esc(T('classesHint')) + '</p>';
-  if(free < 0) h += '<p class="hint">' + esc(T('classesFull')) + '</p>';
-  else if(P.active && A.clsReady) h += '<div class="inline"><input type="text" id="newCls' + free + '" maxlength="40" placeholder="' + esc(T('classNamePh')) + '"><button class="pill fill sm" data-act="createclass" data-slot="' + free + '">＋ ' + esc(T('createClass')) + '</button></div>';
-  else if(!P.active) h += (Object.keys(A.classes).length ? '' : '<p class="hint">' + esc(T('noClasses')) + '</p>') + '<div class="row">' + lockBtn(T('createClass')) + '</div>';
+  if(free < 0) h += '<p class="hint">' + esc(T(P.active ? 'classesFull' : 'classesFullFree', { n: DATA.MAX_CLASSES })) + '</p>' + (P.active ? '' : '<div class="row">' + lockBtn(T('createClass')) + '</div>');
+  else if(A.clsReady) h += '<div class="inline"><input type="text" id="newCls' + free + '" maxlength="40" placeholder="' + esc(T('classNamePh')) + '"><button class="pill fill sm" data-act="createclass" data-slot="' + free + '">＋ ' + esc(T('createClass')) + '</button></div>';
   if(S.msg) h += '<div class="err">' + esc(S.msg) + '</div>';
   return h + '</div>';
 }
@@ -429,7 +427,7 @@ function bookHtml(){
 function classHtml(){
   const c = classOf(S.cur);
   if(!c) return classTabsHtml(String(S.cur)) + '<p class="hint">' + esc(T('noClasses')) + '</p>';
-  let h = classTabsHtml(String(S.cur)) + planNoticeHtml() +
+  let h = classTabsHtml(String(S.cur)) + planNoticeHtml() + (!S.a.plan.active && String(S.cur) !== '0' ? '<div class="notice">' + esc(T('classReadOnly')) + '</div>' : '') +
     '<div class="card" id="clsCard"><h2>' + esc(c.data.name) + '</h2>' +
     '<div class="field"><label>' + esc(T('classNameLabel')) + '</label><div class="inline"><input type="text" id="clsName" maxlength="40" value="' + esc(c.data.name) + '"><button class="pill sm" data-act="classrename">' + esc(T('rename')) + '</button></div></div>' +
     '<div class="field"><label>' + esc(T('boardTitle')) + '</label><div class="row" style="margin-top:0">' +
@@ -785,7 +783,7 @@ const GT_LABEL = { links: 'gtLinks', scores: 'gtScores', sheet: 'gtSheet', help:
 function classPickHtml(){
   const A = S.a, ks = Object.keys(A.classes).sort((x, y) => x - y);
   if(!ks.length) return '<div class="notice">' + esc(T('noClasses')) + '</div><div class="row">' +
-    (A.plan.active && A.clsReady ? '<button class="pill fill sm" data-act="newclass">＋ ' + esc(T('createClass')) + '</button>' : lockBtn(T('createClass'))) + '</div>';
+    (A.clsReady ? '<button class="pill fill sm" data-act="newclass">＋ ' + esc(T('createClass')) + '</button>' : lockBtn(T('createClass'))) + '</div>';
   return '<div class="field"><label>' + esc(T('pickClass')) + '</label><div class="ctabs">' +
     ks.map(k => '<button class="pill ' + (S.cls === k ? 'on' : '') + '" data-act="pickcls" data-slot="' + k + '">' + esc(A.classes[k].data.name) + '</button>').join('') + '</div></div>';
 }

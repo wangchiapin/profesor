@@ -134,7 +134,7 @@ server.listen(0, 'localhost', async () => {
     await page.waitForSelector('.badge'); await page.waitForSelector('.badge');
     const t = await text(page);
     ok(t.includes('訂閱') && t.includes('到期日'), '顯示訂閱與到期日');
-    ok(/班級（所有遊戲共用）\s*2 \/ 3/.test(t), '班級用量 2 / 3', t);
+    ok(/班級（所有遊戲共用）\s*2 \/ 5/.test(t), '班級用量 2 / 5', t);
     ok(/句庫\s*1 \/ 5/.test(t) && /自訂設定\s*2 \/ 15/.test(t), '句庫 1 / 5、設定組 2 / 15');
     ok(!t.includes('建立班級、成績簿、列印需要訂閱'), '訂閱中沒有提示');
     await shot(page, 'b1_home');
@@ -144,7 +144,7 @@ server.listen(0, 'localhost', async () => {
   console.log('\n[C] 免費與到期老師');
   { const { page, ctx } = await open(browser, { seedOpt: { pro: false }, ls: { profesorLang: 'tc' } });
     await page.waitForSelector('.badge'); const t = await text(page);
-    ok(t.includes('免費') && t.includes('需要訂閱'), '免費：提示需要訂閱');
+    ok(t.includes('免費') && t.includes('1 個班級') && t.includes('5 個班級'), '免費：提示免費 1 班、訂閱 5 班');
     ok(/句庫\s*1 \/ 1/.test(t) && /自訂設定\s*2 \/ 3/.test(t), '免費額度 1 / 3');
     await page.click('[data-act=nav][data-r=classes]'); await page.waitForSelector('.ctabs');
     ok(page.url().endsWith('#/class/0'), '按「班級」直接打開第一班', page.url());
@@ -183,7 +183,7 @@ server.listen(0, 'localhost', async () => {
     await page.click('[data-act=pickcls][data-slot="2"]');
     ok((await text(page)).includes('還沒有成績'), '新班級沒有成績');
     await page.goto(page.url().split('#')[0] + '#/class/2'); await page.waitForSelector('#clsName');
-    ok(page.url().endsWith('#/class/2') && !(await page.$('.ctabs [data-act=newclass]')) && (await page.$$('.ctabs .pill')).length === 3, '滿 3 班：「＋ 建立班級」分頁不見了，跳到新班');
+    ok(page.url().endsWith('#/class/2') && (await page.$$('.ctabs .pill')).length === 4 && !!(await page.$('.ctabs [data-act=newclass]')), '3 班（上限 5）：「＋ 建立班級」分頁還在，跳到新班', await page.$$eval('.ctabs .pill', a => a.map(x => x.textContent)));
     await page.fill('#clsName', '週末進階班'); await page.click('[data-act=classrename]'); await page.waitForSelector('h2:has-text("週末進階班")');
     d = await db(page); ok(d.classes[cid3].name === '週末進階班' && d.classes[cid3].owner === 'u1' && d.classes[cid3].slot === 2, '改名成功、欄位不變');
     await page.click('[data-act=board][data-v="1"]'); await page.waitForTimeout(100);
@@ -1149,7 +1149,7 @@ server.listen(0, 'localhost', async () => {
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
   { // 中心的版本號
     const ix = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-    ok(!/\?v=(5-4|6-1|6-2|6-3|6-4|6-5|6-6|6-7|6-8|7-1|7-2|7-3|7-4|7-5|7-6|7-7|7-8|7-9|7-10|7-11|7-12|7-13|7-14|7-15|7-16|7-17|7-18|7-19|7-20|7-21|7-22|7-23|7-24|7-25|7-26|7-27|7-28|7-29|7-30|7-31|7-32|7-33|7-34|7-35|7-36|7-37|7-38|7-39|7-40|7-41|7-42|7-43|7-44|7-45|7-46|7-47|7-48|7-49|7-50|7-51|7-52|7-53|7-54|7-55|7-56)\b/.test(ix) && (ix.match(/\?v=7-60/g) || []).length >= 12 && ix.includes('js/help.js?v=7-60') && ix.includes('js/pubbank.js?v=7-60') && ix.includes('js/rayo.js?v=7-60') && ix.includes('js/rayo-ws.js?v=7-60'), 'index.html 的 css／js 都改成 ?v=7-60（含 help.js、pubbank.js、rayo.js）'); }
+    ok(!/\?v=(5-4|6-1|6-2|6-3|6-4|6-5|6-6|6-7|6-8|7-1|7-2|7-3|7-4|7-5|7-6|7-7|7-8|7-9|7-10|7-11|7-12|7-13|7-14|7-15|7-16|7-17|7-18|7-19|7-20|7-21|7-22|7-23|7-24|7-25|7-26|7-27|7-28|7-29|7-30|7-31|7-32|7-33|7-34|7-35|7-36|7-37|7-38|7-39|7-40|7-41|7-42|7-43|7-44|7-45|7-46|7-47|7-48|7-49|7-50|7-51|7-52|7-53|7-54|7-55|7-56)\b/.test(ix) && (ix.match(/\?v=7-61/g) || []).length >= 12 && ix.includes('js/help.js?v=7-61') && ix.includes('js/pubbank.js?v=7-61') && ix.includes('js/rayo.js?v=7-61') && ix.includes('js/rayo-ws.js?v=7-61'), 'index.html 的 css／js 都改成 ?v=7-61（含 help.js、pubbank.js、rayo.js）'); }
   { // 第 4 批：說明頁四語都提到 🚩 題目回報
     const hs = fs.readFileSync(path.join(ROOT, 'js/help.js'), 'utf8');
     ok((hs.match(/🚩/g) || []).length === 4 && hs.includes('這題怪怪的') && hs.includes('这题怪怪的') && hs.includes('Algo raro en esta pregunta') && hs.includes("Something's off here"), '說明頁四語都有「🚩 這題怪怪的」'); }
@@ -1568,20 +1568,49 @@ server.listen(0, 'localhost', async () => {
     { const { page, errors, ctx } = await open(browser, { seedOpt: { pro: false }, ls: { profesorLang: 'tc' }, hash: '#/home' });
       await page.waitForSelector('.badge');
       const L = await lims(page);
-      ok(JSON.stringify(L) === JSON.stringify({ admin: false, cls: 3, th: 3, w: 40, sets: 15, slots: 5, bbk: 3, col: 3, active: false, adminPlan: false }), '一般免費老師：上限不變（班 3、墨龍主題 3／字 40／範圍 15、跑吧 5 格、比比看 3、色數 3）', L);
+      ok(JSON.stringify(L) === JSON.stringify({ admin: false, cls: 1, th: 3, w: 40, sets: 15, slots: 5, bbk: 3, col: 3, active: false, adminPlan: false }), '一般免費老師：上限（班 1、墨龍主題 3／字 40／範圍 15、跑吧 5 格、比比看 3、色數 3）', L);
       ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
     { const { page, errors, ctx } = await open(browser, { seedOpt: { pro: false }, user: Object.assign({}, ADMIN, { emailVerified: false }), ls: { profesorLang: 'tc' }, hash: '#/home' });
       await page.waitForSelector('.badge');
       const L = await lims(page);
-      ok(L.admin === false && L.cls === 3 && L.active === false && !(await page.$eval('.badge', e => e.textContent)).includes('管理員'), '信箱沒驗證：不算管理員，上限照一般', L);
+      ok(L.admin === false && L.cls === 1 && L.active === false && !(await page.$eval('.badge', e => e.textContent)).includes('管理員'), '信箱沒驗證：不算管理員，上限照一般', L);
       ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
     { const { page, errors, ctx } = await open(browser, { seedOpt: { pro: true }, ls: { profesorLang: 'tc' }, hash: '#/home' });
       await page.waitForSelector('.badge');
       const L = await lims(page);
-      ok(L.admin === false && L.active === true && L.cls === 3 && L.slots === 5 && L.bbk === 15 && L.col === 15 && L.th === 3, '一般訂閱老師：上限不變（班 3、跑吧 5、比比看／色數 15）', L);
+      ok(L.admin === false && L.active === true && L.cls === 5 && L.slots === 5 && L.bbk === 15 && L.col === 15 && L.th === 3, '一般訂閱老師：上限（班 5、跑吧 5、比比看／色數 15）', L);
       ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
   }
 
+
+  {
+    console.log('\n[班級數] 免費 1 班、訂閱 5 班');
+    { const { page, errors, ctx } = await open(browser, { seedOpt: { pro: false, nocls: true }, ls: { profesorLang: 'tc' }, hash: '#/classes' });
+      await page.waitForSelector('#newCls0');
+      ok((await page.$$('input[id^=newCls]')).length === 1 && !(await page.$('[data-act=needsub]')), '免費、還沒有班級：可以建第 1 班（不上鎖）');
+      await page.fill('#newCls0', '我的班'); await page.click('[data-act=createclass]'); await page.waitForSelector('h2:has-text("我的班")');
+      const d = await db(page); const c = d.teacher_classes.u1.slots['0'];
+      ok(c && d.classes[c].slot === 0 && d.classes[c].name === '我的班', '免費建班：寫入第 1 班（slot 0）');
+      ok(!(await page.$('.ctabs [data-act=newclass]')) && !!(await page.$('.ctabs [data-act=needsub]')), '建完 1 班：「＋ 建立班級」變成上鎖（建議訂閱）');
+      ok(!(await text(page)).includes('唯讀'), '第 1 班沒有唯讀提示');
+      ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
+    { const { page, errors, ctx } = await open(browser, { seedOpt: { expired: true }, ls: { profesorLang: 'tc' }, hash: '#/class/1' });
+      await page.waitForSelector('#clsName');
+      ok((await text(page)).includes('這個班級唯讀'), '到期：第 2 班顯示唯讀提示');
+      await page.goto(page.url().split('#')[0] + '#/class/0'); await page.waitForSelector('#clsName');
+      ok(!(await text(page)).includes('這個班級唯讀'), '到期：第 1 班照常，沒有唯讀提示');
+      ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
+    { const { page, errors, ctx } = await open(browser, { seedOpt: { pro: true, nocls: true }, ls: { profesorLang: 'tc' }, hash: '#/classes' });
+      await page.waitForSelector('#newCls0');
+      for(let i = 0; i < 5; i++){
+        await page.waitForSelector('#newCls' + i); await page.fill('#newCls' + i, '班' + i); await page.click('[data-act=createclass]'); await page.waitForSelector('h2:has-text("班' + i + '")');
+        if(i < 4){ await page.click('.ctabs [data-act=newclass]'); }
+      }
+      const d = await db(page);
+      ok(Object.keys(d.teacher_classes.u1.slots).sort().join() === '0,1,2,3,4', '訂閱：可以建到 5 班（slot 0～4）');
+      ok(!(await page.$('.ctabs [data-act=newclass]')) && !(await page.$('.ctabs [data-act=needsub]')), '滿 5 班：沒有「建立班級」分頁');
+      ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
+  }
 
   {
     console.log('\n[學習單隱藏] 預設看不到任何學習單入口（開關關閉；?sheets=1 才打開）');
