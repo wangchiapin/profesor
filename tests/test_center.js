@@ -1288,7 +1288,9 @@ server.listen(0, 'localhost', async () => {
     ok(await page.$eval('.side', e => e.getBoundingClientRect().bottom) <= await page.$eval('.homemain', e => e.getBoundingClientRect().top) + 1, '手機版：索引在上面一排');
     await page.click('[data-act=lang][data-l=tc]'); await shot(page, 'home-mobile');
     await page.click('[data-act=nav][data-r=classes]'); await page.waitForSelector('.ctabs');
-    ok(!(await page.$('body.homewide')), '其他頁面維持原本寬度');
+    ok(await noOverflow(page), '班級頁：手機版不橫向捲動');
+    await page.setViewportSize({ width: 1366, height: 860 });
+    ok(await page.$eval('#app', e => e.getBoundingClientRect().width) > 1200, '班級頁：電腦版也是全版');
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
   { const { page, ctx } = await open(browser, { seedOpt: {}, user: Object.assign({}, TEACH, { email: 'a2224907@gmail.com', emailVerified: true }), ls: { profesorLang: 'tc' } });
     await page.waitForSelector('[data-tool=bubble]');

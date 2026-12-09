@@ -1662,7 +1662,6 @@ function render(){
   const ce = document.getElementById('correEd');
   if(ce) CORRE.mount(ce, () => goGame('corre', 'content'));
   document.body.classList.toggle('wsmode', !!S.wsSheet);
-  document.body.classList.toggle('homewide', S.route === 'home' && !!app.querySelector('.homeshell'));   // 只有首頁用寬版
   layoutPreviews();
   Object.keys(vals).forEach(id => { const el = document.getElementById(id); if(el && /^newCls/.test(id)) el.value = vals[id]; });   // 重畫時保留還沒送出的新班級名稱
   if(keep){ const el = document.getElementById(keep); if(el && el.focus) el.focus(); }

@@ -9,7 +9,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","PingFang SC","Noto Sans TC","Noto Sans SC","Microsoft JhengHei",sans-serif;line-height:1.55}
 body{min-height:100vh}
-#app{max-width:760px;margin:0 auto;padding:12px 16px 56px}
+#app{max-width:1360px;margin:0 auto;padding:12px 16px 56px}
 h1,h2,h3{margin:0;font-weight:700;letter-spacing:.02em}
 h1{font-size:1.5rem}h2{font-size:1.25rem}h3{font-size:1.05rem}
 a{color:var(--brown)}
@@ -193,7 +193,6 @@ textarea{width:100%;border:1.5px solid var(--line);border-radius:3px;padding:10p
 .ws-map .q{font-weight:700;margin-right:10px;display:inline-block;min-width:4.5em}
 .ws-key{margin-top:28px;padding-top:12px;border-top:2px dashed #999}
 /* 首頁：方案橫列＋左側快捷索引＋右側卡片格子（寬版只給首頁） */
-body.homewide #app{max-width:1360px}
 .planbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;padding:12px 0;border-bottom:1px solid var(--line)}
 .planbar h3{font-size:1.15rem;font-weight:900}
 .planbar .pexp{font-size:.85rem;color:var(--mut)}
