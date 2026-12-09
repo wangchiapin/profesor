@@ -87,7 +87,7 @@ async function open(browser, { seedOpt, user = TEACH, ls = {}, hash = '' } = {})
     { if(u === 'https://wangchiapin.github.io/cuidado-con-el-rayo/data/words.json'){ const f = path.join(RAYO_DIR, 'data', 'words.json'); return fs.existsSync(f) ? r.fulfill({ status: 200, contentType: 'application/json', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: 'no' }); } }   // 天打雷劈內建字庫：讀本機 cuidado-con-el-rayo 資料夾（RAYO_DIR 可指定）
     return r.abort();
   });
-  await page.addInitScript(`window.__SEED=${JSON.stringify(seed(seedOpt))};try{if(localStorage.getItem("profesorSheets")===null)localStorage.setItem("profesorSheets","1")}catch(e){};window.__USER=${JSON.stringify(user)};window.__GOOGLE=${JSON.stringify(TEACH)};` +
+  await page.addInitScript(`window.__SEED=${JSON.stringify(seed(seedOpt))};try{if(localStorage.getItem("profesorAllLangs")===null)localStorage.setItem("profesorAllLangs","1")}catch(e){};try{if(localStorage.getItem("profesorSheets")===null)localStorage.setItem("profesorSheets","1")}catch(e){};window.__USER=${JSON.stringify(user)};window.__GOOGLE=${JSON.stringify(TEACH)};` +
     Object.entries(ls).map(([k, v]) => `try{localStorage.setItem(${JSON.stringify(k)},${JSON.stringify(v)})}catch(e){}`).join(''));
   await page.addInitScript(MOCK);
   await page.goto(BASE + '/index.html' + hash);
@@ -134,7 +134,7 @@ server.listen(0, 'localhost', async () => {
     await page.waitForSelector('.badge'); await page.waitForSelector('.badge');
     const t = await text(page);
     ok(t.includes('訂閱') && t.includes('到期日'), '顯示訂閱與到期日');
-    ok(/班級（所有遊戲共用）\s*2 \/ 5/.test(t), '班級用量 2 / 5', t);
+    ok(/班級 2 \/ 5/.test(t), '班級用量 2 / 5', t);
     ok(/句庫\s*1 \/ 5/.test(t) && /自訂設定\s*2 \/ 15/.test(t), '句庫 1 / 5、設定組 2 / 15');
     ok(!t.includes('建立班級、成績簿、列印需要訂閱'), '訂閱中沒有提示');
     await shot(page, 'b1_home');
@@ -1149,7 +1149,7 @@ server.listen(0, 'localhost', async () => {
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
   { // 中心的版本號
     const ix = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-    ok(!/\?v=(5-4|6-1|6-2|6-3|6-4|6-5|6-6|6-7|6-8|7-1|7-2|7-3|7-4|7-5|7-6|7-7|7-8|7-9|7-10|7-11|7-12|7-13|7-14|7-15|7-16|7-17|7-18|7-19|7-20|7-21|7-22|7-23|7-24|7-25|7-26|7-27|7-28|7-29|7-30|7-31|7-32|7-33|7-34|7-35|7-36|7-37|7-38|7-39|7-40|7-41|7-42|7-43|7-44|7-45|7-46|7-47|7-48|7-49|7-50|7-51|7-52|7-53|7-54|7-55|7-56)\b/.test(ix) && (ix.match(/\?v=7-61/g) || []).length >= 12 && ix.includes('js/help.js?v=7-61') && ix.includes('js/pubbank.js?v=7-61') && ix.includes('js/rayo.js?v=7-61') && ix.includes('js/rayo-ws.js?v=7-61'), 'index.html 的 css／js 都改成 ?v=7-61（含 help.js、pubbank.js、rayo.js）'); }
+    ok(!/\?v=(5-4|6-1|6-2|6-3|6-4|6-5|6-6|6-7|6-8|7-1|7-2|7-3|7-4|7-5|7-6|7-7|7-8|7-9|7-10|7-11|7-12|7-13|7-14|7-15|7-16|7-17|7-18|7-19|7-20|7-21|7-22|7-23|7-24|7-25|7-26|7-27|7-28|7-29|7-30|7-31|7-32|7-33|7-34|7-35|7-36|7-37|7-38|7-39|7-40|7-41|7-42|7-43|7-44|7-45|7-46|7-47|7-48|7-49|7-50|7-51|7-52|7-53|7-54|7-55|7-56)\b/.test(ix) && (ix.match(/\?v=7-62/g) || []).length >= 12 && ix.includes('js/help.js?v=7-62') && ix.includes('js/pubbank.js?v=7-62') && ix.includes('js/rayo.js?v=7-62') && ix.includes('js/rayo-ws.js?v=7-62'), 'index.html 的 css／js 都改成 ?v=7-62（含 help.js、pubbank.js、rayo.js）'); }
   { // 第 4 批：說明頁四語都提到 🚩 題目回報
     const hs = fs.readFileSync(path.join(ROOT, 'js/help.js'), 'utf8');
     ok((hs.match(/🚩/g) || []).length === 4 && hs.includes('這題怪怪的') && hs.includes('这题怪怪的') && hs.includes('Algo raro en esta pregunta') && hs.includes("Something's off here"), '說明頁四語都有「🚩 這題怪怪的」'); }
@@ -1264,6 +1264,45 @@ server.listen(0, 'localhost', async () => {
     ok(await page.$('#dragonSets .editor') === null, '龍：取消後收起');
     await page.click('.gsw [data-act=togame][data-g=corre]'); await page.waitForSelector('#correCard');
     ok(await page.$('#correCard') !== null, '從墨龍「練習範圍」切到跑吧：回到自訂句庫，不會空白');
+    ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
+
+  console.log('\n[首頁版面] 方案橫列、左側索引、小工具、遊戲格子');
+  { const { page, errors, ctx } = await open(browser, { seedOpt: { pro: false }, ls: { profesorLang: 'tc' } });
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.waitForSelector('.homeshell');
+    ok((await page.$$eval('.side button', b => b.map(x => x.textContent))).join() === '班級管理,小工具,遊戲', '索引：班級管理、小工具、遊戲');
+    ok((await page.$$('[data-act=nav][data-r=classes]')).length === 1 && !(await page.$('#planBar button')), '方案那一行沒有「管理班級」按鈕，入口只在索引');
+    const links = await page.$$eval('.tile.tool', a => a.map(x => [x.dataset.tool, (x.querySelector('a') || {}).href || '']));
+    ok(links.map(x => x[0]).join() === 'gram,pinyin,lookup,story,bubble', '五個小工具', links);
+    ok(links.slice(0, 4).every(x => x[1].startsWith('https://wangchiapin.github.io/')) && links[1][1].endsWith('/messagewithpinyin/'), '前四個可開啟（含漢字加拼音）', links);
+    ok(links[4][1] === '' && (await text(page, '[data-tool=bubble]')).includes('即將開放'), '一般老師：泡泡字詞即將開放，沒有連結');
+    ok(await page.$eval('#app', e => e.getBoundingClientRect().width) > 1000 && await noOverflow(page), '電腦版：寬版、不橫向捲動');
+    ok(await page.$eval('.side', e => e.getBoundingClientRect().right) <= await page.$eval('.homemain', e => e.getBoundingClientRect().left), '電腦版：索引在左側');
+    ok(await page.$eval('.gametiles .tile', t => t.querySelector('.ginfo').getBoundingClientRect().left - t.getBoundingClientRect().left) < 20, '遊戲卡片內容靠左');
+    await page.click('.side [data-k=games]');
+    ok(await page.$eval('.side .on', e => e.dataset.k) === 'games', '按索引「遊戲」：亮起並跳到遊戲');
+    await vshot(page, 'home-desktop');
+    for(const l of ['sc', 'es', 'en']){ await page.click('[data-act=lang][data-l=' + l + ']'); ok(await noOverflow(page) && !/tool_|toolDesc_|sideClasses/.test(await text(page)), '語言 ' + l + '：詞條齊全、不橫向捲動'); }
+    await page.setViewportSize({ width: 390, height: 844 });
+    ok(await noOverflow(page), '手機版：不橫向捲動');
+    ok(await page.$eval('.side', e => e.getBoundingClientRect().bottom) <= await page.$eval('.homemain', e => e.getBoundingClientRect().top) + 1, '手機版：索引在上面一排');
+    await page.click('[data-act=lang][data-l=tc]'); await shot(page, 'home-mobile');
+    await page.click('[data-act=nav][data-r=classes]'); await page.waitForSelector('.ctabs');
+    ok(!(await page.$('body.homewide')), '其他頁面維持原本寬度');
+    ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
+  { const { page, ctx } = await open(browser, { seedOpt: {}, user: Object.assign({}, TEACH, { email: 'a2224907@gmail.com', emailVerified: true }), ls: { profesorLang: 'tc' } });
+    await page.waitForSelector('[data-tool=bubble]');
+    ok(!!(await page.$('[data-tool=bubble] a[href="https://wangchiapin.github.io/bubble/"]')), '管理者：泡泡字詞可以開啟');
+    await ctx.close(); }
+
+  console.log('\n[語言隱藏] 預設只有繁、簡（?langs=all 才有西、英）');
+  { const off = { profesorAllLangs: '0', profesorLang: 'es' };   // 以前選過西文的人也要回到中文
+    const { page, errors, ctx } = await open(browser, { ls: off });
+    await page.waitForSelector('.homeshell');
+    const btns = () => page.$$eval('[data-act=lang]', b => b.map(x => x.dataset.l).join());
+    ok(await btns() === 'tc,sc', '右上角只有繁、簡', await btns());
+    ok(/[老师師]/.test(await text(page, '.brand b')), '舊的西文設定：改顯示中文');
+    await page.click('[data-act=lang][data-l=sc]'); ok((await text(page)).includes('班级管理'), '仍可切換簡體');
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
 
   console.log('\n[M] 遊戲維修開關（portalStatus）');

@@ -26,7 +26,7 @@ const maintAdminBox = () => '<div class="notice">🔧 <b>' + esc(T('maint')) + '
 
 const S = {
   authSeen: false, user: null, acct: '', msg: '', a: null,          // a = loadAccount 的結果
-  route: 'home', cur: null,
+  route: 'home', cur: null, homeSec: 'tools',
   g: 'corre', gt: 'content', cls: (function(){ try{ return localStorage.getItem('profesorCls') || ''; }catch(e){ return ''; } })(),   // 遊戲頁：現在是哪款遊戲、哪個分頁；連結／成績分頁選的班級
   game: 'corre', days: 0, tab: 'stu', sel: null,
   scores: [], scoresState: '', plays: [], playsState: '', msg2: '',
@@ -169,9 +169,9 @@ async function loadBook(){
 // ---- 畫面 ----
 function headerHtml(){
   const lang = I18N.getLang();
-  const langs = [['tc', '繁'], ['sc', '简'], ['es', 'ES'], ['en', 'EN']].map(l => '<button class="lg ' + (lang === l[0] ? 'on' : '') + '" data-act="lang" data-l="' + l[0] + '">' + l[1] + '</button>').join('<span class="lgsep">｜</span>');
-  return '<div class="top"><div class="brand">' + (S.user && S.route !== 'home' ? '<button class="backhome" data-act="nav" data-r="home">← ' + esc(T('appTitle')) + '</button>' : '<b>' + esc(T('appTitle')) + '</b>') + '' + (S.user ? '<small>' + esc(T('signedInAs', { email: '' }).trim()) + '<span>' + esc(S.user.email) + '</span></small>' : '') + '</div><div class="topr"><div class="langtxt">' + langs + '</div>' +
-    (S.user ? '<div class="langs"><button class="pill xs" data-act="feedback">' + esc(T('fbBtn')) + '</button><button class="pill xs" data-act="logout">' + esc(T('logout')) + '</button></div>' : '') + '</div></div>';
+  const langs = [['tc', '繁'], ['sc', '简'], ['es', 'ES'], ['en', 'EN']].filter(l => I18N.SHOWN.indexOf(l[0]) >= 0).map(l => '<button class="lg ' + (lang === l[0] ? 'on' : '') + '" data-act="lang" data-l="' + l[0] + '">' + l[1] + '</button>').join('<span class="lgsep">｜</span>');
+  return '<div class="top"><div class="brand">' + (S.user && S.route !== 'home' ? '<button class="backhome" data-act="nav" data-r="home">← ' + esc(T('appTitle')) + '</button>' : '<b>' + esc(T('appTitle')) + '</b>') + '</div><div class="topr"><div class="langtxt">' + langs + '</div>' +
+    (S.user ? '<div class="langs"><small class="acct">' + esc(T('signedInAs', { email: '' }).trim()) + '<span>' + esc(S.user.email) + '</span></small><button class="pill xs" data-act="feedback">' + esc(T('fbBtn')) + '</button><button class="pill xs" data-act="logout">' + esc(T('logout')) + '</button></div>' : '') + '</div></div>';
 }
 function navHtml(){
   return '<div class="nav"><button class="pill sm" data-act="nav" data-r="home">← ' + esc(T('navHome')) + '</button></div>';
@@ -212,24 +212,47 @@ function usageOf(g){
   if(isBaBei(g)) return '';
   return T('usageDragonThemes') + '　' + (A.dragonReady ? A.dragon.themes.length + ' / ' + DATA.DRAGON_THEMES_MAX : '–') + '　·　' + T('usageDragonSets') + '　' + (A.dragonReady ? A.dragon.sets.length + ' / ' + DATA.DRAGON_SETS_MAX : '–');
 }
+// 首頁的小工具（只是入口，開新分頁到各工具原本的網頁）。group＝卡片上的分類；ownerOnly＝目前只有管理者能用，其他老師看到「即將開放」
+const TOOL_BASE = 'https://wangchiapin.github.io/';
+const TOOLS = [
+  { id: 'gram', group: 'toolPrep', url: TOOL_BASE + 'Generador-de-ejercicios/' },
+  { id: 'pinyin', group: 'toolPrep', url: TOOL_BASE + 'messagewithpinyin/' },
+  { id: 'lookup', group: 'toolClass', url: TOOL_BASE + 'Generador-de-ejercicios/classroom-lookup.html' },
+  { id: 'story', group: 'toolClass', url: TOOL_BASE + 'crea-tu-historia/' },
+  { id: 'bubble', group: 'toolClass', url: TOOL_BASE + 'bubble/', ownerOnly: true }
+];
+function toolTileHtml(t){
+  const soon = t.ownerOnly && !S.a.admin;
+  return '<div class="tile tool' + (soon ? ' faded' : '') + '" data-tool="' + t.id + '"><span class="tag">' + esc(T(t.group)) + '</span><b>' + esc(T('tool_' + t.id)) + '</b><small>' + esc(T('toolDesc_' + t.id)) + '</small>' +
+    '<div class="act">' + (soon ? '<span class="badge">' + esc(T('toolSoon')) + '</span>'
+      : '<a class="pill fill sm" href="' + t.url + '" target="_blank" rel="noopener">' + esc(T('toolOpen')) + '</a>' + (t.ownerOnly ? '<small>' + esc(T('toolOwnerOnly')) + '</small>' : '')) + '</div></div>';
+}
 function homeHtml(){
   const A = S.a, P = A.plan, nCls = Object.keys(A.classes).length;
-  const plan = '<div class="card"><h3 class="ph"><span>' + esc(T('planTitle')) + '</span><span class="badge ' + (P.active ? 'pro' : '') + '">' + esc(planLabel(P)) + '</span><span class="pexp">' +
-    (P.expiresAt ? esc(T(P.active ? 'planUntil' : 'planExpired', { date: fdate(P.expiresAt) })) : '') + '</span></h3>' + planNoticeHtml() +
-    '<div class="grow"><div class="ginfo"><b>' + esc(T('usageClasses')) + '</b><small class="mut">' + nCls + ' / ' + DATA.MAX_CLASSES + '</small></div>' +
-    '<div class="row" style="margin:0"><button class="pill fill sm" data-act="nav" data-r="classes">' + esc(T('manage')) + '</button></div></div></div>';
+  const plan = '<div class="planbar" id="planBar"><h3 class="ph"><span>' + esc(T('planTitle')) + '</span><span class="badge ' + (P.active ? 'pro' : '') + '">' + esc(planLabel(P)) + '</span></h3>' +
+    (P.expiresAt ? '<span class="pexp">' + esc(T(P.active ? 'planUntil' : 'planExpired', { date: fdate(P.expiresAt) })) + '</span>' : '') + planNoticeHtml() +
+    '<b class="clsn">' + esc(T('navClasses')) + ' ' + nCls + ' / ' + DATA.MAX_CLASSES + '</b></div>';
+  // 左側快捷索引（窄螢幕變成上面一排按鈕）
+  const sec = (k, label) => '<button class="' + (S.homeSec === k ? 'on' : '') + '" data-act="homejump" data-k="' + k + '">' + esc(label) + '</button>';
+  const side = '<nav class="side"><button data-act="nav" data-r="classes">' + esc(T('sideClasses')) + '</button>' + sec('tools', T('toolsTitle')) + sec('games', T('gamesTitle')) + '</nav>';
+  const tools = '<div class="card" id="homeTools"><h3>' + esc(T('toolsTitle')) + '</h3><div class="tiles tooltiles">' + TOOLS.map(toolTileHtml).join('') + '</div></div>';
   // 維修中的遊戲：卡片照常顯示（版面不變），變淡色；點下去只顯示「維修中」（管理者和 ?dev= 仍可照常使用）
-  const games = '<div class="card"><h3>' + esc(T('gamesTitle')) + '</h3><p class="hint">' + esc(T('gamesPick')) + '</p>' + GAME_IDS.map(g => {
+  const games = '<div class="card" id="homeGames"><h3>' + esc(T('gamesTitle')) + '</h3><div class="tiles gametiles">' + GAME_IDS.map(g => {
     const m = !gameOpen(g);
-    return '<div class="grow' + (m ? ' faded' : '') + '"' + (m ? ' data-act="maintclick"' : '') + '><div class="ginfo"><b>' + (m ? '🔧 ' : '') + esc(T(GAME_KEY[g])) + '</b><small>' + esc(T(GAME_DESC[g])) + '</small>' +
+    return '<div class="tile grow' + (m ? ' faded' : '') + '"' + (m ? ' data-act="maintclick"' : '') + '><div class="ginfo"><b>' + (m ? '🔧 ' : '') + esc(T(GAME_KEY[g])) + '</b><small>' + esc(T(GAME_DESC[g])) + '</small>' +
       usageOf(g).split('　·　').filter(Boolean).map(u => '<small class="mut">' + esc(u) + '</small>').join('') + '</div>' +
       (!m && gameMaint(g) ? '<span class="badge">🔧 ' + esc(T('maintAdminBadge')) + '</span>' : '') +
-      '<div class="row" style="margin:0">' +
+      '<div class="row act">' +
       (m ? '<button class="pill fill sm" data-act="maintclick">' + esc(T('manage')) + '</button><span class="pill sm" data-act="maintclick">' + esc(T('openGame')) + '</span>'
          : '<button class="pill fill sm" data-act="togame" data-g="' + g + '" data-t="content">' + esc(T('manage')) + '</button><a class="pill sm" href="' + DATA.GAME_URL[g] + '" target="_blank" rel="noopener">' + esc(T('openGame')) + '</a>') +
       '</div></div>';
-  }).join('') + '</div>';
-  return plan + games;
+  }).join('') + '</div></div>';
+  return plan + '<div class="homeshell">' + side + '<div class="homemain">' + tools + games + '</div></div>';
+}
+// 索引亮哪一個：只換樣式，不重畫整頁
+function setHomeSec(k){
+  S.homeSec = k;
+  document.querySelectorAll('.side [data-k]').forEach(b => b.classList.toggle('on', b.dataset.k === k));
 }
 // 班級頁最上面的分頁：每班一個（顯示班名），最後是「＋ 建立班級」（還沒滿 3 班才有）
 function classTabsHtml(active){
@@ -1639,10 +1662,19 @@ function render(){
   const ce = document.getElementById('correEd');
   if(ce) CORRE.mount(ce, () => goGame('corre', 'content'));
   document.body.classList.toggle('wsmode', !!S.wsSheet);
+  document.body.classList.toggle('homewide', S.route === 'home' && !!app.querySelector('.homeshell'));   // 只有首頁用寬版
   layoutPreviews();
   Object.keys(vals).forEach(id => { const el = document.getElementById(id); if(el && /^newCls/.test(id)) el.value = vals[id]; });   // 重畫時保留還沒送出的新班級名稱
   if(keep){ const el = document.getElementById(keep); if(el && el.focus) el.focus(); }
 }
+
+// 首頁往下捲時，左側索引跟著亮到目前那一區
+window.addEventListener('scroll', () => {
+  const g = document.getElementById('homeGames');
+  if(!g || Date.now() - (S.homeJumpAt || 0) < 400) return;
+  const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+  setHomeSec(window.scrollY > 0 && (atEnd || g.getBoundingClientRect().top < 120) ? 'games' : 'tools');
+}, { passive: true });
 
 // ---- QR ----
 function qrCanvas(url){
@@ -1736,6 +1768,11 @@ const actions = {
   async login(){ S.msg = ''; try{ await DATA.login(); }catch(e){ console.error(e); S.msg = err(e); render(); } },
   async logout(){ await DATA.logout(); },
   nav(el){ go(el.dataset.r); },
+  homejump(el){
+    const k = el.dataset.k, sec = document.getElementById(k === 'games' ? 'homeGames' : 'homeTools');
+    S.homeJumpAt = Date.now();                        // 剛按完的捲動不要把亮的那格改掉
+    setHomeSec(k); if(sec) sec.scrollIntoView({ block: 'start' });
+  },
   maintclick(){ toast('🔧 ' + T('maint')); },
   togame(el){ if(!gameOpen(el.dataset.g)){ toast('🔧 ' + T('maint')); return; } if(el.dataset.slot != null && el.dataset.slot !== '') setCls(el.dataset.slot); goGame(el.dataset.g, el.dataset.t || 'content'); },
   gtab(el){ goGame(S.g, el.dataset.t); },

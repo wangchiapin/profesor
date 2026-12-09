@@ -6,6 +6,14 @@ window.SHEETS_ON = (function(){
     return localStorage.getItem('profesorSheets') === '1';
   }catch(e){ return /[?&]sheets=1/.test(location.search); }
 })();
+// 西班牙文、英文介面開關：目前藏起來（詞條都還在）。網址加 ?langs=all 打開並記在這個瀏覽器，?langs=zh 關回去。
+window.ALL_LANGS_ON = (function(){
+  try{
+    const m = /[?&]langs=(all|zh)/.exec(location.search);
+    if(m){ if(m[1] === 'all') localStorage.setItem('profesorAllLangs', '1'); else localStorage.removeItem('profesorAllLangs'); }
+    return localStorage.getItem('profesorAllLangs') === '1';
+  }catch(e){ return /[?&]langs=all/.test(location.search); }
+})();
 // 介面文字：繁體中文、簡體中文、西班牙文、英文。每個詞條 = [繁, 简, es, en]。
 // 語言代碼：tc / sc / es / en
 (function(){
@@ -546,6 +554,23 @@ const D = {
   usageColores: ['色數消消樂：自訂設定', '色数消消乐：自订设定', 'Pop Colores y Números: configuraciones', 'Pop Colors & Numbers: setups'],
   usageBbk: ['比比看：設定存檔', '比比看：设定存档', 'Compara y Adivina: rangos guardados', 'Compare & Guess: saved ranges'],
   gamesTitle: ['遊戲', '游戏', 'Juegos', 'Games'],
+  sideClasses: ['班級管理', '班级管理', 'Mis clases', 'My classes'],
+  toolsTitle: ['小工具', '小工具', 'Herramientas', 'Tools'],
+  toolPrep: ['備課', '备课', 'Preparar clase', 'Preparation'],
+  toolClass: ['上課', '上课', 'En clase', 'In class'],
+  toolOpen: ['開啟', '开启', 'Abrir', 'Open'],
+  toolSoon: ['即將開放', '即将开放', 'Próximamente', 'Coming soon'],
+  toolOwnerOnly: ['只有你看得到', '只有你看得到', 'Solo tú lo ves', 'Only you see this'],
+  tool_gram: ['語法練習單', '语法练习单', 'Ejercicios de gramática', 'Grammar exercises'],
+  tool_pinyin: ['漢字加拼音', '汉字加拼音', 'Hanzi con pinyin', 'Hanzi with pinyin'],
+  tool_lookup: ['課堂速查', '课堂速查', 'Consulta rápida', 'Quick lookup'],
+  tool_story: ['造句小劇場', '造句小剧场', 'Crea tu Historia', 'Sentence Theater'],
+  tool_bubble: ['泡泡字詞', '泡泡字词', 'Burbujas de palabras', 'Word Bubbles'],
+  toolDesc_gram: ['選語法點，做成可列印的練習單', '选语法点，做成可列印的练习单', 'Elige la gramática y crea hojas para imprimir', 'Pick grammar points and make printable sheets'],
+  toolDesc_pinyin: ['中文加上拼音或注音，傳給學生', '中文加上拼音或注音，传给学生', 'Añade pinyin o zhuyin y envíalo a tus alumnos', 'Add pinyin or zhuyin and send it to students'],
+  toolDesc_lookup: ['上課時快速查翻譯、例句和圖片', '上课时快速查翻译、例句和图片', 'Traducciones, ejemplos e imágenes durante la clase', 'Translations, examples and images during class'],
+  toolDesc_story: ['抽圖片和語法點，讓學生造句', '抽图片和语法点，让学生造句', 'Sortea imagen y gramática para formar frases', 'Draw a picture and a grammar point to make sentences'],
+  toolDesc_bubble: ['字詞變泡泡，邊唸邊戳', '字词变泡泡，边念边戳', 'Palabras en burbujas: léelas y reviéntalas', 'Words as bubbles: read and pop them'],
   openGame: ['開啟遊戲', '开启游戏', 'Abrir el juego', 'Open the game'],
   gameCorre: ['跑吧！漢字', '跑吧！汉字', 'Corre Hanzi', 'Run Hanzi'],
   gameColores: ['色數消消樂', '色数消消乐', 'Pop Colores y Números', 'Pop Colors & Numbers'],
@@ -727,13 +752,14 @@ const D = {
   a_tex_p: ['捲', '卷', 'rizado', 'curly'], a_tex_n: ['直', '直', 'lacio', 'straight'],
   a_skin_p: ['白', '白', 'clara', 'light'], a_skin_n: ['黑', '黑', 'oscura', 'dark']
 };
-function langOk(l){ return LANGS.indexOf(l) >= 0; }
+const SHOWN = window.ALL_LANGS_ON ? LANGS : ['tc', 'sc'];   // 畫面上可以選的語言
+function langOk(l){ return SHOWN.indexOf(l) >= 0; }
 function detect(){
   try{ const s = localStorage.getItem('profesorLang'); if(langOk(s)) return s; }catch(e){}
   const n = (navigator.language || '').toLowerCase();
-  if(n.indexOf('es') === 0) return 'es';
+  if(n.indexOf('es') === 0 && langOk('es')) return 'es';
   if(n.indexOf('zh') === 0) return /cn|sg|hans/.test(n) ? 'sc' : 'tc';
-  if(n.indexOf('en') === 0) return 'en';
+  if(n.indexOf('en') === 0 && langOk('en')) return 'en';
   return 'tc';
 }
 let LANG = detect();
@@ -752,5 +778,5 @@ if(!window.SHEETS_ON){
   fix('colSetsHint', [[/，也可以拿來印學習單/, ''], [/，也可以拿来列印学习单/, ''], [/ o úsala para imprimir hojas/, ''], [/, or use it to print worksheets/, '']]);
   fix('gamesPick', [[/、學習單/, ''], [/、学习单/, ''], [/notas, fichas y ayuda/, 'notas y ayuda'], [/scores, worksheets and help/, 'scores and help']]);
 }
-window.I18N = { t, setLang, getLang: () => LANG, LANGS, D };
+window.I18N = { t, setLang, getLang: () => LANG, LANGS, SHOWN, D };
 })();

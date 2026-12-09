@@ -74,10 +74,10 @@ async function open(browser, { seedOpt, q = '', hash = '', lang = 'tc', user = T
       if(m){ const f = path.join(CORRE_DIR, 'bank', m[1]); return fs.existsSync(f) ? r.fulfill({ status: 200, contentType: 'application/json', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' }); } }
     return r.abort();
   });
-  await page.addInitScript(`window.__SEED=${JSON.stringify(seed(seedOpt))};try{if(localStorage.getItem("profesorSheets")===null)localStorage.setItem("profesorSheets","1")}catch(e){};window.__USER=${JSON.stringify(user)};window.__GOOGLE=${JSON.stringify(user)};try{localStorage.setItem('profesorLang','${lang}')}catch(e){}`);
+  await page.addInitScript(`window.__SEED=${JSON.stringify(seed(seedOpt))};try{if(localStorage.getItem("profesorAllLangs")===null)localStorage.setItem("profesorAllLangs","1")}catch(e){};try{if(localStorage.getItem("profesorSheets")===null)localStorage.setItem("profesorSheets","1")}catch(e){};window.__USER=${JSON.stringify(user)};window.__GOOGLE=${JSON.stringify(user)};try{localStorage.setItem('profesorLang','${lang}')}catch(e){}`);
   await page.addInitScript(MOCK);
   await page.goto(BASE + '/index.html' + q + hash);
-  await page.waitForSelector('.brand small');
+  await page.waitForSelector('.top .acct');
   return { page, errors, ctx };
 }
 const db = page => page.evaluate(t => window.__DB[t], T);
