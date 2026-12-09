@@ -25,8 +25,10 @@ small,.mut{color:var(--mut)}
 .top .langtxt{color:var(--headink)}
 .top .pill{color:var(--headink);border:0;background:none;min-height:32px;padding:0 4px;font-size:.84rem;text-decoration:underline;text-underline-offset:4px}
 .top .pill:hover{background:none;opacity:.8}
+.top .pill.xs{padding:0 4px}   /* 讓登出和繁簡按鈕的右邊切齊 */
 .brand{display:flex;flex-direction:column;flex:1 1 0;min-width:0}
 .brand b{font-size:1.8rem}.brand span{font-size:.78rem;color:var(--mut)}
+@media (min-width:601px){ .brand b{font-size:2.5rem} }
 .topr{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .langtxt{display:flex;align-items:center;font-size:.9rem;font-weight:700;color:var(--brown)}
 .langtxt .lg{border:0;background:none;padding:2px 4px;font:inherit;color:inherit;cursor:pointer;opacity:.5}
