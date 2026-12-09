@@ -85,8 +85,9 @@ async function loadAccount(user){
     }));
   }catch(e){ console.warn('classes unavailable', e); acct.clsReady = false; }
   // 遊戲開關：portalStatus 裡 center-<遊戲代號>，off:true＝維修中、off:false＝開放（在 stats.html「老師管理中心遊戲開關」設定）。
-  // 沒有文件時：把、被、天打雷劈預設維修中（要 Ben 在後台打開才開放），其他遊戲預設開放；讀不到開關資料時照預設
-  ['ba', 'bei', 'rayo'].forEach(g => { acct.maint[g] = true; });
+  // 沒有文件時：把、被、天打雷劈、泡泡字詞（tool-bubble）預設維修中（要 Ben 在後台打開才開放），其他遊戲和小工具預設開放；讀不到開關資料時照預設
+  // 小工具的開關代號是 tool-<工具代號>（center-tool-gram、center-tool-pinyin、center-tool-lookup、center-tool-story、center-tool-bubble）
+  ['ba', 'bei', 'rayo', 'tool-bubble'].forEach(g => { acct.maint[g] = true; });
   try{
     const ps = await db.collection('portalStatus').get();
     ps.docs.forEach(d => {

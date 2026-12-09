@@ -212,20 +212,20 @@ function usageOf(g){
   if(isBaBei(g)) return '';
   return T('usageDragonThemes') + '　' + (A.dragonReady ? A.dragon.themes.length + ' / ' + DATA.DRAGON_THEMES_MAX : '–') + '　·　' + T('usageDragonSets') + '　' + (A.dragonReady ? A.dragon.sets.length + ' / ' + DATA.DRAGON_SETS_MAX : '–');
 }
-// 首頁的小工具（只是入口，開新分頁到各工具原本的網頁）。group＝卡片上的分類；ownerOnly＝目前只有管理者能用，其他老師看到「即將開放」
+// 首頁的小工具（只是入口，開新分頁到各工具原本的網頁）。group＝卡片上的分類；開關在分享區後台「老師管理中心遊戲開關」（center-tool-<id>），關閉時其他老師看到「即將開放」、管理者照常能開
 const TOOL_BASE = 'https://wangchiapin.github.io/';
 const TOOLS = [
   { id: 'gram', group: 'toolPrep', url: TOOL_BASE + 'Generador-de-ejercicios/' },
   { id: 'pinyin', group: 'toolPrep', url: TOOL_BASE + 'messagewithpinyin/' },
   { id: 'lookup', group: 'toolClass', url: TOOL_BASE + 'Generador-de-ejercicios/classroom-lookup.html' },
   { id: 'story', group: 'toolClass', url: TOOL_BASE + 'crea-tu-historia/' },
-  { id: 'bubble', group: 'toolClass', url: TOOL_BASE + 'bubble/', ownerOnly: true }
+  { id: 'bubble', group: 'toolClass', url: TOOL_BASE + 'bubble/' }
 ];
 function toolTileHtml(t){
-  const soon = t.ownerOnly && !S.a.admin;
+  const off = gameMaint('tool-' + t.id), soon = off && !S.a.admin;
   return '<div class="tile tool' + (soon ? ' faded' : '') + '" data-tool="' + t.id + '"><span class="tag">' + esc(T(t.group)) + '</span><b>' + esc(T('tool_' + t.id)) + '</b><small>' + esc(T('toolDesc_' + t.id)) + '</small>' +
     '<div class="act">' + (soon ? '<span class="badge">' + esc(T('toolSoon')) + '</span>'
-      : '<a class="pill fill sm" href="' + t.url + '" target="_blank" rel="noopener">' + esc(T('toolOpen')) + '</a>' + (t.ownerOnly ? '<small>' + esc(T('toolOwnerOnly')) + '</small>' : '')) + '</div></div>';
+      : '<a class="pill fill sm" href="' + t.url + '" target="_blank" rel="noopener">' + esc(T('toolOpen')) + '</a>' + (off ? '<small>' + esc(T('toolOwnerOnly')) + '</small>' : '')) + '</div></div>';
 }
 function homeHtml(){
   const A = S.a, P = A.plan, nCls = Object.keys(A.classes).length;
