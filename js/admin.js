@@ -1,4 +1,4 @@
-/* 管理後台（只有管理員看得到；只做繁體）：老師回饋、遊戲與小工具開關。
+/* 管理後台（只有管理員看得到；只做繁體）：訂閱管理（admin-sub.js）、老師回饋、遊戲與小工具開關。
    真正擋別人的是 Firestore 規則（isAdmin 才能讀回饋、寫開關），這裡只是不顯示入口。
    開關清單直接用中心的 GAME_IDS、TOOLS，新增遊戲／小工具時不用另外補。 */
 (function(){
@@ -11,12 +11,17 @@
 
   const pageName = h => { const k = String(h || '').replace(/^#\/?/, '').split('/')[0]; return PAGE[k] || h || ''; };
   const openCount = () => A.list.filter(x => !x.done).length;
-  const badge = () => openCount() ? ' <span class="adm-n">' + openCount() + '</span>' : '';
+  const num = n => n ? ' <span class="adm-n">' + n + '</span>' : '';
+  const badge = () => num(openCount() + ADMSUB.pendingCount() + ADMSUB.newCount());
   const when = ms => ms ? new Date(ms).toLocaleString('zh-TW', { hour12: false }) : '';
-  function reset(){ A.list = []; A.state = ''; A.filter = 'open'; A.busy = {}; A.msg = ''; }
+  function reset(){ A.list = []; A.state = ''; A.filter = 'open'; A.busy = {}; A.msg = ''; ADMSUB.reset(); }
 
-  async function load(){
-    A.state = 'loading'; A.msg = ''; ctx.render();
+  let lastLoad = 0;
+  async function load(){ lastLoad = Date.now(); await Promise.all([loadFb(), ADMSUB.load()]); }
+  // 切回這個分頁時重新抓一次（超過 1 分鐘），紅色數字才會跟上
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && ctx && ctx.S.a && ctx.S.a.admin && Date.now() - lastLoad > 60000) load(); });
+  async function loadFb(){
+    if(A.state !== 'ok'){ A.state = 'loading'; A.msg = ''; ctx.render(); }
     try{ A.list = await DATA.loadFeedback(); A.state = 'ok'; }
     catch(e){ console.error(e); A.list = []; A.state = 'error'; A.msg = DATA.explain ? DATA.explain(e) : String(e.message || e); }
     ctx.render();
@@ -49,9 +54,10 @@
   }
 
   function html(tab){
+    const body = tab === 'switch' ? switchHtml() : tab === 'feedback' ? feedbackHtml() : ADMSUB.html(tab);   // 先算內容：看會員頁會把新會員記成看過
     const t = (k, label, extra) => '<button class="' + (tab === k ? 'on' : '') + '" data-act="admtab" data-k="' + k + '">' + label + (extra || '') + '</button>';
-    return '<div class="card" id="adminCard"><h3>管理後台</h3><div class="adm-tabs">' + t('feedback', '回饋', badge()) + t('switch', '遊戲開關') + '</div>' +
-      (tab === 'switch' ? switchHtml() : feedbackHtml()) + '</div>';
+    return '<div class="card" id="adminCard"><h3>管理後台</h3><div class="adm-tabs">' + t('reqs', '訂閱申請', num(ADMSUB.pendingCount())) + t('members', '會員', num(ADMSUB.newCount())) + t('price', '價格') + t('feedback', '回饋', num(openCount())) + t('switch', '遊戲開關') + '</div>' +
+      body + '</div>';
   }
 
   async function toggleDone(id){
@@ -83,5 +89,5 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
-  window.ADMINUI = { setup(c){ ctx = c; }, reset, load, html, badge, toggleDone, remove, setSwitch, csv, setFilter(k){ A.filter = k; ctx.render(); } };
+  window.ADMINUI = { setup(c){ ctx = c; ADMSUB.setup(c); }, reset, load, html, badge, toggleDone, remove, setSwitch, csv, setFilter(k){ A.filter = k; ctx.render(); } };
 })();

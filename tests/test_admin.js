@@ -18,7 +18,7 @@ server.listen(0, 'localhost', async () => {
     await page.waitForSelector('.side .adm-n');
     ok((await text(page, '.side')).includes('管理後台') && (await text(page, '.side .adm-n')) === '2', '左側有管理後台，未處理 2');
     ok(await noOverflow(page), '首頁沒有橫向捲動'); await vshot(page, label + '_home');
-    await page.click('.side [data-r=admin]'); await page.waitForSelector('.adm-item');
+    await page.click('.side [data-r=admin]'); await page.click('[data-act=admtab][data-k=feedback]'); await page.waitForSelector('.adm-item');
     let ids = await page.$$eval('.adm-item', e => e.map(x => x.dataset.id));
     ok(ids.join() === 'f2,f1', '未處理、新的在上面', ids);
     ok((await page.$$('.adm-item img')).length === 0, '回饋內容不會被當成網頁語法');
@@ -56,6 +56,84 @@ server.listen(0, 'localhost', async () => {
     ok(true, '直接開 #/admin/switch 可進');
     ok(errors.length === 0, '沒有程式錯誤', errors); await ctx.close();
   }
+  const DAY = 864e5, T0 = Date.now();
+  const subSeed = s => {
+    s[T].admin_state = { center: { membersSeenAt: T0 - 10 * DAY } };
+    s[T].site_members = Object.assign({}, s[T].site_members, {
+      old: { email: 'old@example.com', name: '舊會員', createdAt: T0 - 90 * DAY },
+      new1: { email: 'new1@example.com', name: '<img src=x>新人', createdAt: T0 - 2 * DAY },
+      new2: { email: 'new2@example.com', name: '', createdAt: T0 - DAY } });
+    s[T].site_plans = Object.assign({}, s[T].site_plans, { old: { plan: 'month', startAt: T0 - 27 * DAY, expiresAt: T0 + 3 * DAY, periods: 0, trialUsed: true } });
+    s[T].site_requests = { reqAAAAAAAA1: { uid: 'new1', plan: 'month', method: 'twd', currency: 'TWD', ref: '12345', status: 'pending', createdAt: T0 - 1000 },
+      reqBBBBBBBB2: { uid: 'old', plan: 'month', method: 'paypal', currency: 'USD', status: 'pending', createdAt: T0 - 500 },
+      reqCCCCCCCC3: { uid: 'new2', plan: 'year', method: 'linepay', currency: 'TWD', status: 'pending', createdAt: T0 - 100 } };
+    s[T].site_config = { pricing: { month: { twd: 100, usd: 4 }, year: { twd: null, usd: null } } };
+    return s;
+  };
+  const prev = seed; seed = o => subSeed(prev(o));
+  for(const [w, h, label] of [[390, 844, '手機'], [1280, 800, '電腦']]){
+    console.log('\\n[訂閱・' + label + ']');
+    const { page, errors, ctx } = await open(browser, { user: BOSS, ls: { profesorLang: 'tc' } });
+    await page.setViewportSize({ width: w, height: h });
+    let answer = '150', dialogs = [];
+    page.removeAllListeners('dialog'); page.on('dialog', d => { dialogs.push(d.message()); if(answer === null) d.dismiss(); else d.accept(answer); });
+    const n = () => text(page, '.side .adm-n');
+    const flush = () => page.waitForTimeout(250);
+    await page.waitForFunction(() => (document.querySelector('.side .adm-n') || {}).textContent === '7');
+    ok(true, '紅色數字＝回饋 2＋申請 3＋新會員 2');
+    await page.click('.side [data-r=admin]'); await page.waitForSelector('[data-act=admapprove]');
+    ok((await page.$$('.adm-item')).length === 3, '3 筆待確認');
+    ok(await noOverflow(page), '申請頁沒有橫向捲動'); await shot(page, label + '_reqs');
+    answer = null; await page.click('[data-act=admapprove][data-id=reqAAAAAAAA1]'); await flush();
+    ok((await db(page)).site_requests.reqAAAAAAAA1.status === 'pending', '金額視窗按取消：沒變');
+    answer = 'abc'; await page.click('[data-act=admapprove][data-id=reqAAAAAAAA1]'); await flush();
+    ok((await db(page)).site_requests.reqAAAAAAAA1.status === 'pending' && (await text(page, '.adm-msg')).includes('金額不正確'), '金額亂打：沒開通');
+    answer = '150'; await page.evaluate(() => window.__failTx = true);
+    await page.click('[data-act=admapprove][data-id=reqAAAAAAAA1]'); await flush();
+    let d = await db(page);
+    ok(d.site_requests.reqAAAAAAAA1.status === 'pending' && !d.site_plans.new1 && !(d.site_payments || {}).reqAAAAAAAA1, '寫到一半斷線：三樣都沒動');
+    await page.evaluate(() => window.__failTx = false);
+    await page.click('[data-act=admapprove][data-id=reqAAAAAAAA1]'); await page.waitForFunction(() => document.querySelectorAll('.adm-item').length === 2);
+    d = await db(page);
+    ok(d.site_requests.reqAAAAAAAA1.status === 'approved' && d.site_plans.new1.plan === 'month' && d.site_plans.new1.expiresAt > T0 + 26 * DAY && d.site_payments.reqAAAAAAAA1.amount === 150, '確認收款：開通、記收款、申請已處理', d.site_plans.new1);
+    const before = d.site_plans.old.expiresAt;
+    await page.click('[data-act=admapprove][data-id=reqBBBBBBBB2]'); await page.waitForFunction(() => document.querySelectorAll('.adm-item').length === 1);
+    d = await db(page);
+    ok(d.site_plans.old.periods === 1 && d.site_plans.old.expiresAt > before + 20 * DAY && d.site_plans.old.trialUsed === true, '同方案沒到期＝續訂一期', d.site_plans.old);
+    // 別的地方（分享區）先處理掉了
+    await page.evaluate(t => { window.__DB[t].site_requests.reqCCCCCCCC3.status = 'approved'; }, T);
+    await page.click('[data-act=admapprove][data-id=reqCCCCCCCC3]'); await page.waitForFunction(() => !document.querySelector('[data-act=admapprove]'));
+    d = await db(page);
+    ok(!d.site_plans.new2 && (await text(page, '.adm-msg')).includes('已經處理過'), '已處理過的申請不會重複開通');
+    ok((await text(page, '#adminCard')).includes('150 TWD') && (await text(page, '#adminCard')).includes('150 USD'), '累計收款');
+
+    await page.click('[data-act=admtab][data-k=members]'); await page.waitForSelector('[data-admplan]');
+    ok((await page.$$('.adm-new')).length === 2, '兩位新會員標「新」');
+    await page.waitForFunction(() => (document.querySelector('.side .adm-n') || {}).textContent === '2');
+    ok((await db(page)).admin_state.center.membersSeenAt === T0 - DAY, '看過後數字扣掉、有存起來');
+    ok((await page.$$('#admMembers img')).length === 0, '會員名稱不會被當成網頁語法');
+    ok(await noOverflow(page), '會員頁沒有橫向捲動'); await shot(page, label + '_members');
+    await page.click('[data-act=admmf][data-k=new]'); ok((await page.$$('#admMembers .adm-item')).length === 2, '新會員篩選');
+    await page.click('[data-act=admmf][data-k=all]');
+    await page.fill('[data-admq]', 'new2'); ok((await page.$$('#admMembers .adm-item')).length === 1, '搜尋');
+    answer = null; dialogs = []; await page.selectOption('[data-admplan=new2]', 'year'); await flush();
+    ok(dialogs[0].includes('new2@example.com') && dialogs[0].includes('免費 → 年訂') && !(await db(page)).site_plans.new2 && (await page.$eval('[data-admplan=new2]', e => e.value)) === 'free', '改方案按取消：沒變、選單跳回', dialogs);
+    answer = ''; await page.selectOption('[data-admplan=new2]', 'year'); await page.waitForSelector('[data-act=admrenew][data-id=new2]');
+    ok((await db(page)).site_plans.new2.plan === 'year', '改方案確定後生效');
+    await page.click('[data-act=admrenew][data-id=new2][data-d="1"]'); await flush(); ok((await db(page)).site_plans.new2.periods === 1, '續訂');
+    await page.click('[data-act=admrenew][data-id=new2][data-d="-1"]'); await flush(); ok((await db(page)).site_plans.new2.periods === 0, '撤銷');
+    ok((await text(page, '#adminCard')).includes('手動＋續訂一期'), '最近動態');
+
+    await page.click('[data-act=admtab][data-k=price]'); await page.waitForSelector('[data-admpr]');
+    await page.fill('[data-admpr="year.twd"]', '-1'); await page.click('[data-act=admprsave]'); await flush();
+    ok((await db(page)).site_config.pricing.year.twd === null, '負數價格不存');
+    await page.fill('[data-admpr="year.twd"]', '990'); await page.click('[data-act=admprsave]'); await flush();
+    const pr = (await db(page)).site_config.pricing;
+    ok(pr.year.twd === 990 && pr.month.usd === 4 && pr.year.usd === null, '儲存價格', pr);
+    ok(await noOverflow(page), '價格頁沒有橫向捲動'); await shot(page, label + '_price');
+    ok(errors.filter(e => !/^Error: (unavailable|handled)/.test(e)).length === 0, '沒有程式錯誤（故意斷線、重複確認的紀錄除外）', errors); await ctx.close();
+  }
+  seed = prev;
   for(const [label, user] of [['一般老師', TEACH], ['同信箱但沒驗證', Object.assign({}, BOSS, { emailVerified: false })]]){
     console.log('\\n[' + label + ']');
     const { page, errors, ctx } = await open(browser, { user });
@@ -63,7 +141,7 @@ server.listen(0, 'localhost', async () => {
     ok(!(await text(page, '.side')).includes('管理後台'), '看不到管理後台');
     await page.goto(BASE + '/index.html#/admin'); await page.waitForSelector('.side');
     ok(!(await page.$('#adminCard')) && !!(await page.$('#homeGames')), '直接打網址也只看到首頁');
-    ok(!(await page.evaluate(t => window.__reads[t + ':fb'], T)) && errors.length === 0, '沒有錯誤', errors); await ctx.close();
+    ok(!(await db(page)).admin_state && errors.length === 0, '沒有錯誤', errors); await ctx.close();
   }
   await browser.close(); server.close();
   console.log('\\n通過 ' + pass + '，失敗 ' + fail); process.exit(fail ? 1 : 0);

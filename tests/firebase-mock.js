@@ -160,7 +160,7 @@
     const ref = (c, id) => ({
       id,
       get: async () => { window.__reads[pid] = (window.__reads[pid] || 0) + 1; return docSnap(pid, c, id); },
-      set: async d => { const v = stamp(d); (function nest(x, inArr){ if(Array.isArray(x)){ if(inArr) throw new Error('Function DocumentReference.set() called with invalid data. Nested arrays are not supported (found in document ' + c + '/' + id + ')'); x.forEach(y => nest(y, true)); } else if(x && typeof x === 'object' && !(x instanceof Date) && typeof x.toMillis !== 'function') Object.keys(x).forEach(k => nest(x[k], false)); })(v, false); checkWrite(pid, c, id, v, auth.currentUser); col(pid, c)[id] = clone(v); window.__writes.push(c + '/' + id); },
+      set: async (d, opt) => { const v = Object.assign({}, opt && opt.merge ? col(pid, c)[id] : {}, stamp(d)); (function nest(x, inArr){ if(Array.isArray(x)){ if(inArr) throw new Error('Function DocumentReference.set() called with invalid data. Nested arrays are not supported (found in document ' + c + '/' + id + ')'); x.forEach(y => nest(y, true)); } else if(x && typeof x === 'object' && !(x instanceof Date) && typeof x.toMillis !== 'function') Object.keys(x).forEach(k => nest(x[k], false)); })(v, false); checkWrite(pid, c, id, v, auth.currentUser); col(pid, c)[id] = clone(v); window.__writes.push(c + '/' + id); },
       update: async d => { if(c === 'center_feedback') needAdmin(auth.currentUser); Object.assign(col(pid, c)[id], clone(stamp(d))); window.__writes.push(c + '/' + id); },
       delete: async () => { if(c === 'center_feedback') needAdmin(auth.currentUser); delete col(pid, c)[id]; window.__writes.push('del ' + c + '/' + id); }
     });
@@ -169,6 +169,11 @@
         doc: id => ref(c, id),
         add: async d => { const id = 'auto' + (++seq); await ref(c, id).set(d); return { id }; }
       }),
+      // 交易：中途出錯就整批不寫（window.__failTx＝模擬寫入時斷線）
+      runTransaction: async fn => { const ops = [];
+        const out = await fn({ get: r => r.get(), set: (r, d, o) => ops.push(() => r.set(d, o)), update: (r, d) => ops.push(() => r.update(d)), delete: r => ops.push(() => r.delete()) });
+        if(window.__failTx){ const e = new Error('unavailable'); e.code = 'unavailable'; throw e; }
+        for(const o of ops) await o(); return out; },
       batch: () => { const ops = []; return {
         set: (r, d) => ops.push(() => r.set(d)), delete: r => ops.push(() => r.delete()),
         commit: async () => { for(const o of ops) await o(); } }; }
@@ -196,7 +201,7 @@
       return apps[n];
     },
     auth: Object.assign(() => apps['[DEFAULT]'].auth(), { GoogleAuthProvider: function(){} }),
-    firestore: Object.assign(() => apps['[DEFAULT]'].firestore(), { FieldValue: { serverTimestamp: () => ({ __ts: 1 }) } })
+    firestore: Object.assign(() => apps['[DEFAULT]'].firestore(), { FieldValue: { serverTimestamp: () => ({ __ts: 1 }) }, Timestamp: { fromMillis: ms => ms } })
   };
   window.__DB = DB;
 })();

@@ -99,7 +99,7 @@ function parseHash(){
   if(r === 'class' && /^\d{1,2}$/.test(h[1] || '')) return { route: 'class', cur: h[1] };
   if(r === 'bank' && /^\d{1,2}$/.test(h[1] || '')) return { route: 'bank', cur: h[1] };
   if(r === 'classes') return { route: 'classes', cur: h[1] === 'new' ? 'new' : null };
-  if(r === 'admin') return { route: 'admin', cur: h[1] === 'switch' ? 'switch' : 'feedback' };
+  if(r === 'admin') return { route: 'admin', cur: ['members', 'price', 'feedback', 'switch'].indexOf(h[1]) >= 0 ? h[1] : 'reqs' };
   return { route: 'home', cur: null };
 }
 // 連結、成績分頁用的「現在選的班級」
@@ -240,7 +240,8 @@ function sideHtml(onAdmin){
 }
 function adminHtml(){
   if(!S.a.admin) return homeHtml();
-  return '<div class="homeshell">' + sideHtml(true) + '<div class="homemain">' + ADMINUI.html(S.cur) + '</div></div>';
+  const main = ADMINUI.html(S.cur);   // 要在左側選單之前算，紅色數字才是最新的
+  return '<div class="homeshell">' + sideHtml(true) + '<div class="homemain">' + main + '</div></div>';
 }
 function homeHtml(){
   const A = S.a, P = A.plan, nCls = Object.keys(A.classes).length;
@@ -1780,12 +1781,19 @@ const actions = {
   async login(){ S.msg = ''; try{ await DATA.login(); }catch(e){ console.error(e); S.msg = err(e); render(); } },
   async logout(){ await DATA.logout(); },
   nav(el){ go(el.dataset.r); },
-  admtab(el){ go('admin', el.dataset.k); },
+  admtab(el){ ADMSUB.clearMsg(); go('admin', el.dataset.k); },
   admfilter(el){ ADMINUI.setFilter(el.dataset.k); },
   admreload(){ return ADMINUI.load(); },
   admcsv(){ ADMINUI.csv(); },
   admdone(el){ return run(() => ADMINUI.toggleDone(el.dataset.id)); },
   admdel(el){ return run(() => ADMINUI.remove(el.dataset.id)); },
+  admapprove(el){ return run(() => ADMSUB.approve(el.dataset.id)); },
+  admreject(el){ return run(() => ADMSUB.reject(el.dataset.id)); },
+  admrenew(el){ return run(() => ADMSUB.renew(el.dataset.id, +el.dataset.d)); },
+  admremind(el){ return run(() => ADMSUB.remind(el.dataset.id)); },
+  admmf(el){ ADMSUB.setFilter(el.dataset.k); },
+  admprsave(){ return run(() => ADMSUB.savePrice()); },
+  admsubreload(){ return ADMSUB.reload(); },
   homejump(el){
     if(S.route !== 'home'){ const k0 = el.dataset.k; S.homeSec = k0; go('home'); setTimeout(() => actions.homejump(el), 60); return; }
     const k = el.dataset.k, sec = document.getElementById(k === 'games' ? 'homeGames' : 'homeTools');
@@ -2440,6 +2448,7 @@ document.addEventListener('click', e => {
   const f = actions[act]; if(f) f(el);
 });
 document.addEventListener('change', e => {
+  const pl = e.target.closest('[data-admplan]'); if(pl){ ADMSUB.changePlan(pl.dataset.admplan, pl.value); return; }
   const sw = e.target.closest('[data-admsw]'); if(sw){ ADMINUI.setSwitch(sw.dataset.admsw, sw.checked); return; }
   const s = e.target.closest('[data-sel]'); if(!s) return;
   { const m = /^(corre|pub)(src|lv)$/.exec(s.dataset.sel || '');
@@ -2476,6 +2485,8 @@ document.addEventListener('change', e => {
   render();
 });
 document.addEventListener('input', e => {
+  if(e.target.matches('[data-admq]')){ ADMSUB.search(e.target.value); return; }
+  if(e.target.matches('[data-admpr]')){ ADMSUB.draft(e.target.dataset.admpr, e.target.value); return; }
   if(e.target.id === 'rwsText' && S.rws){ S.rws.text = e.target.value; S.rws.prev = null; }
   if(e.target.id === 'bbkName' && S.bbkEdit) S.bbkEdit.dr.name = e.target.value;
   if(S.dragonEdit){

@@ -512,6 +512,56 @@ function sendFeedback(f){
 }
 
 // ---- 管理後台（只有管理員；Firestore 規則 isAdmin 擋其他人）----
+// ---- 管理後台：訂閱管理與新會員提醒（和分享區 stats.html 用同一份資料；只有管理員讀得到、寫得進） ----
+const toTs = ms => ms ? firebase.firestore.Timestamp.fromMillis(ms) : null;
+const planOf = d => ({ plan: (d && d.plan) || 'free', startAt: tsMs(d && d.startAt), expiresAt: tsMs(d && d.expiresAt), periods: (d && d.periods) || 0, trialUsed: !!(d && d.trialUsed) });
+const planDoc = f => { const o = {}; ['plan', 'periods', 'trialUsed'].forEach(k => { if(k in f) o[k] = f[k]; }); ['startAt', 'expiresAt'].forEach(k => { if(k in f) o[k] = toTs(f[k]); }); return o; };
+async function loadSubData(){
+  const [mem, pl, rq, cfg, pay, act, seen] = await Promise.all([
+    db.collection('site_members').get(), db.collection('site_plans').get(),
+    db.collection('site_requests').orderBy('createdAt', 'desc').limit(100).get(),
+    db.collection('site_config').doc('pricing').get(), db.collection('site_payments').limit(2000).get(),
+    db.collection('site_activity').orderBy('createdAt', 'desc').limit(30).get(),
+    db.collection('admin_state').doc('center').get()
+  ]);
+  const plans = {}; pl.docs.forEach(d => { plans[d.id] = planOf(d.data()); });
+  const revenue = {}; pay.docs.forEach(d => { const x = d.data(); if(isFinite(x.amount)) revenue[x.currency] = (revenue[x.currency] || 0) + x.amount; });
+  return {
+    members: mem.docs.map(d => { const x = d.data(); return { uid: d.id, email: x.email || '', name: x.name || '', at: tsMs(x.createdAt) || 0 }; }),
+    plans, revenue, pricing: cfg.exists ? cfg.data() : {},
+    reqs: rq.docs.map(d => Object.assign({}, d.data(), { id: d.id, at: tsMs(d.data().createdAt) })),
+    act: act.docs.map(d => { const x = d.data(); return { type: x.type, email: x.email || '', text: x.text || '', at: tsMs(x.createdAt) }; }),
+    seen: seen.exists && typeof seen.data().membersSeenAt === 'number' ? seen.data().membersSeenAt : null
+  };
+}
+function setMembersSeen(ms){ return db.collection('admin_state').doc('center').set({ membersSeenAt: ms }); }
+function saveMemberPlan(u, f){ return db.collection('site_plans').doc(u).set(planDoc(f), { merge: true }); }
+// 確認收款：開通方案、記收款、申請改成已處理，三件事一次寫完（全部成功或全部沒動）。已經處理過的申請不會再加一期。
+async function approveRequest(rid, amount, nextPlan){
+  const rref = db.collection('site_requests').doc(rid);
+  return db.runTransaction(async tx => {
+    const rs = await tx.get(rref), r = rs.exists ? rs.data() : null;
+    if(!r || r.status !== 'pending'){ const e = new Error('handled'); e.code = 'handled'; throw e; }
+    const pref = db.collection('site_plans').doc(r.uid);
+    const ps = await tx.get(pref);
+    const next = nextPlan(planOf(ps.exists ? ps.data() : {}), r);
+    tx.set(pref, planDoc(next.fields), { merge: true });
+    tx.set(db.collection('site_payments').doc(rid), { uid: r.uid, email: next.email || '', plan: r.plan, method: r.method, currency: r.currency, amount, requestId: rid, createdAt: serverTs() });
+    tx.update(rref, { status: 'approved', approvedAt: serverTs() });
+    return next;
+  });
+}
+async function rejectRequest(rid){
+  const rref = db.collection('site_requests').doc(rid);
+  return db.runTransaction(async tx => {
+    const rs = await tx.get(rref);
+    if(!rs.exists || rs.data().status !== 'pending'){ const e = new Error('handled'); e.code = 'handled'; throw e; }
+    tx.update(rref, { status: 'rejected' });
+  });
+}
+function addActivity(type, email, text){ return db.collection('site_activity').add({ type, email: email || '', text: text || '', createdAt: serverTs() }); }
+function savePricing(o){ return db.collection('site_config').doc('pricing').set(o); }
+
 async function loadFeedback(){
   const s = await db.collection('center_feedback').orderBy('createdAt', 'desc').limit(500).get();
   return s.docs.map(d => { const x = d.data(); return Object.assign({}, x, { id: d.id, at: tsMs(x.createdAt) }); });
@@ -520,6 +570,6 @@ const setFeedbackDone = (id, done) => db.collection('center_feedback').doc(id).u
 const deleteFeedback = id => db.collection('center_feedback').doc(id).delete();
 const setSwitch = (id, off) => db.collection('portalStatus').doc('center-' + id).set({ off });
 
-window.DATA = { loadFeedback, setFeedbackDone, deleteFeedback, setSwitch, isAdminMode, ADM, get MAX_CLASSES(){ return adminMode ? ADM.classes : planOn ? MAX_CLASSES : FREE_CLASSES; }, get DRAGON_THEMES_MAX(){ return adminMode ? ADM.themes : DRAGON_THEMES_MAX; }, get DRAGON_WORDS_MAX(){ return adminMode ? ADM.words : DRAGON_WORDS_MAX; }, get DRAGON_SETS_MAX(){ return adminMode ? ADM.sets : DRAGON_SETS_MAX; }, init, onUser, login, logout, loadAccount, createClass, saveClass, deleteClass, loadScores, loadPlays, deleteDocs, sendFeedback,
+window.DATA = { loadSubData, setMembersSeen, saveMemberPlan, approveRequest, rejectRequest, addActivity, savePricing, loadFeedback, setFeedbackDone, deleteFeedback, setSwitch, isAdminMode, ADM, get MAX_CLASSES(){ return adminMode ? ADM.classes : planOn ? MAX_CLASSES : FREE_CLASSES; }, get DRAGON_THEMES_MAX(){ return adminMode ? ADM.themes : DRAGON_THEMES_MAX; }, get DRAGON_WORDS_MAX(){ return adminMode ? ADM.words : DRAGON_WORDS_MAX; }, get DRAGON_SETS_MAX(){ return adminMode ? ADM.sets : DRAGON_SETS_MAX; }, init, onUser, login, logout, loadAccount, createClass, saveClass, deleteClass, loadScores, loadPlays, deleteDocs, sendFeedback,
   ensureColoresSid, saveColoresCfg, deleteColoresCfg, coloresLinkOff, linkColoresPractice, coloresMax, saveBbkSet, deleteBbkSet, ensureBbkSid, bbkMax, saveRayoBank, deleteRayoBank, ensureRayoSid, linkRayoPractice, linkRayoJoin, linkRayo, saveDragonTheme, deleteDragonTheme, saveDragonSet, deleteDragonSet, ensureDragonSid, linkDragonQuick, linkDragonSet, linkDragon, DRAGON_WORDS_MIN, saveCorreBank, deleteCorreBank, saveBaBank, loadBaImgs, deleteBaBank, loadSentences, loadSentenceTokens, loadBlocks, linkBaBankPractice, linkCorrePractice, linkCorre, linkCorrePublic, linkColores, linkBbk, linkBbkPractice, linkBaBei, explain, isRealUser, PORTAL_URL, GAME_URL, TEACHER_URL, tsMs };
 })();
