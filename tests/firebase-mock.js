@@ -15,9 +15,12 @@
   const deny = () => { const e = new Error('Missing or insufficient permissions.'); e.code = 'permission-denied'; throw e; };
   const NOW = () => Date.now();
   function stamp(d){ const o = {}; for(const k in d) o[k] = (d[k] && d[k].__ts) ? NOW() : d[k]; return o; }
+  const isAdm = u => !!(u && u.email === 'a2224907@gmail.com' && u.emailVerified === true);
+  const needAdmin = u => { if(!isAdm(u)) deny(); };
   function checkWrite(pid, c, id, data, user){
     // 管理員：規則最上面有「管理員可讀寫全部」（isAdmin：a2224907@gmail.com 且信箱已驗證），所有集合都放行
     if(user && user.email === 'a2224907@gmail.com' && user.emailVerified === true) return;
+    if(c === 'portalStatus') deny();
     // 比比看範圍：照 game-kit firebase-rules/subscription-48d3c.rules.txt 的規則模擬（額度：免費 3、訂閱 15；到期後只能變少或不變）
     if(c === 'bbk_sets'){
       if(!user || user.uid !== id) deny();
@@ -134,15 +137,17 @@
   }
   let auth = null;
   const OPS = { '==': (a, b) => a === b, '>=': (a, b) => a >= b, '<': (a, b) => a < b };
-  function Query(pid, c, filters, lim, ord, after){
+  function Query(pid, c, filters, lim, ord, after, dir){
     return {
       where: (f, op, v) => Query(pid, c, filters.concat([[f, op, v]]), lim, ord, after),
-      limit: n => Query(pid, c, filters, n, ord, after),
-      orderBy: f => Query(pid, c, filters, lim, f, after),
+      limit: n => Query(pid, c, filters, n, ord, after, dir),
+      orderBy: (f, dir) => Query(pid, c, filters, lim, f, after, dir),
       startAfter: d => Query(pid, c, filters, lim, ord, d),
       get: async () => {
         let ids = Object.keys(col(pid, c)).filter(id => filters.every(([f, op, v]) => OPS[op](col(pid, c)[id][f], v)));
         if(ord){ ids.sort((a, b) => col(pid, c)[a][ord] - col(pid, c)[b][ord]); if(after) ids = ids.filter(id => col(pid, c)[id][ord] > after.data()[ord]); }
+        if(dir === 'desc') ids.reverse();
+        if(c === 'center_feedback') needAdmin(auth.currentUser);
         if(c === 'class_plays' && !filters.some(([f, , v]) => f === 'owner' && auth.currentUser && v === auth.currentUser.uid)) deny();
         if(lim != null) ids = ids.slice(0, lim);
         window.__reads[pid] = (window.__reads[pid] || 0) + Math.max(1, ids.length);
@@ -156,7 +161,8 @@
       id,
       get: async () => { window.__reads[pid] = (window.__reads[pid] || 0) + 1; return docSnap(pid, c, id); },
       set: async d => { const v = stamp(d); (function nest(x, inArr){ if(Array.isArray(x)){ if(inArr) throw new Error('Function DocumentReference.set() called with invalid data. Nested arrays are not supported (found in document ' + c + '/' + id + ')'); x.forEach(y => nest(y, true)); } else if(x && typeof x === 'object' && !(x instanceof Date) && typeof x.toMillis !== 'function') Object.keys(x).forEach(k => nest(x[k], false)); })(v, false); checkWrite(pid, c, id, v, auth.currentUser); col(pid, c)[id] = clone(v); window.__writes.push(c + '/' + id); },
-      delete: async () => { delete col(pid, c)[id]; window.__writes.push('del ' + c + '/' + id); }
+      update: async d => { if(c === 'center_feedback') needAdmin(auth.currentUser); Object.assign(col(pid, c)[id], clone(stamp(d))); window.__writes.push(c + '/' + id); },
+      delete: async () => { if(c === 'center_feedback') needAdmin(auth.currentUser); delete col(pid, c)[id]; window.__writes.push('del ' + c + '/' + id); }
     });
     return {
       collection: c => Object.assign(Query(pid, c, [], null), {

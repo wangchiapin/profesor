@@ -4,6 +4,8 @@
 const T = (k, p) => I18N.t(k, p);
 const esc = BOOKS.esc;
 const app = document.getElementById('app');
+ADMINUI.setup({ get S(){ return S; }, esc, render: () => { if(S.route === 'home' || S.route === 'admin') render(); }, toast: m => toast(m),
+  games: () => GAME_IDS.map(id => ({ id, name: T(GAME_KEY[id]) })), tools: () => TOOLS.map(t => ({ id: t.id, name: T('tool_' + t.id) })) });
 const GAMES = ['corre', 'colores', 'bbk'];
 const GAME_KEY = { corre: 'gameCorre', colores: 'gameColores', bbk: 'gameBbk', dragon: 'gameDragon', ba: 'gameBa', bei: 'gameBei', rayo: 'gameRayo' };
 const GAME_DESC = { corre: 'gameCorreDesc', colores: 'gameColoresDesc', bbk: 'gameBbkDesc', dragon: 'gameDragonDesc', ba: 'gameBaDesc', bei: 'gameBeiDesc', rayo: 'gameRayoDesc' };
@@ -97,6 +99,7 @@ function parseHash(){
   if(r === 'class' && /^\d{1,2}$/.test(h[1] || '')) return { route: 'class', cur: h[1] };
   if(r === 'bank' && /^\d{1,2}$/.test(h[1] || '')) return { route: 'bank', cur: h[1] };
   if(r === 'classes') return { route: 'classes', cur: h[1] === 'new' ? 'new' : null };
+  if(r === 'admin') return { route: 'admin', cur: h[1] === 'switch' ? 'switch' : 'feedback' };
   return { route: 'home', cur: null };
 }
 // 連結、成績分頁用的「現在選的班級」
@@ -153,6 +156,8 @@ async function loadAccount(){
   catch(e){ console.error(e); S.acct = 'error'; S.msg = err(e); }
   if(classesRedirect()) return;
   render();
+  ADMINUI.reset();
+  if(S.acct === 'ok' && S.a.admin) ADMINUI.load();   // 管理員：先讀回饋，左側「管理後台」才看得到未處理數
   if(S.acct === 'ok' && S.route === 'game' && S.gt === 'scores' && clsC()) loadBook();
 }
 async function loadBook(){
@@ -227,14 +232,21 @@ function toolTileHtml(t){
     '<div class="act">' + (soon ? '<span class="badge">' + esc(T('toolSoon')) + '</span>'
       : '<a class="pill fill sm" href="' + t.url + '" target="_blank" rel="noopener">' + esc(T('toolOpen')) + '</a>' + (off ? '<small>' + esc(T('toolOwnerOnly')) + '</small>' : '')) + '</div></div>';
 }
+// 左側快捷索引（窄螢幕變成上面一排按鈕）；「管理後台」只有管理員有
+function sideHtml(onAdmin){
+  const sec = (k, label) => '<button class="' + (!onAdmin && S.homeSec === k ? 'on' : '') + '" data-act="homejump" data-k="' + k + '">' + esc(label) + '</button>';
+  return '<nav class="side"><button data-act="nav" data-r="classes">' + esc(T('sideClasses')) + '</button>' + sec('tools', T('toolsTitle')) + sec('games', T('gamesTitle')) +
+    (S.a.admin ? '<button class="' + (onAdmin ? 'on' : '') + '" data-act="nav" data-r="admin">管理後台' + ADMINUI.badge() + '</button>' : '') + '</nav>';
+}
+function adminHtml(){
+  if(!S.a.admin) return homeHtml();
+  return '<div class="homeshell">' + sideHtml(true) + '<div class="homemain">' + ADMINUI.html(S.cur) + '</div></div>';
+}
 function homeHtml(){
   const A = S.a, P = A.plan, nCls = Object.keys(A.classes).length;
   const plan = '<div class="planbar" id="planBar"><h3 class="ph"><span>' + esc(T('planTitle')) + '</span><span class="badge ' + (P.active ? 'pro' : '') + '">' + esc(planLabel(P)) + '</span></h3>' +
     (P.expiresAt ? '<span class="pexp">' + esc(T(P.active ? 'planUntil' : 'planExpired', { date: fdate(P.expiresAt) })) + '</span>' : '') + planNoticeHtml() +
     '<b class="clsn">' + esc(T('navClasses')) + ' ' + nCls + ' / ' + DATA.MAX_CLASSES + '</b></div>';
-  // 左側快捷索引（窄螢幕變成上面一排按鈕）
-  const sec = (k, label) => '<button class="' + (S.homeSec === k ? 'on' : '') + '" data-act="homejump" data-k="' + k + '">' + esc(label) + '</button>';
-  const side = '<nav class="side"><button data-act="nav" data-r="classes">' + esc(T('sideClasses')) + '</button>' + sec('tools', T('toolsTitle')) + sec('games', T('gamesTitle')) + '</nav>';
   const tools = '<div class="card" id="homeTools"><h3>' + esc(T('toolsTitle')) + '</h3><div class="tiles tooltiles">' + TOOLS.map(toolTileHtml).join('') + '</div></div>';
   // 維修中的遊戲：卡片照常顯示（版面不變），變淡色；點下去只顯示「維修中」（管理者和 ?dev= 仍可照常使用）
   const games = '<div class="card" id="homeGames"><h3>' + esc(T('gamesTitle')) + '</h3><div class="tiles gametiles">' + GAME_IDS.map(g => {
@@ -247,7 +259,7 @@ function homeHtml(){
          : '<button class="pill fill sm" data-act="togame" data-g="' + g + '" data-t="content">' + esc(T('manage')) + '</button><a class="pill sm" href="' + DATA.GAME_URL[g] + '" target="_blank" rel="noopener">' + esc(T('openGame')) + '</a>') +
       '</div></div>';
   }).join('') + '</div></div>';
-  return plan + '<div class="homeshell">' + side + '<div class="homemain">' + tools + games + '</div></div>';
+  return plan + '<div class="homeshell">' + sideHtml(false) + '<div class="homemain">' + tools + games + '</div></div>';
 }
 // 索引亮哪一個：只換樣式，不重畫整頁
 function setHomeSec(k){
@@ -1572,6 +1584,7 @@ function bodyHtml(){
   if(S.acct === 'error') return '<div class="err">' + esc(S.msg) + '</div><div class="row"><button class="pill" data-act="reload">' + esc(T('retry')) + '</button></div>';
   switch(S.route){
     case 'classes': return classesHtml();
+    case 'admin': return adminHtml();
     case 'class': return classHtml();
     case 'game': return S.wsSheet ? wsSheetHtml() : gameHtml();
     case 'bank': return bankRouteHtml();
@@ -1767,7 +1780,14 @@ const actions = {
   async login(){ S.msg = ''; try{ await DATA.login(); }catch(e){ console.error(e); S.msg = err(e); render(); } },
   async logout(){ await DATA.logout(); },
   nav(el){ go(el.dataset.r); },
+  admtab(el){ go('admin', el.dataset.k); },
+  admfilter(el){ ADMINUI.setFilter(el.dataset.k); },
+  admreload(){ return ADMINUI.load(); },
+  admcsv(){ ADMINUI.csv(); },
+  admdone(el){ return run(() => ADMINUI.toggleDone(el.dataset.id)); },
+  admdel(el){ return run(() => ADMINUI.remove(el.dataset.id)); },
   homejump(el){
+    if(S.route !== 'home'){ const k0 = el.dataset.k; S.homeSec = k0; go('home'); setTimeout(() => actions.homejump(el), 60); return; }
     const k = el.dataset.k, sec = document.getElementById(k === 'games' ? 'homeGames' : 'homeTools');
     S.homeJumpAt = Date.now();                        // 剛按完的捲動不要把亮的那格改掉
     setHomeSec(k); if(sec) sec.scrollIntoView({ block: 'start' });
@@ -2420,6 +2440,7 @@ document.addEventListener('click', e => {
   const f = actions[act]; if(f) f(el);
 });
 document.addEventListener('change', e => {
+  const sw = e.target.closest('[data-admsw]'); if(sw){ ADMINUI.setSwitch(sw.dataset.admsw, sw.checked); return; }
   const s = e.target.closest('[data-sel]'); if(!s) return;
   { const m = /^(corre|pub)(src|lv)$/.exec(s.dataset.sel || '');
     if(m){

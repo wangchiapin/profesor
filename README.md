@@ -226,3 +226,11 @@ node tests/test_dragon.js [截圖資料夾]   # 墨龍（需 CORRE_LIBS，遊戲
 - 小工具只是入口（開新分頁到原本的網頁），清單在 `js/app.js` 的 `TOOLS`，名稱與說明在 `js/i18n.js`（`tool_*`、`toolDesc_*`）：語法練習單、漢字加拼音、課堂速查、造句小劇場、泡泡字詞。
 - 小工具卡片的開關（2026-12-10）：跟遊戲同一套，在分享區後台「老師管理中心遊戲開關」的「小工具」組，寫入 `portalStatus/center-tool-<gram|pinyin|lookup|story|bubble>`。關閉時其他老師看到「即將開放」、沒有連結，管理員照常能開並標「只有你看得到」。沒有文件＝開放，只有泡泡字詞（`tool-bubble`）沒有文件＝未開放（目前只有 Ben 的帳號能用老師端）；要開放就在後台打開。取代原本寫死的 `ownerOnly`。
 - 沒有動到 Firestore 資料與規則。
+
+## 管理後台（2026-12-23，版本 7-64）
+
+- 只有管理員（a2224907@gmail.com，信箱已驗證）看得到：左側索引多一格「管理後台」。路由 `#/admin`（回饋）、`#/admin/switch`（遊戲開關）；一般老師打網址只會看到首頁。程式在 `js/admin.js`，只做繁體。真正擋人的是 Firestore 規則的 `isAdmin()`，規則沒有改。
+- 回饋：`center_feedback`（未處理／全部／類型篩選、標記、刪除、匯出 CSV；讀最新 500 則）。
+- 遊戲開關：`portalStatus/center-<id>`，清單直接用 `GAME_IDS`、`TOOLS`，新增時不用另外補。
+- **過渡期**：分享區 `stats.html#sub` 的回饋與開關頁面暫時保留（同一份資料）。分享區還在的期間，新增遊戲仍要補它的 `CS` 清單；Ben 試過沒問題後，再把分享區那兩頁換成連到這裡的按鈕。訂閱管理是下一步，還在分享區。
+- 測試：`node tests/test_admin.js`。
