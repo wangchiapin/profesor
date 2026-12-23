@@ -452,11 +452,16 @@ details.hsec[open]>summary{margin-bottom:8px}
 .side button{white-space:nowrap}
 @media (max-width:600px){ .side button{font-size:.92rem} .side .adm-n{margin-left:2px;padding:0 5px} }
 .adm-n{display:inline-block;background:var(--err);color:#fff;border-radius:10px;font-size:.75rem;padding:0 7px;line-height:1.6;margin-left:4px}
-.adm-tabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin:0 0 12px}
+.adm-tabs{display:flex;flex-wrap:wrap;gap:0 22px;border-bottom:1px solid var(--line);margin:0 0 12px}
 .adm-tabs button{border:0;border-bottom:4px solid transparent;background:none;font:inherit;font-weight:900;padding:8px 2px;color:var(--mut);cursor:pointer}
 .adm-tabs button.on{color:var(--ink);border-bottom-color:var(--brown)}
 .adm-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .adm-sp{flex:1}
+.adm-use{overflow-x:auto}
+.adm-use table{border-collapse:collapse;width:100%;max-width:720px}
+.adm-use th,.adm-use td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center}
+.adm-use th:first-child{text-align:left}
+@media (max-width:600px){ .adm-use table{font-size:.85rem} .adm-use th,.adm-use td{padding:6px 2px} }
 .adm-item{display:flex;flex-direction:column;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:3px;padding:12px 14px;margin-bottom:10px;overflow-wrap:anywhere}
 .adm-item.done{opacity:.55}
 .adm-item p{margin:6px 0;white-space:pre-wrap}

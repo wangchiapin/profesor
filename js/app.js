@@ -99,7 +99,7 @@ function parseHash(){
   if(r === 'class' && /^\d{1,2}$/.test(h[1] || '')) return { route: 'class', cur: h[1] };
   if(r === 'bank' && /^\d{1,2}$/.test(h[1] || '')) return { route: 'bank', cur: h[1] };
   if(r === 'classes') return { route: 'classes', cur: h[1] === 'new' ? 'new' : null };
-  if(r === 'admin') return { route: 'admin', cur: ['members', 'price', 'feedback', 'switch'].indexOf(h[1]) >= 0 ? h[1] : 'reqs' };
+  if(r === 'admin') return { route: 'admin', cur: ['members', 'price', 'feedback', 'usage', 'switch'].indexOf(h[1]) >= 0 ? h[1] : 'reqs' };
   return { route: 'home', cur: null };
 }
 // 連結、成績分頁用的「現在選的班級」
@@ -1785,6 +1785,8 @@ const actions = {
   admfilter(el){ ADMINUI.setFilter(el.dataset.k); },
   admreload(){ return ADMINUI.load(); },
   admcsv(){ ADMINUI.csv(); },
+  admulogin(){ return ADMUSE.login(); },
+  admureload(){ return ADMUSE.load(); },
   admdone(el){ return run(() => ADMINUI.toggleDone(el.dataset.id)); },
   admdel(el){ return run(() => ADMINUI.remove(el.dataset.id)); },
   admapprove(el){ return run(() => ADMSUB.approve(el.dataset.id)); },

@@ -143,6 +143,26 @@ server.listen(0, 'localhost', async () => {
     ok(!(await page.$('#adminCard')) && !!(await page.$('#homeGames')), '直接打網址也只看到首頁');
     ok(!(await db(page)).admin_state && errors.length === 0, '沒有錯誤', errors); await ctx.close();
   }
+  console.log('\\n[使用次數]');
+  {
+    const td = new Date().toLocaleDateString('sv-SE'), old = '2020-01-01';
+    const rec = (game, day, uid) => ({ game: 'tool_' + game, day, uid });
+    const s0 = seed;
+    seed = o => { const s = s0(o); s['memorma-24dab'] = { visits: { a: rec('pinyin', td, 'x'), b: rec('pinyin', old, 'y'), c: rec('pinyin', td, 'mine'), g: { game: 'corre', day: td, uid: 'x' } }, plays: { d: rec('bubble', td, 'x'), e: rec('bubble', td, 'x'), f: rec('bubble', td, 'mine') } }; return s; };
+    for(const [w, h, label] of [[390, 844, '手機'], [1280, 800, '電腦']]){
+      const { page, errors, ctx } = await open(browser, { user: BOSS, ls: { profesorLang: 'tc', 'ben-my-devices': JSON.stringify({ u: { mine: '電腦' }, c: {} }) }, hash: '#/admin/usage' });
+      await page.setViewportSize({ width: w, height: h });
+      await page.waitForSelector('.adm-use table, [data-act=admulogin]');
+      if(await page.$('[data-act=admulogin]')){ await page.evaluate(u => { window.__GOOGLE = u; }, BOSS); await page.click('[data-act=admulogin]'); await page.waitForSelector('.adm-use table'); }
+      const row = id => page.$$eval('.adm-use tr[data-tool=' + id + '] td', e => e.map(x => x.textContent).join());
+      ok(await row('pinyin') === '1,1,2,0,0,0', label + '：開啟次數、不含我的裝置', await row('pinyin'));
+      ok(await row('bubble') === '0,0,0,2,2,2', label + '：使用次數', await row('bubble'));
+      ok((await page.$$('.adm-use tbody tr')).length === 5 && await noOverflow(page), label + '：五個工具、沒有橫向捲動');
+      await shot(page, label + '_usage');
+      ok(errors.length === 0, label + '：沒有錯誤', errors); await ctx.close();
+    }
+    seed = s0;
+  }
   await browser.close(); server.close();
   console.log('\\n通過 ' + pass + '，失敗 ' + fail); process.exit(fail ? 1 : 0);
 });`;

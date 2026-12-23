@@ -136,7 +136,7 @@
     return { id, exists: data !== undefined, data: () => (data === undefined ? undefined : clone(data)) };
   }
   let auth = null;
-  const OPS = { '==': (a, b) => a === b, '>=': (a, b) => a >= b, '<': (a, b) => a < b };
+  const OPS = { '==': (a, b) => a === b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, 'in': (a, b) => b.indexOf(a) >= 0 };
   function Query(pid, c, filters, lim, ord, after, dir){
     return {
       where: (f, op, v) => Query(pid, c, filters.concat([[f, op, v]]), lim, ord, after),
@@ -148,6 +148,7 @@
         if(ord){ ids.sort((a, b) => col(pid, c)[a][ord] - col(pid, c)[b][ord]); if(after) ids = ids.filter(id => col(pid, c)[id][ord] > after.data()[ord]); }
         if(dir === 'desc') ids.reverse();
         if(c === 'center_feedback') needAdmin(auth.currentUser);
+        if(pid === 'memorma-24dab' && (c === 'visits' || c === 'plays')) needAdmin(auth.currentUser);
         if(c === 'class_plays' && !filters.some(([f, , v]) => f === 'owner' && auth.currentUser && v === auth.currentUser.uid)) deny();
         if(lim != null) ids = ids.slice(0, lim);
         window.__reads[pid] = (window.__reads[pid] || 0) + Math.max(1, ids.length);

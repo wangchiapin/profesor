@@ -14,7 +14,7 @@
   const num = n => n ? ' <span class="adm-n">' + n + '</span>' : '';
   const badge = () => num(openCount() + ADMSUB.pendingCount() + ADMSUB.newCount());
   const when = ms => ms ? new Date(ms).toLocaleString('zh-TW', { hour12: false }) : '';
-  function reset(){ A.list = []; A.state = ''; A.filter = 'open'; A.busy = {}; A.msg = ''; ADMSUB.reset(); }
+  function reset(){ A.list = []; A.state = ''; A.filter = 'open'; A.busy = {}; A.msg = ''; ADMSUB.reset(); ADMUSE.reset(); }
 
   let lastLoad = 0;
   async function load(){ lastLoad = Date.now(); await Promise.all([loadFb(), ADMSUB.load()]); }
@@ -54,9 +54,9 @@
   }
 
   function html(tab){
-    const body = tab === 'switch' ? switchHtml() : tab === 'feedback' ? feedbackHtml() : ADMSUB.html(tab);   // 先算內容：看會員頁會把新會員記成看過
+    const body = tab === 'switch' ? switchHtml() : tab === 'feedback' ? feedbackHtml() : tab === 'usage' ? ADMUSE.html() : ADMSUB.html(tab);   // 先算內容：看會員頁會把新會員記成看過
     const t = (k, label, extra) => '<button class="' + (tab === k ? 'on' : '') + '" data-act="admtab" data-k="' + k + '">' + label + (extra || '') + '</button>';
-    return '<div class="card" id="adminCard"><h3>管理後台</h3><div class="adm-tabs">' + t('reqs', '訂閱申請', num(ADMSUB.pendingCount())) + t('members', '會員', num(ADMSUB.newCount())) + t('price', '價格') + t('feedback', '回饋', num(openCount())) + t('switch', '遊戲開關') + '</div>' +
+    return '<div class="card" id="adminCard"><h3>管理後台</h3><div class="adm-tabs">' + t('reqs', '訂閱申請', num(ADMSUB.pendingCount())) + t('members', '會員', num(ADMSUB.newCount())) + t('price', '價格') + t('feedback', '回饋', num(openCount())) + t('switch', '遊戲開關') + t('usage', '使用次數') + '</div>' +
       body + '</div>';
   }
 
@@ -89,5 +89,5 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
-  window.ADMINUI = { setup(c){ ctx = c; ADMSUB.setup(c); }, reset, load, html, badge, toggleDone, remove, setSwitch, csv, setFilter(k){ A.filter = k; ctx.render(); } };
+  window.ADMINUI = { setup(c){ ctx = c; ADMSUB.setup(c); ADMUSE.setup(c); }, reset, load, html, badge, toggleDone, remove, setSwitch, csv, setFilter(k){ A.filter = k; ctx.render(); } };
 })();
