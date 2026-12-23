@@ -92,11 +92,12 @@
     return list.map(m => { const p = planOfM(m.uid), paid = p.plan !== 'free', c = cls(m), id = esc(m.uid);
       const st = c === 'expired' ? '已到期' : c === 'soon' ? '7 天內到期' : c === 'ok' ? '使用中' : '';
       const opt = (v, l) => '<option value="' + v + '"' + (p.plan === v ? ' selected' : '') + '>' + l + '</option>';
-      return '<div class="adm-item" data-id="' + id + '"><small><b>' + esc(m.email || m.uid) + '</b> ' + esc(m.name) + (A.fresh[m.uid] ? '<span class="adm-new">新</span>' : '') + (st ? ' <span class="badge">' + st + '</span>' : '') + '</small>' +
-        '<small class="mut">加入時間 ' + esc(when(m.at) || '—') + (paid ? '・到期 ' + esc(day(p.expiresAt)) : '') + '</small>' +
-        '<div class="row"><select data-admplan="' + id + '">' + (p.plan === 'pro' ? opt('pro', '舊版 Pro') : '') + opt('free', '免費') + opt('trial', '試用（' + TRIAL_DAYS + ' 天）' + (p.trialUsed && p.plan !== 'trial' ? '・已試用過' : '')) + opt('month', '月訂') + opt('year', '年訂') + '</select>' +
-        (['month', 'year'].indexOf(p.plan) >= 0 ? '<span class="mut">續訂 ×' + (p.periods || 0) + '</span><button class="pill sm" data-act="admrenew" data-id="' + id + '" data-d="1">＋ 續訂</button><button class="pill sm" data-act="admrenew" data-id="' + id + '" data-d="-1"' + ((p.periods || 0) <= 0 ? ' disabled' : '') + '>－ 撤銷</button>' : '') +
-        (paid && m.email && (c === 'soon' || c === 'expired') ? '<button class="pill sm" data-act="admremind" data-id="' + id + '">✉ 寄提醒信</button>' : '') + '</div></div>'; }).join('');
+      const sel = '<select data-admplan="' + id + '" aria-label="方案">' + (p.plan === 'pro' ? opt('pro', '舊版 Pro') : '') + opt('free', '免費') + opt('trial', '試用（' + TRIAL_DAYS + ' 天）' + (p.trialUsed && p.plan !== 'trial' ? '・已試用過' : '')) + opt('month', '月訂') + opt('year', '年訂') + '</select>';
+      const btns = (['month', 'year'].indexOf(p.plan) >= 0 ? '<span class="mut">續訂 ×' + (p.periods || 0) + '</span><button class="pill sm" data-act="admrenew" data-id="' + id + '" data-d="1">＋ 續訂</button><button class="pill sm" data-act="admrenew" data-id="' + id + '" data-d="-1"' + ((p.periods || 0) <= 0 ? ' disabled' : '') + '>－ 撤銷</button>' : '') +
+        (paid && m.email && (c === 'soon' || c === 'expired') ? '<button class="pill sm" data-act="admremind" data-id="' + id + '">✉ 寄提醒信</button>' : '');
+      return '<div class="adm-item" data-id="' + id + '"><div class="adm-mem"><div class="adm-who"><small><b>' + esc(m.email || m.uid) + '</b> ' + esc(m.name) + (A.fresh[m.uid] ? '<span class="adm-new">新</span>' : '') + (st ? ' <span class="badge">' + st + '</span>' : '') + '</small>' +
+        '<small class="mut">加入時間 ' + esc(when(m.at) || '—') + (paid ? '・到期 ' + esc(day(p.expiresAt)) : '') + '</small></div>' + sel + '</div>' +
+        (btns ? '<div class="row">' + btns + '</div>' : '') + '</div>'; }).join('');
   }
   function membersHtml(){
     markSeen();

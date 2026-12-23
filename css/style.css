@@ -480,3 +480,7 @@ details.hsec[open]>summary{margin-bottom:8px}
 .adm-act{padding:7px 0;border-bottom:1px solid var(--line);font-size:.9rem}
 .adm-msg{font-weight:700;color:var(--brown);margin:0 0 10px}
 @media (max-width:600px){ .adm-tabs{gap:12px} .adm-tabs button{font-size:.9rem} }
+.adm-mem{display:grid;grid-template-columns:minmax(0,400px) max-content;gap:12px;align-items:center}
+.adm-who{display:flex;flex-direction:column;gap:4px;min-width:0}
+.adm-mem select{width:170px}
+@media (max-width:600px){ .adm-mem{grid-template-columns:minmax(0,1fr) max-content;gap:8px} .adm-mem select{width:120px} }
