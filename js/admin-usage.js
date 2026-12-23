@@ -50,11 +50,12 @@
     const mine = myDevices(), other = x => !Object.prototype.hasOwnProperty.call(mine, x.uid);
     const visits = U.visits.filter(other), plays = U.plays.filter(other);
     const froms = [day(0), day(6), ''];
-    const cell = (list, id) => froms.map(f => '<td>' + list.filter(x => x.game === id && x.day >= f).length + '</td>').join('');
-    const rows = ctx.tools().map(t => '<tr data-tool="' + t.id + '"><th>' + esc(t.name) + '</th>' + cell(visits, 'tool_' + t.id) + cell(plays, 'tool_' + t.id) + '</tr>').join('');
+    const cell = (list, id, g) => froms.map((f, i) => '<td class="' + g + (i ? '' : ' first') + '">' + list.filter(x => x.game === id && x.day >= f).length + '</td>').join('');
+    const sub = g => ['今天', '7 天', '全部'].map((l, i) => '<th class="' + g + (i ? '' : ' first') + '">' + l + '</th>').join('');
+    const rows = ctx.tools().map(t => '<tr data-tool="' + t.id + '"><th>' + esc(t.name) + '</th>' + cell(visits, 'tool_' + t.id, 'op') + cell(plays, 'tool_' + t.id, 'us') + '</tr>').join('');
     return '<div class="adm-bar"><span class="adm-sp"></span><button class="pill sm" data-act="admureload">重新整理</button></div>' +
-      '<div class="adm-use"><table><thead><tr><th rowspan="2">小工具</th><th colspan="3">開啟</th><th colspan="3">使用</th></tr>' +
-      '<tr><th>今天</th><th>7 天</th><th>全部</th><th>今天</th><th>7 天</th><th>全部</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="adm-use"><table><thead><tr><th rowspan="2">小工具</th><th colspan="3" class="op first head">開啟</th><th colspan="3" class="us first head">使用</th></tr>' +
+      '<tr>' + sub('op') + sub('us') + '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
       '<p class="hint">開啟：每台裝置每天算一次。使用：漢字加拼音＝複製、下載或分享；語法練習單＝輸出 PDF 或 Word；課堂速查＝查一次；造句小劇場＝抽一次句子；泡泡字詞＝開始一輪。</p>' +
       '<p class="hint">不含「我的裝置」（目前登記 ' + Object.keys(mine).length + ' 台，在分享區後台的「遊玩紀錄」登記）。</p>';
   }
