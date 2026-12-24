@@ -32,7 +32,7 @@ const TEACH = { uid: 'u1', email: 'teacher@example.com', displayName: 'T', isAno
 const hx = n => ('0000000000000000' + n.toString(16)).slice(-16);
 const day = 86400000;
 function qs(n, firstOk){ return Array.from({ length: n }, (_, i) => ({ t: ['pick', 'tf', 'decode'][i % 3], d: ['height', 'age', 'hair'][i % 3], f: ['BI', 'MEI', 'SAME'][i % 3], p: i % 2 ? -1 : 1, ok: true, f1: i < firstOk, ids: ['P01', 'P02'], tv: i % 2 === 0 })); }
-function seed({ pro = true, expired = false, nocls = false, bbk = null, plan = null, maint = null, rayo = null, toolsOpen = null } = {}){
+function seed({ pro = true, expired = false, nocls = false, bbk = null, plan = null, maint = null, rayo = null, toolsOpen = null, configs = null } = {}){
   const s = { [T]: {
     classes: nocls ? {} : { [CID]: { owner: 'u1', slot: 0, name: '週三班', showBoard: false, updatedAt: 1 }, [CID2]: { owner: 'u1', slot: 1, name: '週五班', showBoard: true, updatedAt: 1 } },
     teacher_classes: nocls ? {} : { u1: { slots: { '0': CID, '1': CID2 }, updatedAt: 1 } },
@@ -67,6 +67,7 @@ function seed({ pro = true, expired = false, nocls = false, bbk = null, plan = n
   if(maint) s[T].portalStatus = Object.fromEntries(maint.map(g => ['center-' + g, { off: true }]));
   if(toolsOpen) s[T].portalStatus = Object.assign(s[T].portalStatus || {}, Object.fromEntries(toolsOpen.map(g => ['center-' + g, { off: false }])));
   if(bbk) s[T].bbk_sets = { u1: { items: bbk, updatedAt: 1 } };
+  if(configs !== null) s[T].teacher_configs.u1.items.splice(configs);
   return s;
 }
 async function open(browser, { seedOpt, user = TEACH, ls = {}, hash = '' } = {}){
@@ -136,7 +137,7 @@ server.listen(0, 'localhost', async () => {
     const t = await text(page);
     ok(t.includes('訂閱') && t.includes('到期日'), '顯示訂閱與到期日');
     ok(/班級 2 \/ 5/.test(t), '班級用量 2 / 5', t);
-    ok(/句庫\s*1 \/ 5/.test(t) && /自訂設定\s*2 \/ 15/.test(t), '句庫 1 / 5、設定組 2 / 15');
+    ok(/句庫\s*1 \/ 5/.test(t) && /自訂設定\s*2 \/ 5/.test(t), '句庫 1 / 5、設定組 2 / 5');
     ok(!t.includes('建立班級、成績簿、列印需要訂閱'), '訂閱中沒有提示');
     await shot(page, 'b1_home');
     ok(await noOverflow(page), '沒有橫向捲動');
@@ -146,7 +147,7 @@ server.listen(0, 'localhost', async () => {
   { const { page, ctx } = await open(browser, { seedOpt: { pro: false }, ls: { profesorLang: 'tc' } });
     await page.waitForSelector('.badge'); const t = await text(page);
     ok(t.includes('免費') && t.includes('1 個班級') && t.includes('5 個班級'), '免費：提示免費 1 班、訂閱 5 班');
-    ok(/句庫\s*1 \/ 1/.test(t) && /自訂設定\s*2 \/ 3/.test(t), '免費額度 1 / 3');
+    ok(/句庫\s*1 \/ 1/.test(t) && /自訂設定\s*2 \/ 1/.test(t), '免費額度 1（舊資料 2 組照樣顯示）');
     await page.click('[data-act=nav][data-r=classes]'); await page.waitForSelector('.ctabs');
     ok(page.url().endsWith('#/class/0'), '按「班級」直接打開第一班', page.url());
     ok((await page.$$('input[id^=newCls]')).length === 0, '免費沒有建立班級的欄位');
@@ -349,7 +350,7 @@ server.listen(0, 'localhost', async () => {
   console.log('\n[I] 比比看：練習範圍（新增、編輯、改名、刪除、額度、連結）');
   { const { page, errors, ctx } = await open(browser, { ls: { profesorLang: 'tc' }, hash: '#/game/bbk/content' });
     await page.waitForSelector('#bbkCard');
-    ok((await text(page, '#bbkCard')).includes('已存 0 / 15 組'), '訂閱老師：0 / 15');
+    ok((await text(page, '#bbkCard')).includes('已存 0 / 5 組'), '訂閱老師：0 / 5');
     await page.click('[data-act=bbknew]'); await page.waitForSelector('#bbkCard .editor');
     await page.click('[data-act=edtab][data-e=bbk][data-k=more]'); 
     let chips = await page.$$eval('#bbkCard .editor [data-act=bbkd]', e => e.map(x => x.dataset.k));
@@ -394,8 +395,8 @@ server.listen(0, 'localhost', async () => {
     ok((await db(page)).bbk_sets.u1.items[1].name === '範圍 2', '取消：不存');
     await shot(page, 'i2_list');
     // 首頁用量
-    await page.click('[data-act=nav][data-r=home]'); await page.waitForFunction(() => /比比看：設定存檔\s*2 \/ 15/.test(document.body.innerText), null, { timeout: 8000 }).catch(() => {});
-    ok((await text(page)).includes('比比看：設定存檔\n2 / 15') || (await text(page)).replace(/\s+/g, ' ').includes('比比看：設定存檔 2 / 15'), '首頁用量 2 / 15');
+    await page.click('[data-act=nav][data-r=home]'); await page.waitForFunction(() => /比比看：設定存檔\s*2 \/ 5/.test(document.body.innerText), null, { timeout: 8000 }).catch(() => {});
+    ok((await text(page)).includes('比比看：設定存檔\n2 / 5') || (await text(page)).replace(/\s+/g, ' ').includes('比比看：設定存檔 2 / 5'), '首頁用量 2 / 5');
     // 班級頁：選範圍 → 連結 ?r=&class=
     await page.evaluate(() => __profesor.go('game/bbk/links')); await page.waitForSelector('[data-sel=bbksel]');
     const bbkUrl = () => page.$eval('.url[data-url=bbk]', e => e.textContent);
@@ -418,8 +419,8 @@ server.listen(0, 'localhost', async () => {
   { const three = [1, 2, 3].map(i => ({ id: 'x' + i, name: 'R' + i, lv: 1, d: [], t: [], n: 10 }));
     const { page, errors, ctx } = await open(browser, { seedOpt: { pro: false, bbk: three }, ls: { profesorLang: 'es' }, hash: '#/game/bbk/content' });
     await page.waitForSelector('#bbkCard .setrow');
-    ok((await text(page, '#bbkCard')).includes('3 / 3 guardados') && await page.$('[data-act=bbknew]') === null, '免費：3 / 3，不能再新增（西文）');
-    ok((await text(page, '#bbkCard')).includes('hasta 15'), '提示訂閱可存 15 組');
+    ok((await text(page, '#bbkCard')).includes('3 / 1 guardados') && await page.$('[data-act=bbknew]') === null, '免費：超過 1 組的舊資料仍在，不能再新增（西文）');
+    ok((await text(page, '#bbkCard')).includes('hasta 5'), '提示訂閱可存 5 組');
     await page.click('[data-act=bbkedit][data-k="2"]'); await page.fill('#bbkName', 'Nuevo nombre'); await page.click('[data-act=bbksave]');
     await page.waitForFunction(() => !document.querySelector('#bbkCard .editor'));
     ok((await db(page)).bbk_sets.u1.items[2].name === 'Nuevo nombre', '免費滿額仍可改名');
@@ -428,7 +429,7 @@ server.listen(0, 'localhost', async () => {
   { const five = [1, 2, 3, 4, 5].map(i => ({ id: 'x' + i, name: 'R' + i, lv: 1, d: [], t: [], n: 10 }));
     const { page, errors, ctx } = await open(browser, { seedOpt: { pro: true, expired: true, bbk: five }, ls: { profesorLang: 'tc' }, hash: '#/game/bbk/content' });
     await page.waitForSelector('#bbkCard .setrow');
-    ok((await text(page, '#bbkCard')).includes('已存 5 / 3 組') && await page.$('[data-act=bbknew]') === null, '到期：超過額度的仍看得到，但不能新增');
+    ok((await text(page, '#bbkCard')).includes('已存 5 / 1 組') && await page.$('[data-act=bbknew]') === null, '到期：超過額度的仍看得到，但不能新增');
     await page.click('[data-act=bbkdel][data-k="4"]'); await page.waitForFunction(() => document.querySelectorAll('#bbkCard .setrow').length === 4);
     ok((await db(page)).bbk_sets.u1.items.length === 4, '到期仍可刪除');
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
@@ -453,7 +454,7 @@ server.listen(0, 'localhost', async () => {
   console.log('\n[K] 色數設定組：新增、編輯、停用連結、刪除、訂閱功能');
   { const { page, errors, ctx } = await open(browser, { ls: { profesorLang: 'tc' }, hash: '#/game/colores/content' });
     await page.waitForSelector('#colCard .setrow');
-    ok((await text(page, '#colCard')).includes('已存 2 / 15 組') && (await text(page, '#colCard')).includes('百位數'), '列出原本的 2 組設定');
+    ok((await text(page, '#colCard')).includes('已存 2 / 5 組') && (await text(page, '#colCard')).includes('百位數'), '列出原本的 2 組設定');
     await page.click('#colCard [data-act=colnew]'); await page.waitForSelector('#colCard .editor');
     await page.click('[data-act=edtab][data-e=col][data-k=more]'); 
     ok((await page.$$eval('.cchip.on', e => e.length)) === 9, '新設定預設基本色 9 色');
@@ -499,8 +500,8 @@ server.listen(0, 'localhost', async () => {
     await shot(page, 'k2_col_list');
     ok(await noOverflow(page), '手機寬度沒有橫向捲動');
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
-  { const { page, errors, ctx } = await open(browser, { seedOpt: { pro: false }, ls: { profesorLang: 'es' }, hash: '#/game/colores/content' });
-    await page.waitForSelector('#colCard .setrow');
+  { const { page, errors, ctx } = await open(browser, { seedOpt: { pro: false, configs: 0 }, ls: { profesorLang: 'es' }, hash: '#/game/colores/content' });
+    await page.waitForSelector('#colCard [data-act=colnew]');
     await page.click('#colCard [data-act=colnew]'); await page.waitForSelector('#colCard .editor');
     await page.click('[data-act=edtab][data-e=col][data-k=more]'); await page.click('[data-act=colcadd]');
     ok(await page.$('[data-cc="0"]') === null && await page.$('.modal.sub') !== null, '免費：不能加自訂顏色（跳出建議訂閱）');
@@ -510,7 +511,7 @@ server.listen(0, 'localhost', async () => {
     await page.click('.modal.sub [data-m=close]');
     ok(await page.$('#colList') === null && (await text(page, '#colCard')).includes('requieren suscripción'), '免費：不能用自訂數字（西文提示）');
     await page.click('[data-act=colsave]'); await page.waitForFunction(() => !document.querySelector('#colCard .editor'));
-    ok((await db(page)).teacher_configs.u1.items.length === 3 && await page.$('#colCard [data-act=colnew]') === null, '免費：存到第 3 組就不能再新增');
+    ok((await db(page)).teacher_configs.u1.items.length === 1 && await page.$('#colCard [data-act=colnew]') === null, '免費：存到第 1 組就不能再新增');
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
 
   console.log('\n[L] 色數學習單');
@@ -1150,7 +1151,7 @@ server.listen(0, 'localhost', async () => {
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
   { // 中心的版本號
     const ix = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-    ok(!/\?v=(5-4|6-1|6-2|6-3|6-4|6-5|6-6|6-7|6-8|7-1|7-2|7-3|7-4|7-5|7-6|7-7|7-8|7-9|7-10|7-11|7-12|7-13|7-14|7-15|7-16|7-17|7-18|7-19|7-20|7-21|7-22|7-23|7-24|7-25|7-26|7-27|7-28|7-29|7-30|7-31|7-32|7-33|7-34|7-35|7-36|7-37|7-38|7-39|7-40|7-41|7-42|7-43|7-44|7-45|7-46|7-47|7-48|7-49|7-50|7-51|7-52|7-53|7-54|7-55|7-56|7-57|7-58|7-59|7-60|7-61|7-62|7-63|7-64|7-65)\b/.test(ix) && (ix.match(/\?v=7-68/g) || []).length >= 12 && ix.includes('js/help.js?v=7-68') && ix.includes('js/pubbank.js?v=7-68') && ix.includes('js/rayo.js?v=7-68') && ix.includes('js/rayo-ws.js?v=7-68'), 'index.html 的 css／js 都改成 ?v=7-68（含 help.js、pubbank.js、rayo.js）'); }
+    ok(!/\?v=(5-4|6-1|6-2|6-3|6-4|6-5|6-6|6-7|6-8|7-1|7-2|7-3|7-4|7-5|7-6|7-7|7-8|7-9|7-10|7-11|7-12|7-13|7-14|7-15|7-16|7-17|7-18|7-19|7-20|7-21|7-22|7-23|7-24|7-25|7-26|7-27|7-28|7-29|7-30|7-31|7-32|7-33|7-34|7-35|7-36|7-37|7-38|7-39|7-40|7-41|7-42|7-43|7-44|7-45|7-46|7-47|7-48|7-49|7-50|7-51|7-52|7-53|7-54|7-55|7-56|7-57|7-58|7-59|7-60|7-61|7-62|7-63|7-64|7-65|7-66|7-67|7-68)\b/.test(ix) && (ix.match(/\?v=7-69/g) || []).length >= 12 && ix.includes('js/help.js?v=7-69') && ix.includes('js/pubbank.js?v=7-69') && ix.includes('js/rayo.js?v=7-69') && ix.includes('js/rayo-ws.js?v=7-69'), 'index.html 的 css／js 都改成 ?v=7-69（含 help.js、pubbank.js、rayo.js）'); }
   { // 第 4 批：說明頁四語都提到 🚩 題目回報
     const hs = fs.readFileSync(path.join(ROOT, 'js/help.js'), 'utf8');
     ok((hs.match(/🚩/g) || []).length === 4 && hs.includes('這題怪怪的') && hs.includes('这题怪怪的') && hs.includes('Algo raro en esta pregunta') && hs.includes("Something's off here"), '說明頁四語都有「🚩 這題怪怪的」'); }
@@ -1184,7 +1185,7 @@ server.listen(0, 'localhost', async () => {
   { const BBK = [{ id: 'b1', name: '身高', lv: 1, d: ['height'], t: [], n: 5 }];
     const { page, errors, ctx } = await open(browser, { seedOpt: { bbk: BBK, pro: true }, ls: { profesorLang: 'tc' }, hash: '#/game/bbk/content' });
     await page.waitForSelector('#bbkCard');
-    ok((await text(page, '#bbkCard .ph span')) === '自訂設定' && (await text(page, '#bbkCard .ph .cq')).includes('1 / 15'), '比比看：標題＝分頁名，額度在旁邊');
+    ok((await text(page, '#bbkCard .ph span')) === '自訂設定' && (await text(page, '#bbkCard .ph .cq')).includes('1 / 5'), '比比看：標題＝分頁名，額度在旁邊');
     ok((await page.$$eval('#bbkCard .setrow button, #bbkCard .setrow a', e => e.map(x => x.textContent.trim()))).join() === '編輯,試玩,刪除', '比比看：列上只有 編輯／試玩／刪除', await page.$$eval('#bbkCard .setrow button, #bbkCard .setrow a', e => e.map(x => x.textContent.trim())));
     await page.click('[data-act=bbkedit][data-k="0"]');
     ok((await page.$$eval('#bbkCard .etabs button', e => e.map(x => x.textContent))).join() === '回上一頁,基本設定,要考的內容', '比比看編輯器：回上一頁｜基本設定｜要考的內容');
@@ -1622,7 +1623,7 @@ server.listen(0, 'localhost', async () => {
     { const { page, errors, ctx } = await open(browser, { seedOpt: { pro: false }, ls: { profesorLang: 'tc' }, hash: '#/home' });
       await page.waitForSelector('.badge');
       const L = await lims(page);
-      ok(JSON.stringify(L) === JSON.stringify({ admin: false, cls: 1, th: 3, w: 40, sets: 15, slots: 5, bbk: 3, col: 3, active: false, adminPlan: false }), '一般免費老師：上限（班 1、墨龍主題 3／字 40／範圍 15、跑吧 5 格、比比看 3、色數 3）', L);
+      ok(JSON.stringify(L) === JSON.stringify({ admin: false, cls: 1, th: 1, w: 40, sets: 1, slots: 5, bbk: 1, col: 1, active: false, adminPlan: false }), '一般免費老師：上限（班 1、墨龍主題 1／字 40／範圍 1、跑吧 5 格、比比看 1、色數 1）', L);
       ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
     { const { page, errors, ctx } = await open(browser, { seedOpt: { pro: false }, user: Object.assign({}, ADMIN, { emailVerified: false }), ls: { profesorLang: 'tc' }, hash: '#/home' });
       await page.waitForSelector('.badge');
@@ -1632,7 +1633,7 @@ server.listen(0, 'localhost', async () => {
     { const { page, errors, ctx } = await open(browser, { seedOpt: { pro: true }, ls: { profesorLang: 'tc' }, hash: '#/home' });
       await page.waitForSelector('.badge');
       const L = await lims(page);
-      ok(L.admin === false && L.active === true && L.cls === 5 && L.slots === 5 && L.bbk === 15 && L.col === 15 && L.th === 3, '一般訂閱老師：上限（班 5、跑吧 5、比比看／色數 15）', L);
+      ok(L.admin === false && L.active === true && L.cls === 5 && L.slots === 5 && L.bbk === 5 && L.col === 5 && L.th === 5 && L.sets === 5, '一般訂閱老師：上限（班 5、跑吧 5、比比看／色數／墨龍 5）', L);
       ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
   }
 

@@ -205,7 +205,7 @@ async function ensureColoresSid(items, i){
 // bbk_sets/{uid} = { items:[{id, name, th, lv, d, t, n, sid?}], updatedAt }   d／t 空陣列 = 全部；th = 主題（目前只有 people，步驟 6-4）
 // shared_bbk/{sid} = { owner, name, th, lv, d, t, n, updatedAt }          學生連結 ?r=<sid> 讀這份（任何人可讀）
 // 有連結碼（sid）的設定一改，shared_bbk 跟著改，已發出去的連結就會用新的範圍。
-const BBK_FREE = 3, BBK_PRO = 15;
+const BBK_FREE = 1, BBK_PRO = 5;
 const bbkMax = plan => plan && plan.admin ? ADM.sets : plan && plan.active ? BBK_PRO : BBK_FREE;
 function validBbk(x){ return x && typeof x.id === 'string' && [1, 2, 3].indexOf(x.lv) >= 0 && Array.isArray(x.d) && Array.isArray(x.t) && typeof x.n === 'number'; }
 const bbkItem = x => { const o = { id: x.id, name: x.name, th: x.th || 'people', lv: x.lv, d: x.d.slice(), t: x.t.slice(), n: x.n }; if(x.sid) o.sid = x.sid; return o; };
@@ -243,7 +243,8 @@ async function ensureBbkSid(items, i){
 // dragon_sets/{uid} = { themes:[{id,name,words:["繁\t簡\t拼音\t西\t英"]}]（每詞一個字串，Tab 隔開；Firestore 不收巢狀陣列）, sets:[{id,name,builtin:[內建主題id],custom:[自訂主題id],sid?}], updatedAt }
 // shared_dragon/{sid} = { owner, name, builtin, custom:[{id,name,words}], updatedAt }   學生連結 ?d=<sid> 讀這份（任何人可讀單筆）
 // 有連結碼（sid）的範圍，只要範圍或它用到的自訂主題一改，shared_dragon 就跟著改，已發出去的連結用新內容。
-const DRAGON_THEMES_MAX = 3, DRAGON_WORDS_MAX = 40, DRAGON_WORDS_MIN = 6, DRAGON_SETS_MAX = 15;
+const DRAGON_THEMES_MAX = 5, DRAGON_WORDS_MAX = 40, DRAGON_WORDS_MIN = 6, DRAGON_SETS_MAX = 5;
+const DRAGON_FREE_THEMES = 1, DRAGON_FREE_SETS = 1;   // 免費版：1 個自訂字庫、1 組練習範圍
 function validDragonTheme(x){ return x && typeof x.id === 'string' && /^c[a-z0-9]{1,31}$/.test(x.id) && typeof x.name === 'string' && Array.isArray(x.words); }
 function validDragonSet(x){ return x && typeof x.id === 'string' && typeof x.name === 'string' && Array.isArray(x.builtin) && Array.isArray(x.custom); }
 // Firestore 不允許「陣列裡再放陣列」，所以每個詞存成一個字串（五欄用 Tab 隔開）；讀進來再拆回五欄
@@ -374,7 +375,7 @@ async function coloresLinkOff(items, i){
   return writeColoresList(items.map((x, k) => { if(k !== i) return x; const y = Object.assign({}, x); delete y.sid; return y; }));
 }
 function linkColoresPractice(sid){ return GAME_URL.colores + '?c=' + sid; }
-const coloresMax = plan => plan && plan.admin ? ADM.sets : plan && plan.active ? 15 : 3;
+const coloresMax = plan => plan && plan.admin ? ADM.sets : plan && plan.active ? 5 : 1;
 
 // ---- 跑吧！漢字：句庫（格式與 corre/teacher/ 完全相同，規則見 game-kit firebase-rules/subscription-48d3c.rules.txt）----
 // teacher_banks/{uid} = { slots: { '0'..'4': sid }, updatedAt }
@@ -570,6 +571,6 @@ const setFeedbackDone = (id, done) => db.collection('center_feedback').doc(id).u
 const deleteFeedback = id => db.collection('center_feedback').doc(id).delete();
 const setSwitch = (id, off) => db.collection('portalStatus').doc('center-' + id).set({ off });
 
-window.DATA = { loadSubData, setMembersSeen, saveMemberPlan, approveRequest, rejectRequest, addActivity, savePricing, loadFeedback, setFeedbackDone, deleteFeedback, setSwitch, isAdminMode, ADM, get MAX_CLASSES(){ return adminMode ? ADM.classes : planOn ? MAX_CLASSES : FREE_CLASSES; }, get DRAGON_THEMES_MAX(){ return adminMode ? ADM.themes : DRAGON_THEMES_MAX; }, get DRAGON_WORDS_MAX(){ return adminMode ? ADM.words : DRAGON_WORDS_MAX; }, get DRAGON_SETS_MAX(){ return adminMode ? ADM.sets : DRAGON_SETS_MAX; }, init, onUser, login, logout, loadAccount, createClass, saveClass, deleteClass, loadScores, loadPlays, deleteDocs, sendFeedback,
+window.DATA = { loadSubData, setMembersSeen, saveMemberPlan, approveRequest, rejectRequest, addActivity, savePricing, loadFeedback, setFeedbackDone, deleteFeedback, setSwitch, isAdminMode, ADM, get MAX_CLASSES(){ return adminMode ? ADM.classes : planOn ? MAX_CLASSES : FREE_CLASSES; }, get DRAGON_THEMES_MAX(){ return adminMode ? ADM.themes : planOn ? DRAGON_THEMES_MAX : DRAGON_FREE_THEMES; }, get DRAGON_WORDS_MAX(){ return adminMode ? ADM.words : DRAGON_WORDS_MAX; }, get DRAGON_SETS_MAX(){ return adminMode ? ADM.sets : planOn ? DRAGON_SETS_MAX : DRAGON_FREE_SETS; }, init, onUser, login, logout, loadAccount, createClass, saveClass, deleteClass, loadScores, loadPlays, deleteDocs, sendFeedback,
   ensureColoresSid, saveColoresCfg, deleteColoresCfg, coloresLinkOff, linkColoresPractice, coloresMax, saveBbkSet, deleteBbkSet, ensureBbkSid, bbkMax, saveRayoBank, deleteRayoBank, ensureRayoSid, linkRayoPractice, linkRayoJoin, linkRayo, saveDragonTheme, deleteDragonTheme, saveDragonSet, deleteDragonSet, ensureDragonSid, linkDragonQuick, linkDragonSet, linkDragon, DRAGON_WORDS_MIN, saveCorreBank, deleteCorreBank, saveBaBank, loadBaImgs, deleteBaBank, loadSentences, loadSentenceTokens, loadBlocks, linkBaBankPractice, linkCorrePractice, linkCorre, linkCorrePublic, linkColores, linkBbk, linkBbkPractice, linkBaBei, explain, isRealUser, PORTAL_URL, GAME_URL, TEACHER_URL, tsMs };
 })();

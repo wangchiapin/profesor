@@ -209,7 +209,7 @@ function planLabel(P){
 // 沒訂閱的人按到訂閱功能時的按鈕（按了跳出「建議訂閱」視窗）
 const lockBtn = label => '<button class="pill sm lockbtn" data-act="needsub">🔒 ' + esc(label) + '</button>';
 function usageOf(g){
-  const A = S.a, P = A.plan, banksMax = P.active ? 5 : 1, cfgMax = P.active ? 15 : 3;
+  const A = S.a, P = A.plan, banksMax = P.active ? 5 : 1, cfgMax = P.active ? 5 : 1;
   if(g === 'corre') return T('usageCorre') + '　' + (A.extrasReady ? A.banks.length + ' / ' + banksMax : '–');
   if(g === 'colores') return T('usageColores') + '　' + (A.extrasReady ? A.configs.length + ' / ' + cfgMax : '–');
   if(g === 'bbk') return T('usageBbk') + '　' + (A.bbkReady ? A.bbk.length + ' / ' + DATA.bbkMax(P) : '–');
@@ -644,6 +644,8 @@ function pubCardHtml(){
   return h + '</div>';
 }
 // ---- 墨龍飛天：快速練習連結、自訂主題、練習範圍 ----
+// 存滿時的提示；免費版附「訂閱」連結
+const quotaNote = (key, n, pro) => '<div class="notice">' + esc(T(key, { n })) + (pro ? '' : ' <a href="' + DATA.PORTAL_URL + '" target="_blank" rel="noopener">' + esc(T('subscribe')) + '</a>') + '</div>';
 const lockedNote = () => '<div class="notice">🔒 ' + esc(T('dragonSubOnly')) + ' <a href="' + DATA.PORTAL_URL + '" target="_blank" rel="noopener">' + esc(T('subscribe')) + '</a></div>';
 function dragonThemeEditorHtml(){
   const E = S.dragonEdit, dr = E.dr, tab = E.tab || 'basic';
@@ -665,7 +667,8 @@ function dragonSetEditorHtml(){
   const E = S.dragonSetEdit, dr = E.dr, D = S.a.dragon;
   let h = '<div class="editor"><div class="field"><label>' + esc(T('dragonSetName')) + '</label><input type="text" id="dsName" maxlength="40" placeholder="' + esc(T('dragonSetNamePh')) + '" value="' + esc(dr.name) + '"></div>' +
     '<div class="field"><label>' + esc(T('dragonSetPick')) + '</label><div class="row" style="margin-top:0">' +
-    DR.IDS.map(id => chip(dr.builtin.indexOf(id) >= 0, DR.builtinName(id), 'dsb', id)).join('') +
+    DR.IDS.map(id => (S.a.plan.active || DR.isFreeId(id) || dr.builtin.indexOf(id) >= 0) ? chip(dr.builtin.indexOf(id) >= 0, DR.builtinName(id), 'dsb', id)
+      : '<button class="pill sm chip lockbtn" data-act="needsub">🔒 ' + esc(DR.builtinName(id)) + '</button>').join('') +
     D.themes.map(t => chip(dr.custom.indexOf(t.id) >= 0, '★ ' + t.name, 'dsc', t.id)).join('') + '</div></div>';
   if(S.dragonMsg) h += '<div class="err">' + esc(S.dragonMsg) + '</div>';
   return h + '<div class="row"><button class="pill fill sm" data-act="dssave">' + esc(T('save')) + '</button><button class="pill sm" data-act="dscancel">' + esc(T('cancel')) + '</button></div></div>';
@@ -689,7 +692,6 @@ function dragonCardHtml(){
   if(!DR.ready()) return '<div class="card" id="dragonCard">' + phHead('' + T('dragonTitle')) + maintBox() + '</div>';
   if(!S.a.dragonReady) return '<div class="card" id="dragonCard">' + phHead('' + T('dragonTitle')) + '<div class="notice">' + esc(T('bbkUnavailable')) + '</div></div>';
   const D = S.a.dragon, E = S.dragonEdit;
-  if(!P.active) return '<div class="card" id="dragonCard">' + phHead('' + T('dragonTitle')) + lockedNote() + '</div>';
   if(E) return '<div class="card" id="dragonCard">' + dragonThemeEditorHtml() + '</div>';
   let h = '<div class="card" id="dragonCard">' + phHead('' + T('dragonTitle'), T('bbkQuota', { n: D.themes.length, max: DR.MAX_T }));
   D.themes.forEach((t, i) => {
@@ -697,7 +699,7 @@ function dragonCardHtml(){
       '<button class="pill sm" data-act="dgedit" data-k="' + i + '">' + esc(T('edit')) + '</button><button class="pill sm" data-act="dgdel" data-k="' + i + '">' + esc(T('del')) + '</button></div></div>';
   });
   if(D.themes.length < DR.MAX_T) h += '<div class="row"><button class="pill fill sm" data-act="dgnew">＋ ' + esc(T('dragonThemeNew')) + '</button></div>';
-  else h += '<div class="notice">' + esc(T('dragonThemeFull')) + '</div>';
+  else h += quotaNote(P.active ? 'dragonThemeFull' : 'dragonThemeFullFree', DR.MAX_T, P.active);
   if(S.dragonMsg) h += '<div class="err">' + esc(S.dragonMsg) + '</div>';
   return h + '</div>';
 }
@@ -706,7 +708,6 @@ function dragonRangesHtml(){
   if(!DR.ready()) return '<div class="card" id="dragonSets">' + phHead('' + T0) + maintBox() + '</div>';
   if(!S.a.dragonReady) return '<div class="card" id="dragonSets">' + phHead('' + T0) + '<div class="notice">' + esc(T('bbkUnavailable')) + '</div></div>';
   const D = S.a.dragon, SE = S.dragonSetEdit;
-  if(!P.active) return '<div class="card" id="dragonSets">' + phHead('' + T0) + lockedNote() + '</div>';
   let h = '<div class="card" id="dragonSets">' + phHead('' + T0, T('bbkQuota', { n: D.sets.length, max: DR.MAX_SETS }));
   D.sets.forEach((it, i) => {
     h += '<div class="setrow"><div><b>' + esc(it.name) + '</b><small>' + esc(DR.setSummary(it, D.themes)) + '</small></div><div class="row">' +
@@ -717,7 +718,7 @@ function dragonRangesHtml(){
   });
   if(SE && SE.i < 0) h += dragonSetEditorHtml();
   else if(D.sets.length < DR.MAX_SETS) h += '<div class="row"><button class="pill fill sm" data-act="dsnew">＋ ' + esc(T('dragonSetNew')) + '</button></div>';
-  else h += '<div class="notice">' + esc(T('bbkFullPro')) + '</div>';
+  else h += quotaNote(P.active ? 'bbkFullPro' : 'bbkFullFree', DR.MAX_SETS, P.active);
   if(S.dragonMsg && !SE) h += '<div class="err">' + esc(S.dragonMsg) + '</div>';
   return h + '<p class="hint">' + esc(T('dragonPracticeHint')) + '</p></div>';
 }
@@ -2253,7 +2254,7 @@ const actions = {
     const E = S.dragonEdit; if(!E) return;
     if(E.dr.text && E.dr.text.trim()){ const r = await DR.generate(E.dr); if(r.err){ S.dragonMsg = r.err; render(); return; } E.dr.rows = r.rows; }
     const bad = DR.draftValid(E.dr); if(bad){ S.dragonMsg = bad; render(); return; }
-    if(E.i < 0 && S.a.dragon.themes.length >= DR.MAX_T){ S.dragonMsg = T('dragonThemeFull'); render(); return; }
+    if(E.i < 0 && S.a.dragon.themes.length >= DR.MAX_T){ S.dragonMsg = T(S.a.plan.active ? 'dragonThemeFull' : 'dragonThemeFullFree', { n: DR.MAX_T }); render(); return; }
     try{ S.a.dragon = await DATA.saveDragonTheme(S.a.dragon, E.i, DR.toTheme(E.dr)); S.dragonEdit = null; S.dragonMsg = ''; render(); toast(T('saved')); }
     catch(e){ console.error(e); S.dragonMsg = err(e); render(); }
   }); },
@@ -2271,7 +2272,7 @@ const actions = {
   dssave(){ return run(async () => {
     const E = S.dragonSetEdit; if(!E) return;
     if(!E.dr.builtin.length && !E.dr.custom.length){ S.dragonMsg = T('dragonSetNeedPick'); render(); return; }
-    if(E.i < 0 && S.a.dragon.sets.length >= DR.MAX_SETS){ S.dragonMsg = T('bbkFullPro'); render(); return; }
+    if(E.i < 0 && S.a.dragon.sets.length >= DR.MAX_SETS){ S.dragonMsg = T(S.a.plan.active ? 'bbkFullPro' : 'bbkFullFree', { n: DR.MAX_SETS }); render(); return; }
     const name = (E.dr.name || '').trim() || T('dragonSetDefault', { n: E.i < 0 ? S.a.dragon.sets.length + 1 : E.i + 1 });
     const order = DR.IDS.filter(id => E.dr.builtin.indexOf(id) >= 0);
     try{ S.a.dragon = await DATA.saveDragonSet(S.a.dragon, E.i, { name: name.slice(0, 40), builtin: order, custom: E.dr.custom.slice() }); S.dragonSetEdit = null; S.dragonMsg = ''; render(); toast(T('saved')); }

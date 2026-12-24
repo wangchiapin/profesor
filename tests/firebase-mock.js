@@ -21,12 +21,12 @@
     // 管理員：規則最上面有「管理員可讀寫全部」（isAdmin：a2224907@gmail.com 且信箱已驗證），所有集合都放行
     if(user && user.email === 'a2224907@gmail.com' && user.emailVerified === true) return;
     if(c === 'portalStatus') deny();
-    // 比比看範圍：照 game-kit firebase-rules/subscription-48d3c.rules.txt 的規則模擬（額度：免費 3、訂閱 15；到期後只能變少或不變）
+    // 比比看範圍：照 game-kit firebase-rules/subscription-48d3c.rules.txt 的規則模擬（額度：免費 1、訂閱 5；到期後只能變少或不變）
     if(c === 'bbk_sets'){
       if(!user || user.uid !== id) deny();
       const p = col(pid, 'site_plans')[id], pro = !!(p && p.expiresAt > NOW()), n = data.items.length;
       const before = col(pid, c)[id] ? col(pid, c)[id].items.length : -1;
-      if(!(n <= 3 || (pro && n <= 15) || (before >= 0 && n <= before))) deny();
+      if(!(n <= 1 || (pro && n <= 5) || (before >= 0 && n <= before))) deny();
       return;
     }
     if(c === 'shared_bbk'){
@@ -55,13 +55,12 @@
       if(!ok) deny();
       return;
     }
-    // 墨龍：照 game-kit firebase-rules/subscription-48d3c.rules.txt 的重點模擬（自訂主題最多 3 個、範圍最多 15 個；要訂閱中才能寫；shared_dragon 只有本人能改）
+    // 墨龍：照 game-kit firebase-rules/subscription-48d3c.rules.txt 的重點模擬（自訂主題、範圍各：免費 1、訂閱 5；超過的舊資料只能變少或不變）
     if(c === 'dragon_sets'){
       if(!user || user.uid !== id) deny();
-      const p = col(pid, 'site_plans')[id], pro = !!(p && p.expiresAt > NOW());
+      const p = col(pid, 'site_plans')[id], lim = p && p.expiresAt > NOW() ? 5 : 1;
       const before = col(pid, c)[id], nSets = data.sets.length, nTh = data.themes.length;
-      const okQuota = nTh <= 3 && nSets <= 15;
-      if(!okQuota || !(pro || (before && nSets <= before.sets.length && nTh <= before.themes.length))) deny();
+      if(!((nTh <= lim || (before && nTh <= before.themes.length)) && (nSets <= lim || (before && nSets <= before.sets.length)))) deny();
       return;
     }
     // 把／被自訂句庫：照新規則的重點模擬（每個遊戲免費只能用位置 0、訂閱 0–4；每庫 10–50 句、訂閱 10–80 句；句子編號是整數；本人才能寫）
@@ -104,7 +103,11 @@
       const old = col(pid, c)[id]; if(old && old.owner !== user.uid) deny();
       if(!old && !/^[a-z0-9]{12}$/.test(id)) deny();
       if(Object.keys(data).sort().join() !== ['builtin','custom','name','owner','updatedAt'].join()) deny();
-      if(data.custom.length > 3 || data.builtin.length > 10 || !(data.name.length >= 1 && data.name.length <= 40)) deny();
+      const sp = col(pid, 'site_plans')[user.uid], sub = !!(sp && sp.expiresAt > NOW()), lim = sub ? 5 : 1;
+      const free = ['food','animal','color','transport','home'].concat(old ? old.builtin : []);
+      if(data.custom.length > lim && !(old && data.custom.length <= old.custom.length)) deny();
+      if(!sub && !data.builtin.every(x => free.indexOf(x) >= 0)) deny();
+      if(data.builtin.length > 10 || !(data.name.length >= 1 && data.name.length <= 40)) deny();
       return;
     }
     if(c === 'class_scores' && data.game === 'dragon'){

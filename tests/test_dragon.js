@@ -196,9 +196,20 @@ server.listen(0, 'localhost', async () => {
     ok(names.join() === '食物,動物,顏色,交通,家裡', '免費 5 個是食物、動物、顏色、交通、家裡', names);
     for(const k of ['transport', 'home']) await page.click('[data-act=dqk][data-k=' + k + ']');
     ok((await page.$eval('#dragonQuick .url', e => e.textContent)).endsWith('?th=food-animal-color-transport-home'), '免費連結：5 個主題');
-    await go(page, '#/game/dragon/content'); await page.waitForSelector('#dragonCard');
-    ok(!(await page.$('[data-act=dgnew]')) && !(await page.$('[data-act=dsnew]')), '免費沒有自訂主題、範圍的按鈕');
-    ok((await text(page, '#dragonCard')).includes('這是訂閱功能'), '提示訂閱功能');
+    await go(page, '#/game/dragon/content'); await page.waitForSelector('[data-act=dgnew]');
+    await page.click('[data-act=dgnew]'); await page.fill('#dgName', '旅行');
+    await page.fill('#dgText', '機場，aeropuerto\n護照，pasaporte\n行李，equipaje\n海關，aduana\n飛機，avión\n機票，billete');
+    await dgGen(page); await page.waitForSelector('table.dgt', { timeout: 20000 });
+    await page.click('[data-act=dgsave]'); await page.waitForSelector('.setrow');
+    ok(!(await page.$('[data-act=dgnew]')) && (await text(page, '#dragonCard')).includes('訂閱可以有 5 個'), '免費：1 個自訂字庫，存滿後提示訂閱');
+    await go(page, '#/game/dragon/ranges'); await page.waitForSelector('[data-act=dsnew]');
+    await page.click('[data-act=dsnew]'); await page.waitForSelector('#dsName');
+    ok((await page.$$('#dragonSets [data-act=dsb]')).length === 5 && (await page.$$('#dragonSets .editor .lockbtn[data-act=needsub]')).length === 5, '免費範圍：只能選 5 個免費主題');
+    await page.click('[data-act=dsb][data-k=food]'); await page.click('[data-act=dsc]'); await page.click('[data-act=dssave]'); await page.waitForSelector('[data-act=dsplay]');
+    ok(!(await page.$('[data-act=dsnew]')) && (await text(page, '#dragonSets')).includes('訂閱可以存 5 組'), '免費：1 組練習範圍，存滿後提示訂閱');
+    await page.click('[data-act=dsplay][data-k="0"]'); await page.waitForSelector('a.pill[href*="?d="]');
+    const fd = await db(page), fsid = fd.dragon_sets.u1.sets[0].sid;
+    ok(fd.shared_dragon[fsid] && fd.shared_dragon[fsid].custom.length === 1, '免費：範圍可以產生連結');
     await go(page, '#/game/dragon/sheet'); await page.waitForSelector('#dragonWsCard');
     ok(!(await page.$('[data-act=dwst]')) && (await text(page, '#dragonWsCard')).includes('訂閱'), '免費學習單鎖住');
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }

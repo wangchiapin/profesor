@@ -43,7 +43,7 @@
 
 ## 比比看練習範圍（步驟 2）
 
-在「遊戲設定」建立、命名、修改、刪除；免費 3 組、訂閱 15 組（到期後超過的仍可改／刪，不能新增）。
+在「遊戲設定」建立、命名、修改、刪除；免費 1 組、訂閱 5 組（超過額度的舊資料仍可改／刪，不能新增）。
 
 - `bbk_sets/{uid}` = `{ items:[{id, name, lv, d, t, n, sid?}], updatedAt }`（d／t 空陣列 = 全部）
 - `shared_bbk/{sid}` = `{ owner, name, th, lv, d, t, n, updatedAt }`：學生連結讀這份；按「練習連結」或班級頁「產生連結」才建立
@@ -98,7 +98,7 @@
 ## 墨龍飛天：主題、練習範圍、班級連結（2026-10-21 已開放）
 
 - 狀態開關：只有老師管理中心這一個（`portalStatus/center-dragon`），遊戲裡的 `RELEASE`、`?dev=1` 已刪除。
-- 方案：免費＝練習連結，可用 5 個內建主題（食物、動物、顏色、交通、家裡）；訂閱＝10 個內建主題＋自訂主題（最多 3 個，每個 6～40 詞）＋練習範圍（最多 15 組）＋班級連結（成績進成績冊）＋學習單 PDF。
+- 方案：免費＝5 個內建主題（食物、動物、顏色、交通、家裡）＋1 個自訂主題＋1 組練習範圍＋班級連結（1 班）；訂閱＝10 個內建主題＋自訂主題 5 個（每個 6～40 詞）＋練習範圍 5 組＋學習單 PDF。
 - 資料：`dragon_sets/{uid}` = `{ themes:[{id,name,words}], sets:[{id,name,builtin,custom,sid?}], updatedAt }`；`shared_dragon/{sid}` = `{ owner, name, builtin, custom:[{id,name,words}], updatedAt }`，學生連結（`?d=<sid>`）讀這份，範圍一改就跟著改。詞的格式 `[繁, 簡, 拼音, 西, 英]`，簡體和拼音用 opencc-js／pinyin-pro 自動產生，可手改。
 - 成績：`class_scores` 的 `game='dragon'`，`k`＝主題 id，`extra = {c: 吃對數, a: 飛行高度, wr: 錯字（最多 5 個）}`。
 - 規則在 game-kit 的 `subscription-48d3c.rules.txt`（已貼到 subscription-48d3c）：`class_scores` 加 `'dragon'`、新增 `dragon_sets`、`shared_dragon`。
@@ -242,3 +242,9 @@ node tests/test_dragon.js [截圖資料夾]   # 墨龍（需 CORRE_LIBS，遊戲
 - 確認收款：開通、記收款、申請改已處理一次寫完；已處理過的申請不會重複開通。改方案會先問一次。
 - 過渡期間分享區的舊畫面還在，收款請在中心按。「哪些項目是訂閱限定」留在分享區。
 - 管理後台「使用次數」：五個小工具的開啟／使用次數。紀錄由 js/usage.js 寫進 memorma-24dab 的 visits／plays（game＝tool_代號，不用改規則）。新增小工具時，在該工具網頁載入 usage.js 並於主要動作呼叫 TOOLUSE.use()。
+
+## 額度：免費 1、訂閱 5（2026-12-24，版本 7-69）
+- 色數設定組、比比看範圍、墨龍自訂字庫與練習範圍：免費 1、訂閱 5（原本 3／15，墨龍字庫原本 3）。跑吧、把／被、天打雷劈、班級原本就是 1／5。
+- 班級連結、成績回傳、常錯統計、匯出 CSV：免費（1 班）就能用。
+- 超過額度的舊資料可改可刪，不能新增。
+- **Firestore 規則要一起更新**（game-kit `firebase-rules/subscription-48d3c.rules.txt`）。

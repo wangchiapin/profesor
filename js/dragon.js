@@ -20,9 +20,10 @@ const PUBLIC_FREE = ['food', 'animal', 'color'];                           // �
 const LANG_I = { tc: 1, sc: 2, es: 3, en: 4 };
 const builtinName = id => { const b = BUILTIN.find(x => x[0] === id); return b ? b[LANG_I[I18N.getLang()]] : id; };
 const isFreeId = id => FREE_TEACHER.indexOf(id) >= 0;
-const MAX_T = 3, MAX_W = 40, MIN_W = 6, MAX_SETS = 15;
+const MAX_W = 40, MIN_W = 6;
 const adm = () => !!(window.DATA && window.DATA.isAdminMode && window.DATA.isAdminMode());   // 管理員：數量上限放寬（見 data.js 的 ADM）
-const maxT = () => adm() ? window.DATA.ADM.themes : MAX_T, maxW = () => adm() ? window.DATA.ADM.words : MAX_W, maxSets = () => adm() ? window.DATA.ADM.sets : MAX_SETS;
+// 字庫數、範圍數依方案而定（免費 1／訂閱 5），數字在 data.js
+const maxT = () => window.DATA.DRAGON_THEMES_MAX, maxW = () => adm() ? window.DATA.ADM.words : MAX_W, maxSets = () => window.DATA.DRAGON_SETS_MAX;
 
 // ---- 範圍名稱、摘要 ----
 function setSummary(set, themes){

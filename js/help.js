@@ -27,7 +27,7 @@ window.HELP = {
      ],
      [
       "產生連結",
-      "連結有兩種：<ul><li><b>練習連結</b>：在遊戲頁「連結」分頁最上面的卡片就能產生，也可以複製各項目旁的「試玩」連結，不用開班級。學生打開就能玩，但成績不會回傳給你。</li><li><b>班級連結</b>（訂閱功能）：到遊戲頁的「連結」分頁，上面選班級，再選好句庫、自訂設定或範圍，產生連結。學生輸入暱稱後，每一回合的成績會自動回傳到成績冊。</li></ul>"
+      "連結有兩種：<ul><li><b>練習連結</b>：在遊戲頁「連結」分頁最上面的卡片就能產生，也可以複製各項目旁的「試玩」連結，不用開班級。學生打開就能玩，但成績不會回傳給你。</li><li><b>班級連結</b>（免費版 1 個班）：到遊戲頁的「連結」分頁，上面選班級，再選好句庫、自訂設定或範圍，產生連結。學生輸入暱稱後，每一回合的成績會自動回傳到成績冊。</li></ul>"
      ],
      [
       "傳給學生",
@@ -71,8 +71,8 @@ window.HELP = {
     ],
     "note": "不想再讓學生用某組設定時，把它刪掉，連結就會失效。",
     "plan": [
-     "3 組",
-     "15 組，可以自訂顏色和數字"
+     "1 組",
+     "5 組，可以自訂顏色和數字"
     ]
    },
    {
@@ -113,8 +113,8 @@ window.HELP = {
     ],
     "note": "提醒：特徵選太少時，有些題型可能湊不出題目。存好後可以按「試玩」看看。學生每題答完，可以按「🚩 這題怪怪的」回報有問題的題目，我們會檢查修正。",
     "plan": [
-     "3 組",
-     "15 組"
+     "1 組",
+     "5 組"
     ]
    },
    {
@@ -124,15 +124,15 @@ window.HELP = {
     "items": [
      "<b>內建主題（10 個）</b>：食物、水果、動物、顏色、交通、身體、衣服、職業、天氣、家裡",
      "<b>誰能用哪些主題</b>：公開頁面只開放食物、動物、顏色；免費老師的練習連結可以再加交通、家裡，共 5 個；訂閱老師 10 個主題全開",
-     "<b>自訂字庫</b>（訂閱）：在「自訂字庫」分頁建立，最多 3 個，每個 6～40 個詞，每個詞最多 4 個字。一行一個詞，可以直接寫「機場，aeropuerto，airport」；簡體、拼音和翻譯會自動產生，產生後也可以自己修改。",
-     "<b>練習範圍</b>（訂閱）：在「練習範圍」分頁，把內建主題和自訂字庫組成一組，最多 15 組，再產生連結給學生。自訂字庫要放進練習範圍才能試玩或產生連結。",
-     "<b>連結</b>：練習連結（免費）不記成績；班級連結（訂閱）請學生輸入暱稱，成績（分數、吃對幾個、飛行高度、常吃錯的字）會自動回到成績冊。",
+     "<b>自訂字庫</b>：在「自訂字庫」分頁建立，免費 1 個、訂閱 5 個，每個 6～40 個詞，每個詞最多 4 個字。一行一個詞，可以直接寫「機場，aeropuerto，airport」；簡體、拼音和翻譯會自動產生，產生後也可以自己修改。",
+     "<b>練習範圍</b>：在「練習範圍」分頁，把內建主題和自訂字庫組成一組，免費 1 組、訂閱 5 組，再產生連結給學生。自訂字庫要放進練習範圍才能試玩或產生連結。",
+     "<b>連結</b>：練習連結（免費）不記成績；班級連結請學生輸入暱稱，成績（分數、吃對幾個、飛行高度、常吃錯的字）會自動回到成績冊。",
      "<b>學習單</b>（訂閱）：可勾選題型（配對、翻譯、選擇、聽寫、造句），可「混合出題」（把勾選的主題合在一起隨機出題）、附單字表和答案頁，可選繁體或簡體，以及西文或英文輔助。"
     ],
     "note": "改了自訂字庫的單字，已經傳出去的練習範圍連結會自動換成新單字。",
     "plan": [
-     "5 個內建主題的練習連結",
-     "10 個內建主題、3 個自訂字庫、15 組練習範圍、班級連結、學習單"
+     "5 個內建主題、1 個自訂字庫、1 組練習範圍、班級連結",
+     "10 個內建主題、5 個自訂字庫、5 組練習範圍、班級連結、學習單"
     ]
    },
    {
@@ -146,15 +146,15 @@ window.HELP = {
      "<b>句數</b>：每個句庫最少 10 句；免費最多 50 句，訂閱最多 80 句；自己寫的句子也算在裡面。這裡只顯示文字，按「試玩」才看得到圖。",
      "<b>個數</b>：把和被各自算，免費每個遊戲 1 個句庫，訂閱每個遊戲最多 5 個。",
      "<b>學生怎麼玩</b>：首頁只有名字欄和一張「開始」卡片（上面寫句庫名稱）；每次從句庫隨機抽題，不影響原本關卡的星星；訂閱老師可以在句庫的「設定」分頁選題數（10／20／30 題）和題型比例（照原本／平均／多排卡片／多聽力／多選句子），免費版固定 10 題。句子比題數少時，同一句會再出現，但盡量換一種題型。挑來的遊戲句子照原本的看圖題；你自己寫的句子沒有圖，出文字題（看翻譯排卡片、聽句選句子、看翻譯選句子），錯誤選項取自同一個句庫的其他句子。",
-     "<b>連結</b>：「試玩」連結不記成績（免費也能用）；訂閱老師在「連結」分頁選好班級，「題目來源」選句庫，就能做出會回傳成績的班級連結，成績冊依句庫分開顯示。",
-     "<b>答錯統計（訂閱功能）</b>：用句庫的班級連結玩的每一回合，會記下每一題第一次有沒有答對、選錯了什麼。在「成績」分頁往下看，有「最常答錯的句子」（第一次答對率最低的排最上面），以及「各學生」——點一位學生，就看到他錯的題目和選了什麼。「逐題明細 CSV」可以匯出所有逐題紀錄。免費版和試玩連結不記錄。",
+     "<b>連結</b>：「試玩」連結不記成績（免費也能用）；在「連結」分頁選好班級，「題目來源」選句庫，就能做出會回傳成績的班級連結，成績冊依句庫分開顯示。",
+     "<b>答錯統計</b>：用句庫的班級連結玩的每一回合，會記下每一題第一次有沒有答對、選錯了什麼。在「成績」分頁往下看，有「最常答錯的句子」（第一次答對率最低的排最上面），以及「各學生」——點一位學生，就看到他錯的題目和選了什麼。「逐題明細 CSV」可以匯出所有逐題紀錄。試玩連結不記錄。",
      "<b>積木組句（訂閱功能，把和被都有）</b>：句庫編輯頁的「積木組句」分頁。把：從選單挑「誰」「物品」「放到哪裡」，系統自動組成一句，並附前後兩張圖（例：媽媽把牛奶放進冰箱裡）。選了物品，地點選單只列合理的（腳踏車只能停在門口，不會變成放進冰箱）；「隨機一句」可以快速抽一句。這些句子跟其他句子一樣算進句數，學生玩的時候會出看圖題（看圖排卡片、聽句選圖、看圖選句子）。圖由遊戲現場畫，所以不佔上傳圖片的 20 張額度，也不用上傳；要看圖按「試玩」。被：先挑「動作」（打破、弄髒、吃完、賣掉…）再挑「物品」，「誰」可以不指定，組成「物品被（誰）動作了」，圖是結果的樣子（例：盤子被小明打破了），只有遊戲裡有的動作和物品能選。把和被的句子算進句數的方式、不占圖片額度，都一樣。讀音照 GoodTeacher，西文和英文是系統組好的固定句型。",
      "<b>學習單（訂閱功能）</b>：到把或被的「學習單」分頁，句子來源可選「遊戲內建句子」（全部或某一關）或你的自訂句庫；題數 10／20／30 句、自己挑（最多 50 句）；題型可複選：句子總表、排列句子、填空（預設挖掉「把」或「被」，也可隨機或自己挑要挖的詞）、翻譯。字體繁／簡、拼音／注音、中文＋西文或英文、字大小都能選，先預覽再輸出 PDF，有練習的題型會另附答案頁。讀音照 GoodTeacher；自己寫的句子用你改好的讀音，句子圖片不會放進學習單。"
     ],
     "note": "句庫碼建立後不會換，你之後增減句子，已經發出去的連結會自動跟著變。刪除句庫後，已發出的連結會失效。",
     "plan": [
-     "每個遊戲 1 個句庫、每庫 50 句，只能用試玩連結",
-     "每個遊戲 5 個句庫、每庫 80 句，班級連結回傳成績"
+     "每個遊戲 1 個句庫、每庫 50 句，固定 10 題，班級連結回傳成績",
+     "每個遊戲 5 個句庫、每庫 80 句，可選題數和題型比例、積木組句、加圖片"
     ]
    },
    {
@@ -166,18 +166,18 @@ window.HELP = {
      "<b>字數與個數</b>：每個字庫最少 10 字。免費 1 個字庫、最多 70 字；訂閱 5 個字庫、每個最多 150 字。",
      "<b>讀音</b>：內建字的讀音預設照 GoodTeacher，可以在每個字庫裡改，只影響那個字庫。",
      "<b>練習連結</b>（免費）：到「連結」分頁，選字庫後複製連結。學生玩你的字庫，不回傳成績、不上公開排行榜。自訂字庫只有簡單、普通兩種難度。",
-     "<b>班級連結</b>（訂閱）：選班級、字庫（也可以不選，用內建字庫），還可以鎖定難度、題數（10～30，每 5 題一檔）和鍵盤；鎖定的學生不能改，不鎖就讓學生自己選。學生輸入暱稱後，成績自動回到成績冊。",
-     "<b>成績冊</b>（訂閱）：在「成績」分頁，可以依「設定」篩選；每位學生看最好成績（被劈次數、答對題數）、用時、星星、玩了幾次、最近一次，以及常錯的字；整班常錯的字也有排名。可以匯出 CSV。",
-     "<b>班級排行榜</b>（訂閱）：班級設定裡開啟後，學生玩完會看到同設定的班級前 10 名（被劈少的在前，一樣再比誰快）。",
+     "<b>班級連結</b>：選班級、字庫（也可以不選，用內建字庫），還可以鎖定難度、題數（10～30，每 5 題一檔）和鍵盤；鎖定的學生不能改，不鎖就讓學生自己選。學生輸入暱稱後，成績自動回到成績冊。",
+     "<b>成績冊</b>：在「成績」分頁，可以依「設定」篩選；每位學生看最好成績（被劈次數、答對題數）、用時、星星、玩了幾次、最近一次，以及常錯的字；整班常錯的字也有排名。可以匯出 CSV。",
+     "<b>班級排行榜</b>：班級設定裡開啟後，學生玩完會看到同設定的班級前 10 名（被劈少的在前，一樣再比誰快）。",
      "<b>連線房間</b>：在遊戲裡按「連線」開房。從你的練習連結進去開房，就能用自訂字庫，題數可以選到 30 題（免費老師也可以）；學生用房號或邀請連結加入，不需要有你的字庫。",
-     "<b>班級連線房間（訂閱）</b>：在「連結」分頁的班級連結下面，複製「開房連結」給自己用，開出來的房間最多 35 人（一般房間 15 人），每位學生玩完，成績會自動記進這個班的成績冊（設定名稱前有 👥）。可以設定「固定房號」，每次開房都用同一組號碼；學生輸入房號或用「加入連結」進來，不需要班級連結。",
+     "<b>班級連線房間</b>：在「連結」分頁的班級連結下面，複製「開房連結」給自己用，開出來的房間最多 35 人（一般房間 15 人），每位學生玩完，成績會自動記進這個班的成績冊（設定名稱前有 👥）。可以設定「固定房號」，每次開房都用同一組號碼；學生輸入房號或用「加入連結」進來，不需要班級連結。",
      "<b>學習單（訂閱）</b>：在「學習單」分頁選字的來源（我的字庫、內建字庫依級別、或貼上想練的字）、題型（看字寫拼音、看字寫注音、拼音補聲調）、字表和答案頁，就能輸出 PDF。讀音跟遊戲裡的一樣。",
      "<b>老師中心按鈕</b>：公開的遊戲頁有一顆「老師中心」鈕，可以直接回到這裡；學生用的班級連結和練習連結看不到它。"
     ],
     "note": "字庫碼建立後不會換，你之後改字或改讀音，已經發出去的連結會自動跟著變。",
     "plan": [
-     "免費：1 個字庫（70 字）、練習連結、連線對戰（含自訂字庫、30 題）",
-     "訂閱：5 個字庫（每個 150 字）、班級連結與自動回傳成績、成績冊、班級排行榜、鎖定設定、匯出 CSV、班級連線房間（35 人、成績自動記錄、固定房號）、學習單 PDF"
+     "免費：1 個字庫（70 字）、練習連結、班級連結與自動回傳成績、成績冊、班級排行榜、鎖定設定、匯出 CSV、連線房間（含班級房間）",
+     "訂閱：5 個字庫（每個 150 字）、5 個班、學習單 PDF"
     ]
    },
    {
@@ -185,7 +185,7 @@ window.HELP = {
     "h": "訂閱後還可以",
     "items": [
      "建立班級（免費版 1 班，訂閱最多 5 班），成績自動回傳到成績冊",
-     "比比看常錯統計、匯出 CSV",
+     "每款遊戲的自訂內容從 1 個變 5 個，再加各遊戲的進階功能",
      "各遊戲的學習單（列印／PDF，在各遊戲頁的「學習單」分頁；語言、拼音／注音、字體大小的設定在各遊戲都一樣）"
     ]
    }
@@ -217,7 +217,7 @@ window.HELP = {
      ],
      [
       "生成连结",
-      "连结有两种：<ul><li><b>练习连结</b>：在游戏页“连结”分页最上面的卡片就能生成，也可以复制各项目旁的“试玩”连结，不用开班级。学生开启就能玩，但成绩不会回传给你。</li><li><b>班级连结</b>（订阅功能）：到游戏页的“连结”分页，上面选班级，再选好句库、自订设定或范围，生成连结。学生输入昵称后，每一回合的成绩会自动回传到成绩册。</li></ul>"
+      "连结有两种：<ul><li><b>练习连结</b>：在游戏页“连结”分页最上面的卡片就能生成，也可以复制各项目旁的“试玩”连结，不用开班级。学生开启就能玩，但成绩不会回传给你。</li><li><b>班级连结</b>（免费版 1 个班）：到游戏页的“连结”分页，上面选班级，再选好句库、自订设定或范围，生成连结。学生输入昵称后，每一回合的成绩会自动回传到成绩册。</li></ul>"
      ],
      [
       "传给学生",
@@ -261,8 +261,8 @@ window.HELP = {
     ],
     "note": "不想再让学生用某组设定时，把它删掉，连结就会失效。",
     "plan": [
-     "3 组",
-     "15 组，可以自订颜色和数字"
+     "1 组",
+     "5 组，可以自订颜色和数字"
     ]
    },
    {
@@ -303,8 +303,8 @@ window.HELP = {
     ],
     "note": "提醒：特征选太少时，有些题型可能凑不出题目。存好后可以按“试玩”看看。学生每题答完，可以按“🚩 这题怪怪的”回报有问题的题目，我们会检查修正。",
     "plan": [
-     "3 组",
-     "15 组"
+     "1 组",
+     "5 组"
     ]
    },
    {
@@ -314,15 +314,15 @@ window.HELP = {
     "items": [
      "<b>内建主题（10 个）</b>：食物、水果、动物、颜色、交通、身体、衣服、职业、天气、家里",
      "<b>谁能用哪些主题</b>：公开页面只开放食物、动物、颜色；免费老师的练习连结可以再加交通、家里，共 5 个；订阅老师 10 个主题全开",
-     "<b>自订字库</b>（订阅）：在“自订字库”分页建立，最多 3 个，每个 6～40 个词，每个词最多 4 个字。一行一个词，可以直接写“机场，aeropuerto，airport”；简体、拼音和翻译会自动产生，产生后也可以自己修改。",
-     "<b>练习范围</b>（订阅）：在“练习范围”分页，把内建主题和自订字库组成一组，最多 15 组，再产生连结给学生。自订字库要放进练习范围才能试玩或产生连结。",
-     "<b>连结</b>：练习连结（免费）不记成绩；班级连结（订阅）请学生输入暱称，成绩（分数、吃对几个、飞行高度、常吃错的字）会自动回到成绩册。",
+     "<b>自订字库</b>：在“自订字库”分页建立，免费 1 个、订阅 5 个，每个 6～40 个词，每个词最多 4 个字。一行一个词，可以直接写“机场，aeropuerto，airport”；简体、拼音和翻译会自动产生，产生后也可以自己修改。",
+     "<b>练习范围</b>：在“练习范围”分页，把内建主题和自订字库组成一组，免费 1 组、订阅 5 组，再产生连结给学生。自订字库要放进练习范围才能试玩或产生连结。",
+     "<b>连结</b>：练习连结（免费）不记成绩；班级连结请学生输入暱称，成绩（分数、吃对几个、飞行高度、常吃错的字）会自动回到成绩册。",
      "<b>学习单</b>（订阅）：可勾选题型（配对、翻译、选择、听写、造句），可“混合出题”（把勾选的主题合在一起随机出题）、附单字表和答案页，可选繁体或简体，以及西文或英文辅助。"
     ],
     "note": "改了自订字库的单字，已经传出去的练习范围连结会自动换成新单字。",
     "plan": [
-     "5 个内建主题的练习连结",
-     "10 个内建主题、3 个自订字库、15 组练习范围、班级连结、学习单"
+     "5 个内建主题、1 个自订字库、1 组练习范围、班级连结",
+     "10 个内建主题、5 个自订字库、5 组练习范围、班级连结、学习单"
     ]
    },
    {
@@ -336,15 +336,15 @@ window.HELP = {
      "<b>句数</b>：每个句库最少 10 句；免费最多 50 句，订阅最多 80 句；自己写的句子也算在里面。这里只显示文字，按“试玩”才看得到图。",
      "<b>个数</b>：把和被各自算，免费每个游戏 1 个句库，订阅每个游戏最多 5 个。",
      "<b>学生怎么玩</b>：首页只有名字栏和一张“开始”卡片（上面写句库名称）；每次从句库随机抽题，不影响原本关卡的星星；订阅老师可以在句库的“设定”分页选题数（10／20／30 题）和题型比例（照原本／平均／多排卡片／多听力／多选句子），免费版固定 10 题。句子比题数少时，同一句会再出现，但尽量换一种题型。挑来的游戏句子照原本的看图题；你自己写的句子没有图，出文字题（看翻译排卡片、听句选句子、看翻译选句子），错误选项取自同一个句库的其他句子。",
-     "<b>连结</b>：“试玩”连结不记成绩（免费也能用）；订阅老师在“连结”分页选好班级，“题目来源”选句库，就能做出会回传成绩的班级连结，成绩册依句库分开显示。",
-     "<b>答错统计（订阅功能）</b>：用句库的班级连结玩的每一回合，会记下每一题第一次有没有答对、选错了什么。在“成绩”分页往下看，有“最常答错的句子”（第一次答对率最低的排最上面），以及“各学生”——点一位学生，就看到他错的题目和选了什么。“逐题明细 CSV”可以汇出所有逐题记录。免费版和试玩连结不记录。",
+     "<b>连结</b>：“试玩”连结不记成绩（免费也能用）；在“连结”分页选好班级，“题目来源”选句库，就能做出会回传成绩的班级连结，成绩册依句库分开显示。",
+     "<b>答错统计</b>：用句库的班级连结玩的每一回合，会记下每一题第一次有没有答对、选错了什么。在“成绩”分页往下看，有“最常答错的句子”（第一次答对率最低的排最上面），以及“各学生”——点一位学生，就看到他错的题目和选了什么。“逐题明细 CSV”可以汇出所有逐题记录。试玩连结不记录。",
      "<b>积木组句（订阅功能，把和被都有）</b>：句库编辑页的“积木组句”分页。把：从选单挑“谁”“物品”“放到哪里”，系统自动组成一句，并附前后两张图（例：妈妈把牛奶放进冰箱里）。选了物品，地点选单只列合理的（脚踏车只能停在门口，不会变成放进冰箱）；“随机一句”可以快速抽一句。这些句子跟其他句子一样算进句数，学生玩的时候会出看图题（看图排卡片、听句选图、看图选句子）。图由游戏现场画，所以不占上传图片的 20 张额度，也不用上传；要看图按“试玩”。被：先挑“动作”（打破、弄脏、吃完、卖掉…）再挑“物品”，“谁”可以不指定，组成“物品被（谁）动作了”，图是结果的样子（例：盘子被小明打破了），只有游戏里有的动作和物品能选。把和被的句子算进句数的方式、不占图片额度，都一样。读音照 GoodTeacher，西文和英文是系统组好的固定句型。",
      "<b>学习单（订阅功能）</b>：到把或被的“学习单”分页，句子来源可选“游戏内置句子”（全部或某一关）或你的自订句库；题数 10／20／30 句、自己挑（最多 50 句）；题型可复选：句子总表、排列句子、填空（预设挖掉“把”或“被”，也可随机或自己挑要挖的词）、翻译。字体繁／简、拼音／注音、中文＋西文或英文、字大小都能选，先预览再输出 PDF，有练习的题型会另附答案页。读音照 GoodTeacher；自己写的句子用你改好的读音，句子图片不会放进学习单。"
     ],
     "note": "句库码建立后不会换，你之后增减句子，已经发出去的连结会自动跟着变。删除句库后，已发出的连结会失效。",
     "plan": [
-     "每个游戏 1 个句库、每库 50 句，只能用试玩连结",
-     "每个游戏 5 个句库、每库 80 句，班级连结回传成绩"
+     "每个游戏 1 个句库、每库 50 句，固定 10 题，班级连结回传成绩",
+     "每个游戏 5 个句库、每库 80 句，可选题数和题型比例、积木组句、加图片"
     ]
    },
    {
@@ -356,18 +356,18 @@ window.HELP = {
      "<b>字数与个数</b>：每个字库最少 10 字。免费 1 个字库、最多 70 字；订阅 5 个字库、每个最多 150 字。",
      "<b>读音</b>：内建字的读音预设照 GoodTeacher，可以在每个字库里改，只影响那个字库。",
      "<b>练习连结</b>（免费）：到“连结”分页，选字库后复制连结。学生玩你的字库，不回传成绩、不上公开排行榜。自订字库只有简单、普通两种难度。",
-     "<b>班级连结</b>（订阅）：选班级、字库（也可以不选，用内建字库），还可以锁定难度、题数（10～30，每 5 题一档）和键盘；锁定的学生不能改，不锁就让学生自己选。学生输入昵称后，成绩自动回到成绩册。",
-     "<b>成绩册</b>（订阅）：在“成绩”分页，可以依“设定”筛选；每位学生看最好成绩（被劈次数、答对题数）、用时、星星、玩了几次、最近一次，以及常错的字；整班常错的字也有排名。可以汇出 CSV。",
-     "<b>班级排行榜</b>（订阅）：班级设定里开启后，学生玩完会看到同设定的班级前 10 名（被劈少的在前，一样再比谁快）。",
+     "<b>班级连结</b>：选班级、字库（也可以不选，用内建字库），还可以锁定难度、题数（10～30，每 5 题一档）和键盘；锁定的学生不能改，不锁就让学生自己选。学生输入昵称后，成绩自动回到成绩册。",
+     "<b>成绩册</b>：在“成绩”分页，可以依“设定”筛选；每位学生看最好成绩（被劈次数、答对题数）、用时、星星、玩了几次、最近一次，以及常错的字；整班常错的字也有排名。可以汇出 CSV。",
+     "<b>班级排行榜</b>：班级设定里开启后，学生玩完会看到同设定的班级前 10 名（被劈少的在前，一样再比谁快）。",
      "<b>连线房间</b>：在游戏里按“连线”开房。从你的练习连结进去开房，就能用自订字库，题数可以选到 30 题（免费老师也可以）；学生用房号或邀请连结加入，不需要有你的字库。",
-     "<b>班级连线房间（订阅）</b>：在「连结」分页的班级连结下面，复制「开房连结」给自己用，开出来的房间最多 35 人（一般房间 15 人），每位学生玩完，成绩会自动记进这个班的成绩册（设定名称前有 👥）。可以设定「固定房号」，每次开房都用同一组号码；学生输入房号或用「加入连结」进来，不需要班级连结。",
+     "<b>班级连线房间</b>：在「连结」分页的班级连结下面，复制「开房连结」给自己用，开出来的房间最多 35 人（一般房间 15 人），每位学生玩完，成绩会自动记进这个班的成绩册（设定名称前有 👥）。可以设定「固定房号」，每次开房都用同一组号码；学生输入房号或用「加入连结」进来，不需要班级连结。",
      "<b>学习单（订阅）</b>：在「学习单」分页选字的来源（我的字库、内建字库依级别、或贴上想练的字）、题型（看字写拼音、看字写注音、拼音补声调）、字表和答案页，就能输出 PDF。读音跟游戏里的一样。",
      "<b>老师中心按钮</b>：公开的游戏页有一颗“老师中心”钮，可以直接回到这里；学生用的班级连结和练习连结看不到它。"
     ],
     "note": "字库码建立后不会换，你之后改字或改读音，已经发出去的连结会自动跟着变。",
     "plan": [
-     "免费：1 个字库（70 字）、练习连结、连线对战（含自订字库、30 题）",
-     "订阅：5 个字库（每个 150 字）、班级连结与自动回传成绩、成绩册、班级排行榜、锁定设定、汇出 CSV、班级连线房间（35 人、成绩自动记录、固定房号）、学习单 PDF"
+     "免费：1 个字库（70 字）、练习连结、班级连结与自动回传成绩、成绩册、班级排行榜、锁定设定、汇出 CSV、连线房间（含班级房间）",
+     "订阅：5 个字库（每个 150 字）、5 个班、学习单 PDF"
     ]
    },
    {
@@ -375,7 +375,7 @@ window.HELP = {
     "h": "订阅后还可以",
     "items": [
      "建立班级（免费版 1 班，订阅最多 5 班），成绩自动回传到成绩册",
-     "比比看常错统计、汇出 CSV",
+     "每款游戏的自订内容从 1 个变 5 个，再加各游戏的进阶功能",
      "各游戏的学习单（列印／PDF，在各游戏页的“学习单”分页；语言、拼音／注音、字体大小的设定在各游戏都一样）"
     ]
    }
@@ -407,7 +407,7 @@ window.HELP = {
      ],
      [
       "Generar el enlace",
-      "Hay dos tipos de enlace:<ul><li><b>Enlace de práctica</b>: se genera en la página del juego (en la primera tarjeta de la pestaña «Enlaces»; también puedes copiar el enlace «Probar» de cada elemento), sin crear una clase. El alumno lo abre y juega, pero sus notas no te llegan.</li><li><b>Enlace de clase</b> (suscripción): en la pestaña «Enlaces» del juego, elige la clase arriba, luego el banco, la configuración o el rango, y genera el enlace. El alumno escribe un apodo y la nota de cada ronda llega sola al libro de notas.</li></ul>"
+      "Hay dos tipos de enlace:<ul><li><b>Enlace de práctica</b>: se genera en la página del juego (en la primera tarjeta de la pestaña «Enlaces»; también puedes copiar el enlace «Probar» de cada elemento), sin crear una clase. El alumno lo abre y juega, pero sus notas no te llegan.</li><li><b>Enlace de clase</b> (gratis: 1 clase): en la pestaña «Enlaces» del juego, elige la clase arriba, luego el banco, la configuración o el rango, y genera el enlace. El alumno escribe un apodo y la nota de cada ronda llega sola al libro de notas.</li></ul>"
      ],
      [
       "Enviarlo a tus alumnos",
@@ -451,8 +451,8 @@ window.HELP = {
     ],
     "note": "Si ya no quieres que tus alumnos usen una configuración, bórrala y su enlace dejará de funcionar.",
     "plan": [
-     "3",
-     "15, con colores y números propios"
+     "1",
+     "5, con colores y números propios"
     ]
    },
    {
@@ -493,8 +493,8 @@ window.HELP = {
     ],
     "note": "Ojo: con pocos rasgos, algunos tipos de pregunta quizá no tengan preguntas suficientes. Después de guardar, pulsa «Probar» para comprobarlo. Después de cada pregunta, tus alumnos pueden pulsar «🚩 Algo raro en esta pregunta» para avisarnos de un error; lo revisaremos.",
     "plan": [
-     "3",
-     "15"
+     "1",
+     "5"
     ]
    },
    {
@@ -504,15 +504,15 @@ window.HELP = {
     "items": [
      "<b>Temas incluidos (10)</b>: comida, fruta, animales, colores, transporte, cuerpo, ropa, profesiones, clima y casa",
      "<b>Quién puede usar qué</b>: la página pública solo ofrece comida, animales y colores; con un profesor gratuito, el enlace de práctica puede añadir transporte y casa (5 en total); con suscripción están los 10 temas",
-     "<b>Bancos propios</b> (suscripción): se crean en la pestaña «Mis temas»; hasta 3, de 6 a 40 palabras cada uno, de hasta 4 caracteres. Escribe una palabra por línea, por ejemplo «機場，aeropuerto，airport»; el chino simplificado, el pinyin y las traducciones se generan solos y puedes corregirlos.",
-     "<b>Rangos de práctica</b> (suscripción): en la pestaña «Rangos», combina temas incluidos y bancos propios en un grupo (hasta 15) y genera el enlace para tus alumnos. Un banco propio solo se puede probar o enlazar dentro de un rango.",
-     "<b>Enlaces</b>: el enlace de práctica (gratis) no guarda notas; el enlace de clase (suscripción) pide un apodo y envía solo las notas (puntos, aciertos, altura y palabras falladas) al libro de notas.",
+     "<b>Bancos propios</b>: se crean en la pestaña «Mis temas»; 1 gratis y 5 con suscripción, de 6 a 40 palabras cada uno, de hasta 4 caracteres. Escribe una palabra por línea, por ejemplo «機場，aeropuerto，airport»; el chino simplificado, el pinyin y las traducciones se generan solos y puedes corregirlos.",
+     "<b>Rangos de práctica</b>: en la pestaña «Rangos», combina temas incluidos y bancos propios en un grupo (1 gratis, 5 con suscripción) y genera el enlace para tus alumnos. Un banco propio solo se puede probar o enlazar dentro de un rango.",
+     "<b>Enlaces</b>: el enlace de práctica (gratis) no guarda notas; el enlace de clase pide un apodo y envía solo las notas (puntos, aciertos, altura y palabras falladas) al libro de notas.",
      "<b>Fichas</b> (suscripción): tipos de ejercicio a elegir (unir, traducir, elección múltiple, dictado, oraciones), con «Mezclar temas» (saca los ejercicios de todos los temas marcados a la vez), lista de palabras y hoja de respuestas; con chino tradicional o simplificado y ayuda en español o inglés."
     ],
     "note": "Si cambias las palabras de un banco propio, los enlaces de rango que ya enviaste se actualizan solos.",
     "plan": [
-     "Enlace de práctica con 5 temas incluidos",
-     "10 temas incluidos, 3 bancos propios, 15 rangos, enlace de clase y fichas"
+     "5 temas incluidos, 1 banco propio, 1 rango, enlace de clase",
+     "10 temas incluidos, 5 bancos propios, 5 rangos, enlace de clase y fichas"
     ]
    },
    {
@@ -526,15 +526,15 @@ window.HELP = {
      "<b>Tamaño</b>: mínimo 10 oraciones; hasta 50 en el plan gratis y 80 con suscripción; las oraciones que escribes también cuentan. Aquí solo se ve el texto; las imágenes se ven con «Probar».",
      "<b>Cantidad</b>: se cuenta por juego: 1 banco por juego en el plan gratis y hasta 5 con suscripción.",
      "<b>Cómo juega el alumno</b>: la pantalla de inicio solo tiene el nombre y una tarjeta «Empezar» con el nombre del banco; cada partida son preguntas al azar del banco y no cambia las estrellas de los niveles; con suscripción, en «Ajustes» eliges 10/20/30 preguntas y la proporción de tipos (original, equilibrado, más ordenar, más escuchar, más elegir oración); el plan gratis es fijo: 10. Si hay menos oraciones que preguntas, una oración se repite con otro tipo cuando es posible. Las oraciones del juego mantienen sus preguntas con imágenes; las que escribes tú no tienen imagen y usan preguntas de texto (ordenar tarjetas con la traducción, escuchar y elegir la oración, elegir la oración con la traducción), con opciones incorrectas tomadas de otras oraciones del banco.",
-     "<b>Enlaces</b>: el enlace «Probar» no guarda resultados (también en el plan gratis). Con suscripción, en la pestaña «Enlaces» elige la clase y, en «Origen de las preguntas», el banco: el enlace de clase devuelve resultados, y el libro de notas los separa por banco.",
-     "<b>Estadística de errores (suscripción)</b>: con el enlace de clase de un banco se guarda, de cada pregunta, si se acertó a la primera y qué se eligió mal. En la pestaña «Notas», más abajo, verás «Frases más falladas» (primero las de menor acierto a la primera) y «Alumnos»: al pulsar uno ves sus errores y lo que eligió. «CSV por pregunta» exporta todo. El plan gratis y el enlace «Probar» no guardan nada.",
+     "<b>Enlaces</b>: el enlace «Probar» no guarda resultados (también en el plan gratis). En la pestaña «Enlaces» elige la clase y, en «Origen de las preguntas», el banco: el enlace de clase devuelve resultados, y el libro de notas los separa por banco.",
+     "<b>Estadística de errores</b>: con el enlace de clase de un banco se guarda, de cada pregunta, si se acertó a la primera y qué se eligió mal. En la pestaña «Notas», más abajo, verás «Frases más falladas» (primero las de menor acierto a la primera) y «Alumnos»: al pulsar uno ves sus errores y lo que eligió. «CSV por pregunta» exporta todo. El enlace «Probar» no guarda nada.",
      "<b>Armar frases (suscripción, 把 y 被)</b>: en la pestaña «Armar frases» del editor. En 把 eliges quién, qué objeto y dónde, y se arma la oración con sus dos imágenes de antes y después (p. ej. «Mamá metió la leche en el refrigerador»). Al elegir el objeto solo salen lugares con sentido (la bicicleta solo se estaciona en la entrada, nunca va al refrigerador); «Al azar» saca una oración rápida. Cuentan como cualquier otra oración del banco y los alumnos reciben preguntas con imagen. Las imágenes las dibuja el juego, así que no gastan el cupo de 20 imágenes subidas ni hay que subir nada; para verlas pulsa «Probar». En 被 eliges primero la acción (romper, ensuciar, terminar, vender…) y luego el objeto; «quién» puede quedar sin indicar y se arma «objeto 被 (quién) acción 了» con una imagen del resultado (p. ej. «El plato fue roto por Xiaoming»); solo salen acciones y objetos que existen en el juego. Cuentan igual en el banco y no gastan imágenes. La lectura sigue GoodTeacher; el español y el inglés salen de plantillas fijas.",
      "<b>Fichas (suscripción)</b>: en la pestaña «Fichas» de 把 o 被 eliges el origen (frases del juego, todas o de un nivel, o tu banco propio), 10/20/30 frases o las que elijas (hasta 50) y los tipos de ejercicio: tabla de frases, ordenar, completar (por defecto se oculta «把» o «被»; también al azar o a tu elección) y traducir. Puedes elegir tradicional/simplificado, pinyin/zhuyin, español o inglés y el tamaño; primero vista previa y luego PDF, con una hoja de respuestas aparte. La lectura sigue GoodTeacher; las frases propias usan la lectura que corregiste y las imágenes no entran en la ficha."
     ],
     "note": "El código del banco no cambia: si luego añades o quitas oraciones, los enlaces ya enviados se actualizan solos. Si eliminas el banco, esos enlaces dejan de funcionar.",
     "plan": [
-     "1 banco por juego, 50 oraciones, solo enlace de prueba",
-     "5 bancos por juego, 80 oraciones, enlaces de clase con resultados"
+     "1 banco por juego, 50 oraciones, 10 preguntas, enlaces de clase con resultados",
+     "5 bancos por juego, 80 oraciones, número y tipo de preguntas, armar frases e imágenes"
     ]
    },
    {
@@ -546,18 +546,18 @@ window.HELP = {
      "<b>Tamaño y cantidad</b>: mínimo 10 caracteres por banco. Gratis: 1 banco de hasta 70 caracteres; con suscripción: 5 bancos de hasta 150 cada uno.",
      "<b>Lecturas</b>: las de los caracteres incluidos siguen GoodTeacher; puedes cambiarlas en cada banco y solo afecta a ese banco.",
      "<b>Enlace de práctica</b> (gratis): en la pestaña «Enlaces» elige el banco y copia el enlace. Tus alumnos juegan con tu banco; no se guardan notas ni entran en el ranking público. Con un banco propio solo hay niveles fácil y normal.",
-     "<b>Enlace de clase</b> (suscripción): elige la clase y el banco (o ninguno, para usar el incluido); también puedes fijar dificultad, número de preguntas (10–30, de 5 en 5) y teclado. Lo fijado el alumno no lo puede cambiar; lo que no fijes lo elige el alumno. Al escribir su apodo, su resultado llega solo al libro de notas.",
-     "<b>Libro de notas</b> (suscripción): en la pestaña «Notas», con filtro por «configuración». De cada alumno: mejor resultado (rayos y aciertos), tiempo, estrellas, partidas, última vez y caracteres que falla; también el ranking de caracteres más difíciles de la clase. Se puede exportar a CSV.",
-     "<b>Ranking de la clase</b> (suscripción): si lo activas en los ajustes de la clase, al terminar el alumno ve los 10 mejores con la misma configuración (menos rayos primero; en empate, el más rápido).",
+     "<b>Enlace de clase</b>: elige la clase y el banco (o ninguno, para usar el incluido); también puedes fijar dificultad, número de preguntas (10–30, de 5 en 5) y teclado. Lo fijado el alumno no lo puede cambiar; lo que no fijes lo elige el alumno. Al escribir su apodo, su resultado llega solo al libro de notas.",
+     "<b>Libro de notas</b>: en la pestaña «Notas», con filtro por «configuración». De cada alumno: mejor resultado (rayos y aciertos), tiempo, estrellas, partidas, última vez y caracteres que falla; también el ranking de caracteres más difíciles de la clase. Se puede exportar a CSV.",
+     "<b>Ranking de la clase</b>: si lo activas en los ajustes de la clase, al terminar el alumno ve los 10 mejores con la misma configuración (menos rayos primero; en empate, el más rápido).",
      "<b>Salas en línea</b>: en el juego pulsa «連線» para crear una sala. Si entras desde tu enlace de práctica puedes usar tu banco y elegir hasta 30 preguntas (también con cuenta gratis); los alumnos entran con el código o el enlace, sin necesidad de tener tu banco.",
-     "<b>Sala en línea de la clase (suscripción)</b>: bajo el enlace de clase, copia el «enlace de anfitrión» para abrir la sala (hasta 35 personas; las salas normales, 15). Al terminar, la nota de cada alumno se guarda en el libro de notas de la clase (marcada con 👥). Puedes fijar un código de sala para usar siempre el mismo; los alumnos entran con el código o el enlace para unirse, sin enlace de clase.",
+     "<b>Sala en línea de la clase</b>: bajo el enlace de clase, copia el «enlace de anfitrión» para abrir la sala (hasta 35 personas; las salas normales, 15). Al terminar, la nota de cada alumno se guarda en el libro de notas de la clase (marcada con 👥). Puedes fijar un código de sala para usar siempre el mismo; los alumnos entran con el código o el enlace para unirse, sin enlace de clase.",
      "<b>Ficha (suscripción)</b>: en la pestaña de fichas eliges la fuente (tu banco, el banco integrado por nivel o caracteres pegados), los ejercicios (escribir pinyin, escribir zhuyin, poner el tono), la lista de caracteres y las respuestas, y sacas el PDF. La pronunciación es la del juego.",
      "<b>Botón del centro del profesor</b>: la página pública del juego tiene un botón «老師中心» para volver aquí; los enlaces de clase y de práctica que ven los alumnos no lo muestran."
     ],
     "note": "El código del banco no cambia: si luego modificas caracteres o lecturas, los enlaces ya enviados se actualizan solos.",
     "plan": [
-     "Gratis: 1 banco (70 caracteres), enlace de práctica, salas en línea (con banco propio y 30 preguntas)",
-     "Suscripción: 5 bancos (150 caracteres cada uno), enlaces de clase con notas automáticas, libro de notas, ranking de la clase, ajustes fijados, CSV y sala en línea de la clase (35 personas, notas automáticas, código fijo) y fichas en PDF"
+     "Gratis: 1 banco (70 caracteres), enlace de práctica, enlace de clase con notas automáticas, libro de notas, ranking de la clase, ajustes fijados, CSV y salas en línea (también la de la clase)",
+     "Suscripción: 5 bancos (150 caracteres cada uno), 5 clases y fichas en PDF"
     ]
    },
    {
@@ -565,7 +565,7 @@ window.HELP = {
     "h": "Con la suscripción, además",
     "items": [
      "Crear clases (gratis: 1; con suscripción, hasta 5); las notas llegan solas al libro de notas",
-     "Errores frecuentes en Compara y Adivina y exportar CSV",
+     "En cada juego pasas de 1 a 5 contenidos propios, con funciones avanzadas",
      "Hojas de trabajo de cada juego (imprimir / PDF, en la pestaña «Fichas» de cada juego; idioma, pinyin / zhuyin y tamaño de letra se eligen igual en todos)"
     ]
    }
@@ -597,7 +597,7 @@ window.HELP = {
      ],
      [
       "Make a link",
-      "There are two kinds of link:<ul><li><b>Practice link</b>: made on the game page (in the first card of the “Links” tab; you can also copy the “Try it” link of each item), no class needed. Students open it and play, but their scores are not sent to you.</li><li><b>Class link</b> (subscription): in the game’s “Links” tab, choose the class at the top, then the bank, setup or range, and create the link. Students enter a nickname and every round’s score goes straight to the gradebook.</li></ul>"
+      "There are two kinds of link:<ul><li><b>Practice link</b>: made on the game page (in the first card of the “Links” tab; you can also copy the “Try it” link of each item), no class needed. Students open it and play, but their scores are not sent to you.</li><li><b>Class link</b> (free: 1 class): in the game’s “Links” tab, choose the class at the top, then the bank, setup or range, and create the link. Students enter a nickname and every round’s score goes straight to the gradebook.</li></ul>"
      ],
      [
       "Send it to students",
@@ -641,8 +641,8 @@ window.HELP = {
     ],
     "note": "If you no longer want students to use a setup, delete it and its link stops working.",
     "plan": [
-     "3",
-     "15, with custom colors and numbers"
+     "1",
+     "5, with custom colors and numbers"
     ]
    },
    {
@@ -683,8 +683,8 @@ window.HELP = {
     ],
     "note": "Note: with too few features, some question types may not have enough questions. After saving, press “Try it” to check. After each question, students can press “🚩 Something's off here” to report a problem; we will check and fix it.",
     "plan": [
-     "3",
-     "15"
+     "1",
+     "5"
     ]
    },
    {
@@ -694,15 +694,15 @@ window.HELP = {
     "items": [
      "<b>Built-in themes (10)</b>: food, fruit, animals, colors, transport, body, clothes, jobs, weather and home",
      "<b>Who gets which themes</b>: the public page offers only food, animals and colors; a free teacher's practice link can add transport and home (5 in all); subscribers get all 10",
-     "<b>Custom word banks</b> (subscription): made in the “Custom word banks” tab; up to 3, with 6–40 words each, up to 4 characters per word. Type one word per line, for example \"機場，aeropuerto，airport\"; simplified Chinese, pinyin and translations are generated for you and you can edit them.",
-     "<b>Practice sets</b> (subscription): in the “Ranges” tab, combine built-in themes and custom word banks into a set (up to 15) and make a link for your students. A custom word bank can only be tried or linked inside a set.",
-     "<b>Links</b>: a practice link (free) does not record scores; a class link (subscription) asks for a nickname and sends the results (score, correct count, altitude, commonly missed words) to the gradebook.",
+     "<b>Custom word banks</b>: made in the “Custom word banks” tab; 1 free, 5 with a subscription, with 6–40 words each, up to 4 characters per word. Type one word per line, for example \"機場，aeropuerto，airport\"; simplified Chinese, pinyin and translations are generated for you and you can edit them.",
+     "<b>Practice sets</b>: in the “Ranges” tab, combine built-in themes and custom word banks into a set (1 free, 5 with a subscription) and make a link for your students. A custom word bank can only be tried or linked inside a set.",
+     "<b>Links</b>: a practice link (free) does not record scores; a class link asks for a nickname and sends the results (score, correct count, altitude, commonly missed words) to the gradebook.",
      "<b>Worksheets</b> (subscription): choose exercise types (matching, translation, multiple choice, dictation, sentences), with “Mix themes” (draws questions from all ticked themes at once), a word list and an answer page, in traditional or simplified Chinese with Spanish or English help."
     ],
     "note": "If you change the words of a custom word bank, practice-set links you already sent update automatically.",
     "plan": [
-     "Practice link with 5 built-in themes",
-     "10 built-in themes, 3 custom word banks, 15 practice sets, class links and worksheets"
+     "5 built-in themes, 1 custom word bank, 1 practice set, class links",
+     "10 built-in themes, 5 custom word banks, 5 practice sets, class links and worksheets"
     ]
    },
    {
@@ -716,15 +716,15 @@ window.HELP = {
      "<b>Size</b>: at least 10 sentences; up to 50 on the free plan and 80 with a subscription; sentences you write count too. Only text is shown here; pictures appear in “Try it”.",
      "<b>How many</b>: counted per game: 1 bank per game on the free plan, up to 5 with a subscription.",
      "<b>How students play</b>: the start page has just the name field and one “Start” card showing the bank name; each round is random questions from the bank and does not change level stars; with a subscription, “Settings” lets you pick 10/20/30 questions and the type mix (default, even, more arrange, more listening, more choose-sentence); the free plan is fixed at 10. With fewer sentences than questions, a sentence repeats with a different type when possible. Game sentences keep their picture questions; sentences you write have no picture and use text questions (arrange cards from the translation, listen and choose the sentence, choose the sentence from the translation), with wrong options taken from other sentences in the bank.",
-     "<b>Links</b>: the “Try it” link does not record scores (free plan too). With a subscription, pick the class on the “Links” tab and the bank under “Question source”: the class link sends scores back and the gradebook keeps them apart per bank.",
-     "<b>Error statistics (subscription)</b>: with a bank’s class link, every question records whether it was right on the first try and what was picked wrongly. Further down the “Scores” tab you get “Most missed sentences” (lowest first-try rate first) and “Students”: click one to see his or her mistakes and choices. “Per-question CSV” exports everything. The free plan and the “Try it” link record nothing.",
+     "<b>Links</b>: the “Try it” link does not record scores (free plan too). Pick the class on the “Links” tab and the bank under “Question source”: the class link sends scores back and the gradebook keeps them apart per bank.",
+     "<b>Error statistics</b>: with a bank’s class link, every question records whether it was right on the first try and what was picked wrongly. Further down the “Scores” tab you get “Most missed sentences” (lowest first-try rate first) and “Students”: click one to see his or her mistakes and choices. “Per-question CSV” exports everything. The “Try it” link records nothing.",
      "<b>Build sentences (subscription, 把 and 被)</b>: on the “Build sentences” tab of the editor. For 把, pick who, which object and where, and a sentence is built with before/after pictures (e.g. “Mom put the milk in the fridge”). After you pick the object only sensible places are listed (a bike can only be parked at the entrance, never put in the fridge); “Random” draws one quickly. They count like any other sentence in the bank and students get picture questions. The game draws the pictures itself, so they use none of the 20 uploaded-image slots and nothing is uploaded; use “Try it” to see them. For 被, pick the action first (break, dirty, finish, sell…) and then the object; “who” can be left out, and it builds “object 被 (who) action 了” with a picture of the result (e.g. “The plate was broken by Xiaoming”); only actions and objects that exist in the game are offered. They count the same in the bank and use no image slots. Readings follow GoodTeacher; the Spanish and English come from fixed templates.",
      "<b>Worksheets (subscription)</b>: on the “Worksheet” tab of 把 or 被 pick the source (the game’s sentences, all or one level, or your own bank), 10/20/30 sentences or your own choice (up to 50), and the exercise types: sentence table, ordering, fill-in (hides “把”/“被” by default; or random, or your choice) and translation. Choose traditional/simplified, pinyin/zhuyin, Spanish or English and the size; preview first, then PDF, with a separate answer page. Readings follow GoodTeacher; your own sentences use the readings you edited, and sentence pictures are not included."
     ],
     "note": "The bank code never changes: if you add or remove sentences later, links you already sent update automatically. If you delete the bank, those links stop working.",
     "plan": [
-     "1 bank per game, 50 sentences, try-it link only",
-     "5 banks per game, 80 sentences, class links that send scores"
+     "1 bank per game, 50 sentences, 10 questions, class links that send scores",
+     "5 banks per game, 80 sentences, question count and mix, build sentences and pictures"
     ]
    },
    {
@@ -736,18 +736,18 @@ window.HELP = {
      "<b>Size and count</b>: at least 10 characters per bank. Free: 1 bank of up to 70 characters; subscription: 5 banks of up to 150 each.",
      "<b>Readings</b>: built-in characters follow GoodTeacher by default; you can change them in each bank, and it only affects that bank.",
      "<b>Practice link</b> (free): on the Links tab choose a bank and copy the link. Students play with your bank; no scores are saved and nothing goes to the public leaderboard. Custom banks have only Easy and Normal.",
-     "<b>Class link</b> (subscription): choose the class and a bank (or none, to use the built-in bank); you can also lock difficulty, number of questions (10–30, in steps of 5) and keyboard. Locked settings can’t be changed by students; anything you leave open the student chooses. After typing a nickname, the result goes to the gradebook automatically.",
-     "<b>Gradebook</b> (subscription): on the Scores tab, filter by “setting”. For each student: best result (strikes and correct answers), time, stars, plays, last play and the characters they miss; there is also a ranking of the class’s most-missed characters. You can export CSV.",
-     "<b>Class leaderboard</b> (subscription): if you turn it on in the class settings, students see the top 10 with the same settings after playing (fewer strikes first; ties go to the faster one).",
+     "<b>Class link</b>: choose the class and a bank (or none, to use the built-in bank); you can also lock difficulty, number of questions (10–30, in steps of 5) and keyboard. Locked settings can’t be changed by students; anything you leave open the student chooses. After typing a nickname, the result goes to the gradebook automatically.",
+     "<b>Gradebook</b>: on the Scores tab, filter by “setting”. For each student: best result (strikes and correct answers), time, stars, plays, last play and the characters they miss; there is also a ranking of the class’s most-missed characters. You can export CSV.",
+     "<b>Class leaderboard</b>: if you turn it on in the class settings, students see the top 10 with the same settings after playing (fewer strikes first; ties go to the faster one).",
      "<b>Online rooms</b>: press “連線” in the game to open a room. Open it from your practice link to use your bank and choose up to 30 questions (free teachers too); students join with the code or invite link and don’t need your bank.",
-     "<b>Class online room (subscription)</b>: under the class link, copy the “host link” to open the room (up to 35 people; normal rooms 15). When a round ends, each student’s result is saved to the class gradebook (marked 👥). You can set a fixed room code so you always open the same one; students join with the code or the join link, no class link needed.",
+     "<b>Class online room</b>: under the class link, copy the “host link” to open the room (up to 35 people; normal rooms 15). When a round ends, each student’s result is saved to the class gradebook (marked 👥). You can set a fixed room code so you always open the same one; students join with the code or the join link, no class link needed.",
      "<b>Worksheet (subscription)</b>: in the worksheet tab pick the source (your bank, the built-in bank by level, or pasted characters), the exercises (write pinyin, write zhuyin, add the tone), the character list and the answer key, then make the PDF. Readings are the same as in the game.",
      "<b>Teacher center button</b>: the public game page has a “老師中心” button that brings you back here; students on class and practice links don’t see it."
     ],
     "note": "The bank code never changes: if you later edit characters or readings, links you already sent update by themselves.",
     "plan": [
-     "Free: 1 bank (70 characters), practice link, online rooms (with your bank and 30 questions)",
-     "Subscription: 5 banks (150 characters each), class links with automatic scores, gradebook, class leaderboard, locked settings, CSV and class online room (35 people, automatic scores, fixed code) and PDF worksheets"
+     "Free: 1 bank (70 characters), practice link, class links with automatic scores, gradebook, class leaderboard, locked settings, CSV and online rooms (class rooms too)",
+     "Subscription: 5 banks (150 characters each), 5 classes and PDF worksheets"
     ]
    },
    {
@@ -755,7 +755,7 @@ window.HELP = {
     "h": "With a subscription you also get",
     "items": [
      "Classes (free: 1; subscribed: up to 5), with scores sent automatically to the gradebook",
-     "Common mistakes in Compare & Guess, and CSV export",
+     "Each game goes from 1 to 5 custom sets, plus advanced features",
      "Worksheets for each game (print / PDF, in each game’s “Worksheets” tab; language, pinyin / zhuyin and letter size work the same in all games)"
     ]
    }
