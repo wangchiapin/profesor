@@ -104,7 +104,7 @@
   function membersHtml(){
     markSeen();
     return '<div class="adm-bar">' + FILTERS.map(([k, l]) => '<button class="pill sm ' + (A.filter === k ? 'on' : '') + '" data-act="admmf" data-k="' + k + '">' + l + ' ' + A.d.members.filter(m => match(m, k)).length + '</button>').join('') + '</div>' +
-      '<input class="adm-q" type="search" data-admq placeholder="用 email 或名稱搜尋" value="' + esc(A.q) + '"><p class="hint">登入次數從 2026-12-25 開始記。打開老師管理中心就算一次，30 分鐘內重開不重複算。</p><div id="admMembers">' + listHtml() + '</div>' +
+      '<input class="adm-q" type="search" data-admq placeholder="用 email 或名稱搜尋" value="' + esc(A.q) + '"><p class="hint">登入次數從 2026-12-26 開始記。打開老師管理中心就算一次，30 分鐘內重開不重複算。</p><div id="admMembers">' + listHtml() + '</div>' +
       '<p class="sec">最近動態（最新 30 筆）</p>' + (A.d.act.length ? A.d.act.slice(0, 30).map(a => '<div class="adm-act"><span class="mut">' + esc(when(a.at)) + '</span> <span class="badge">' + esc(ACT[a.type] || a.type) + '</span> ' + esc(a.email) + ' ' + esc(a.text) + '</div>').join('') : '<p class="hint">還沒有紀錄。</p>');
   }
 
