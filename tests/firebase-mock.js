@@ -21,6 +21,13 @@
     // 管理員：規則最上面有「管理員可讀寫全部」（isAdmin：a2224907@gmail.com 且信箱已驗證），所有集合都放行
     if(user && user.email === 'a2224907@gmail.com' && user.emailVerified === true) return;
     if(c === 'portalStatus') deny();
+    // 登入次數：本人才能寫、每次只能加 1、間隔要超過 30 分鐘（window.__noLoginRule＝模擬規則還沒貼）
+    if(c === 'site_logins'){
+      const old = col(pid, c)[id];
+      if(window.__noLoginRule || !user || user.isAnonymous || user.uid !== id || Object.keys(data).sort().join() !== 'last,n') deny();
+      if(old ? !(data.n === old.n + 1 && data.last > old.last + 30 * 60000) : data.n !== 1) deny();
+      return;
+    }
     // 比比看範圍：照 game-kit firebase-rules/subscription-48d3c.rules.txt 的規則模擬（額度：免費 1、訂閱 5；到期後只能變少或不變）
     if(c === 'bbk_sets'){
       if(!user || user.uid !== id) deny();

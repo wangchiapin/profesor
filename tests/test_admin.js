@@ -63,6 +63,7 @@ server.listen(0, 'localhost', async () => {
       old: { email: 'old@example.com', name: '舊會員', createdAt: T0 - 90 * DAY },
       new1: { email: 'new1@example.com', name: '<img src=x>新人', createdAt: T0 - 2 * DAY },
       new2: { email: 'new2@example.com', name: '', createdAt: T0 - DAY } });
+    s[T].site_logins = { old: { n: 12, last: T0 - 3 * DAY } };
     s[T].site_plans = Object.assign({}, s[T].site_plans, { old: { plan: 'month', startAt: T0 - 27 * DAY, expiresAt: T0 + 3 * DAY, periods: 0, trialUsed: true } });
     s[T].site_requests = { reqAAAAAAAA1: { uid: 'new1', plan: 'month', method: 'twd', currency: 'TWD', ref: '12345', status: 'pending', createdAt: T0 - 1000 },
       reqBBBBBBBB2: { uid: 'old', plan: 'month', method: 'paypal', currency: 'USD', status: 'pending', createdAt: T0 - 500 },
@@ -112,6 +113,9 @@ server.listen(0, 'localhost', async () => {
     await page.waitForFunction(() => (document.querySelector('.side .adm-n') || {}).textContent === '2');
     ok((await db(page)).admin_state.center.membersSeenAt === T0 - DAY, '看過後數字扣掉、有存起來');
     ok((await page.$$('#admMembers img')).length === 0, '會員名稱不會被當成網頁語法');
+    ok((await text(page, '#admMembers [data-id=old] .adm-login')).includes('登入 12 次・最後登入 ' + new Date(T0 - 3 * DAY).getFullYear() + '/'), '會員：登入次數和最後登入', await text(page, '#admMembers [data-id=old] .adm-login'));
+    ok((await text(page, '#admMembers [data-id=new1] .adm-login')) === '還沒有登入紀錄', '沒有紀錄的會員');
+    ok(!((await db(page)).site_logins || {}).u1, '管理員自己不記');
     ok(await noOverflow(page), '會員頁沒有橫向捲動'); await shot(page, label + '_members');
     await page.click('[data-act=admmf][data-k=new]'); ok((await page.$$('#admMembers .adm-item')).length === 2, '新會員篩選');
     await page.click('[data-act=admmf][data-k=all]');
@@ -142,6 +146,20 @@ server.listen(0, 'localhost', async () => {
     await page.goto(BASE + '/index.html#/admin'); await page.waitForSelector('.side');
     ok(!(await page.$('#adminCard')) && !!(await page.$('#homeGames')), '直接打網址也只看到首頁');
     ok(!(await db(page)).admin_state && errors.length === 0, '沒有錯誤', errors); await ctx.close();
+  }
+  console.log('\\n[登入次數]');
+  {
+    const s0 = seed, H = 60000;
+    for(const [name, before, noRule, want] of [['第一次', null, false, 1], ['29 分鐘前來過：不加', 29, false, 5], ['31 分鐘前來過：加 1', 31, false, 6], ['規則還沒貼', null, true, 0]]){
+      seed = o => { const s = s0(o); if(before) s[T].site_logins = { [TEACH.uid]: { n: 5, last: Date.now() - before * H } }; return s; };
+      const { page, errors, ctx } = await open(browser, { user: TEACH });
+      if(noRule){ await page.addInitScript(() => { window.__noLoginRule = true; }); await page.reload(); }
+      await page.waitForSelector('.side'); await page.waitForTimeout(300);
+      const d = ((await db(page)).site_logins || {})[TEACH.uid];
+      ok((d ? d.n : 0) === want, name, d);
+      ok(!!(await page.$('#homeGames')) && errors.length === 0, name + '：首頁照常、沒有錯誤', errors); await ctx.close();
+    }
+    seed = s0;
   }
   console.log('\\n[使用次數]');
   {

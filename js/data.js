@@ -61,6 +61,16 @@ async function login(){
   }
 }
 function logout(){ return auth.signOut(); }
+// 登入次數（管理後台「會員」頁看）：site_logins/{uid} = { n 次數, last 最後一次 }。用已登入的狀態打開中心也算，30 分鐘內重開只算一次。
+// 記不進去（例如規則還沒貼）不影響老師使用。管理員自己不記。
+const LOGIN_GAP = 30 * 60000;
+async function countLogin(u){
+  try{
+    const ref = db.collection('site_logins').doc(u), s = await ref.get(), d = s.exists ? s.data() : null;
+    if(d && Date.now() - (tsMs(d.last) || 0) <= LOGIN_GAP) return;
+    await ref.set({ n: (d ? d.n : 0) + 1, last: serverTs() });
+  }catch(e){ console.warn('login count failed', e.code || e); }
+}
 const uid = () => auth.currentUser.uid;
 
 // ---- 帳號：會員資料、方案、班級、跑吧句庫、色數設定組 ----
@@ -74,6 +84,7 @@ async function loadAccount(user){
   plan.active = planActive(plan);
   const acct = { admin: !!(user.email === ADMIN_EMAIL && user.emailVerified), maint: {}, plan, cslots: {}, classes: {}, clsReady: true, banks: [], bslots: {}, configs: [], extrasReady: true, babanks: { ba: [], bei: [] }, babslots: { ba: {}, bei: {} }, baReady: true, bbk: [], bbkReady: true, dragon: { themes: [], sets: [] }, dragonReady: true, rayo: { banks: [] }, rayoReady: true };
   adminMode = acct.admin;
+  if(!acct.admin) countLogin(user.uid);   // 不等它
   if(acct.admin){ plan.plan = 'pro'; plan.admin = true; plan.active = true; plan.expiresAt = null; }
   planOn = !!plan.active;   // 管理員：視為訂閱中，不顯示到期日
   try{
@@ -518,18 +529,20 @@ const toTs = ms => ms ? firebase.firestore.Timestamp.fromMillis(ms) : null;
 const planOf = d => ({ plan: (d && d.plan) || 'free', startAt: tsMs(d && d.startAt), expiresAt: tsMs(d && d.expiresAt), periods: (d && d.periods) || 0, trialUsed: !!(d && d.trialUsed) });
 const planDoc = f => { const o = {}; ['plan', 'periods', 'trialUsed'].forEach(k => { if(k in f) o[k] = f[k]; }); ['startAt', 'expiresAt'].forEach(k => { if(k in f) o[k] = toTs(f[k]); }); return o; };
 async function loadSubData(){
-  const [mem, pl, rq, cfg, pay, act, seen] = await Promise.all([
+  const [mem, pl, rq, cfg, pay, act, seen, lg] = await Promise.all([
     db.collection('site_members').get(), db.collection('site_plans').get(),
     db.collection('site_requests').orderBy('createdAt', 'desc').limit(100).get(),
     db.collection('site_config').doc('pricing').get(), db.collection('site_payments').limit(2000).get(),
     db.collection('site_activity').orderBy('createdAt', 'desc').limit(30).get(),
-    db.collection('admin_state').doc('center').get()
+    db.collection('admin_state').doc('center').get(),
+    db.collection('site_logins').get().catch(e => { console.warn(e); return { docs: [] }; })
   ]);
   const plans = {}; pl.docs.forEach(d => { plans[d.id] = planOf(d.data()); });
+  const logins = {}; lg.docs.forEach(d => { const x = d.data(); logins[d.id] = { n: x.n || 0, last: tsMs(x.last) }; });
   const revenue = {}; pay.docs.forEach(d => { const x = d.data(); if(isFinite(x.amount)) revenue[x.currency] = (revenue[x.currency] || 0) + x.amount; });
   return {
     members: mem.docs.map(d => { const x = d.data(); return { uid: d.id, email: x.email || '', name: x.name || '', at: tsMs(x.createdAt) || 0 }; }),
-    plans, revenue, pricing: cfg.exists ? cfg.data() : {},
+    plans, logins, revenue, pricing: cfg.exists ? cfg.data() : {},
     reqs: rq.docs.map(d => Object.assign({}, d.data(), { id: d.id, at: tsMs(d.data().createdAt) })),
     act: act.docs.map(d => { const x = d.data(); return { type: x.type, email: x.email || '', text: x.text || '', at: tsMs(x.createdAt) }; }),
     seen: seen.exists && typeof seen.data().membersSeenAt === 'number' ? seen.data().membersSeenAt : null

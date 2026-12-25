@@ -1,6 +1,6 @@
 /* 管理後台「使用次數」：五個小工具的開啟／使用次數（js/usage.js 記在 memorma-24dab 的 visits／plays，game＝tool_<代號>）。
    那是另一個資料庫，管理員第一次看要再用 Google 登入一次。
-   不計入「我的裝置」：和分享區後台共用同一份清單（同網域 localStorage「ben-my-devices」，在分享區後台「遊玩紀錄」登記）。 */
+   不計入「我的裝置」：和分享區後台共用同一份清單（同網域 localStorage「ben-my-devices」，在分享區後台「管理 → 我的裝置」登記）。 */
 (function(){
   const CFG = { apiKey: 'AIzaSyC_YSDn2OH6_GKKwCq0d8QFNl3fYXzTC60', authDomain: 'memorma-24dab.firebaseapp.com', projectId: 'memorma-24dab', appId: '1:806709458465:web:f0d12acb2f911f2f165560' };
   const U = { state: '', msg: '', visits: [], plays: [] };
@@ -57,7 +57,7 @@
       '<div class="adm-use"><table><thead><tr><th rowspan="2">小工具</th><th colspan="3" class="op first head">開啟</th><th colspan="3" class="us first head">使用</th></tr>' +
       '<tr>' + sub('op') + sub('us') + '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
       '<p class="hint">開啟：每台裝置每天算一次。使用：漢字加拼音＝複製、下載或分享；語法練習單＝輸出 PDF 或 Word；課堂速查＝查一次；造句小劇場＝抽一次句子；泡泡字詞＝開始一輪。</p>' +
-      '<p class="hint">不含「我的裝置」（目前登記 ' + Object.keys(mine).length + ' 台，在分享區後台的「遊玩紀錄」登記）。</p>';
+      '<p class="hint">不含「我的裝置」（目前登記 ' + Object.keys(mine).length + ' 台，在分享區後台的「管理 → 我的裝置」登記；每個瀏覽器要各自登記）。</p>';
   }
   window.ADMUSE = { setup(c){ ctx = c; }, reset, load, login, html };
 })();

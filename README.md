@@ -248,3 +248,8 @@ node tests/test_dragon.js [截圖資料夾]   # 墨龍（需 CORRE_LIBS，遊戲
 - 班級連結、成績回傳、常錯統計、匯出 CSV：免費（1 班）就能用。
 - 超過額度的舊資料可改可刪，不能新增。
 - **Firestore 規則要一起更新**（game-kit `firebase-rules/subscription-48d3c.rules.txt`）。
+
+## 會員頁：登入次數（2026-12-25，版本 7-70）
+- 「管理後台 → 會員」每位老師多一行「登入 N 次・最後登入 時間」。資料在 `site_logins/{uid}`＝`{ n, last }`，由 `js/data.js` 的 `countLogin` 寫入。
+- 打開老師管理中心（已登入狀態也算）算一次，30 分鐘內重開不重複算；管理員自己不記；只從上線後開始算。只登入分享區或小工具不算。
+- **Firestore 規則要一起更新**（game-kit `firebase-rules/subscription-48d3c.rules.txt`）；沒更新時只是不會記，老師照常使用。
