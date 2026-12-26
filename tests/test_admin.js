@@ -285,6 +285,19 @@ server.listen(0, 'localhost', async () => {
       await shot(page, label + '_usage');
       ok(errors.length === 0, label + '：沒有錯誤', errors); await ctx.close();
     }
+    // 我的裝置的雲端備份：這裡只讀；本機沒有待上傳的改動就以雲端為準，有就不蓋掉
+    { const s1 = seed; seed = o => { const s = s1(o); s['memorma-24dab'].admin_prefs = { devices: { u: { mine: '電腦' }, c: {} } }; return s; };
+      for(const [dirty, label, want] of [[false, '雲端清單帶進來', '1,1,2,0,0,0'], [true, '本機有待上傳的改動就不蓋掉', '2,2,3,0,0,0']]){
+        const ls = { profesorLang: 'tc', 'ben-my-devices': JSON.stringify({ u: {}, c: {} }) }; if(dirty) ls['ben-my-devices-dirty'] = '1';
+        const { page, errors, ctx } = await open(browser, { user: BOSS, ls, hash: '#/admin/usage' });
+        await page.route('**/cadadiaunosminutos-share-zone/rank.js*', r => r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(path.join(process.env.SHARE_DIR || path.join(ROOT, '..', 'cadadiaunosminutos-share-zone'), 'rank.js'), 'utf8') }));
+        await page.waitForSelector('[data-act=admuview][data-k=all]'); await page.click('[data-act=admuview][data-k=all]'); await page.waitForSelector('.adm-use table, [data-act=admulogin]');
+        if(await page.$('[data-act=admulogin]')){ await page.evaluate(u => { window.__GOOGLE = u; }, BOSS); await page.click('[data-act=admulogin]'); await page.waitForSelector('.adm-use table'); }
+        const got = await page.$$eval('.adm-use tr[data-tool=pinyin] td', e => e.map(x => x.textContent).join());
+        ok(got === want, '我的裝置雲端備份：' + label, got);
+        ok(errors.length === 0, '我的裝置雲端備份：沒有錯誤', errors); await ctx.close();
+      }
+      seed = s1; }
     seed = s0;
   }
   await browser.close(); server.close();

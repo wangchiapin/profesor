@@ -1151,7 +1151,8 @@ server.listen(0, 'localhost', async () => {
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
   { // 中心的版本號
     const ix = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-    ok(!/\?v=(5-4|6-1|6-2|6-3|6-4|6-5|6-6|6-7|6-8|7-1|7-2|7-3|7-4|7-5|7-6|7-7|7-8|7-9|7-10|7-11|7-12|7-13|7-14|7-15|7-16|7-17|7-18|7-19|7-20|7-21|7-22|7-23|7-24|7-25|7-26|7-27|7-28|7-29|7-30|7-31|7-32|7-33|7-34|7-35|7-36|7-37|7-38|7-39|7-40|7-41|7-42|7-43|7-44|7-45|7-46|7-47|7-48|7-49|7-50|7-51|7-52|7-53|7-54|7-55|7-56|7-57|7-58|7-59|7-60|7-61|7-62|7-63|7-64|7-65|7-66|7-67|7-68)\b/.test(ix) && (ix.match(/\?v=7-69/g) || []).length >= 12 && ix.includes('js/help.js?v=7-69') && ix.includes('js/pubbank.js?v=7-69') && ix.includes('js/rayo.js?v=7-69') && ix.includes('js/rayo-ws.js?v=7-69'), 'index.html 的 css／js 都改成 ?v=7-69（含 help.js、pubbank.js、rayo.js）'); }
+    { const vs = [...new Set((ix.match(/\?v=[0-9]+-[0-9]+/g) || []))], v = (vs[0] || '').slice(3);   // 版本號不寫死：所有 css／js 要是同一個版本
+      ok(vs.length === 1 && (ix.match(new RegExp('\\?v=' + v + '\\b', 'g')) || []).length >= 12 && ['help', 'pubbank', 'rayo', 'rayo-ws'].every(n => ix.includes('js/' + n + '.js?v=' + v)), 'index.html 的 css／js 都是同一個版本號（含 help.js、pubbank.js、rayo.js）', vs); } }
   { // 第 4 批：說明頁四語都提到 🚩 題目回報
     const hs = fs.readFileSync(path.join(ROOT, 'js/help.js'), 'utf8');
     ok((hs.match(/🚩/g) || []).length === 4 && hs.includes('這題怪怪的') && hs.includes('这题怪怪的') && hs.includes('Algo raro en esta pregunta') && hs.includes("Something's off here"), '說明頁四語都有「🚩 這題怪怪的」'); }

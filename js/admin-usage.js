@@ -1,6 +1,8 @@
 /* 管理後台「使用次數」的「所有人」：小工具和遊戲的開啟／使用次數（js/usage.js 記在 memorma-24dab 的 visits／plays，小工具的 game＝tool_<代號>；遊戲是遊戲自己記的）。
    那是另一個資料庫，管理員第一次看要再用 Google 登入一次。
-   不計入「我的裝置」：和分享區後台共用同一份清單（同網域 localStorage「ben-my-devices」，在分享區後台「管理 → 我的裝置」登記）。 */
+   不計入「我的裝置」：和分享區後台共用同一份清單（同網域 localStorage「ben-my-devices」，在分享區後台「管理 → 我的裝置」登記）。
+   2026-12-26 起清單另外備份在雲端 memorma-24dab 的 admin_prefs/devices（管理員才讀得到）：這裡登入後會先拿雲端那份，手機和電腦就看同一份。
+   這裡只讀不寫；本機有還沒上傳的改動（ben-my-devices-dirty）時不蓋掉，等分享區後台上傳。 */
 (function(){
   const CFG = { apiKey: 'AIzaSyC_YSDn2OH6_GKKwCq0d8QFNl3fYXzTC60', authDomain: 'memorma-24dab.firebaseapp.com', projectId: 'memorma-24dab', appId: '1:806709458465:web:f0d12acb2f911f2f165560' };
   const U = { view: 'teach', state: '', msg: '', visits: [], plays: [], recent: [] };
@@ -13,6 +15,15 @@
     return app;
   };
   const myDevices = () => { try{ if(localStorage.getItem('ben-my-devices-show') === '1') return {}; return (JSON.parse(localStorage.getItem('ben-my-devices')) || {}).u || {}; }catch(e){ return {}; } };
+  async function pullDevices(db){   // 雲端清單 → 本機（只讀）；失敗就用本機的，不影響統計
+    try{
+      if(localStorage.getItem('ben-my-devices-dirty') === '1') return;
+      const snap = await db.collection('admin_prefs').doc('devices').get();
+      if(!snap.exists) return;
+      const d = snap.data();
+      localStorage.setItem('ben-my-devices', JSON.stringify({ u: d.u || {}, c: d.c || {} }));
+    }catch(e){ console.warn('我的裝置：讀雲端失敗', e); }
+  }
   const day = back => { const d = new Date(); d.setDate(d.getDate() - back); return d.toLocaleDateString('sv-SE'); };
   const reset = () => { no++; U.state = ''; U.msg = ''; U.visits = []; U.plays = []; U.recent = []; };
 
@@ -27,7 +38,8 @@
     try{
       const a = conn(); await authReady;
       if(!a.auth().currentUser){ if(n === no){ U.state = 'login'; ctx.render(); } return; }
-      const db = a.firestore(), R = await import('/cadadiaunosminutos-share-zone/rank.js?v=3');
+      const db = a.firestore(); await pullDevices(db);
+      const R = await import('/cadadiaunosminutos-share-zone/rank.js?v=3');
       const keys = new Set(rows().map(r => r.key)), pick = l => l.filter(x => keys.has(x.game));
       const p = await R.sync({ F, db }, { whole: true }), v = await R.sync({ F, db }, { coll: 'visits', whole: true });
       const r = await db.collection('plays').orderBy('startedAt', 'desc').limit(200).get();
