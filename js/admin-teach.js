@@ -1,6 +1,6 @@
 /* 管理後台：每位老師用了哪些小工具／遊戲、什麼時候、幾次。
    資料：subscription-48d3c 的 teacher_use，一次使用一筆 { uid, item, at }，由 js/usage.js 寫入（在中心登入過的老師才有；管理員不記）。
-   item＝tool_<工具代號>，或 game_<遊戲代號>（遊戲接上後才會有）。
+   item＝tool_<工具代號>，或 game_<遊戲代號>（老師自己開始一局，含試玩）。
    會員頁＝每位老師的明細；使用次數頁＝所有老師的總覽。時間一律用台灣時間。 */
 (function(){
   const GAP = 30 * 60000, DAY = 864e5, TZ = 8 * 3600e3;
@@ -63,7 +63,7 @@
   function memberHtml(uid){
     if(U.state !== 'ok') return U.state === 'error' ? wait() : '';
     const list = U.list.filter(x => x.uid === uid);
-    if(!list.length) return '<small class="mut tu-sum">還沒有小工具使用紀錄</small>';
+    if(!list.length) return '<small class="mut tu-sum">還沒有使用紀錄</small>';
     const tools = count(list.filter(x => !isGame(x.item))), games = count(list.filter(x => isGame(x.item))), on = !!U.open[uid];
     let h = '<small class="mut tu-sum">最近 7 天：小工具 ' + tools.week + ' 次' + (games.all ? '・遊戲 ' + games.week + ' 局' : '') + '</small>' +
       '<button class="tu-open" data-act="admuse" data-id="' + ctx.esc(uid) + '" aria-expanded="' + on + '">' + (on ? '▾' : '▸') + ' 使用明細</button>';
@@ -78,8 +78,7 @@
   function overviewHtml(){
     ensure();
     if(U.state !== 'ok') return wait();
-    const hasGame = U.list.some(x => isGame(x.item));
-    const rows = items().filter(i => !i.game || hasGame).map(i => Object.assign({ c: count(U.list.filter(x => x.item === i.id)) }, i));
+    const rows = items().map(i => Object.assign({ c: count(U.list.filter(x => x.item === i.id)) }, i));
     return cols(table(rows, true) + capNote(), U.list, ADMSUB.nameOf);
   }
   // 使用次數頁的版面：左邊表格、右邊「最近使用」（高度固定，超過就上下捲動）；手機改成上下排。「所有人」那張也用這個

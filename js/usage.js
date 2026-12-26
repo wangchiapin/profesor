@@ -4,10 +4,10 @@
    只在正式網站記錄；學生用房間連結（?room=）進來的不算。任何錯誤都不影響工具本身。 */
 (function(){
   const me = document.currentScript;
-  const tool = me && me.dataset.tool;
-  if(!tool) return;
+  const tool = me && me.dataset.tool, play = me && me.dataset.game;   // 小工具用 data-tool；遊戲用 data-game（只記是哪位老師，裝置紀錄遊戲自己會記）
+  if(!tool && !play) return;
   const live = location.hostname === 'wangchiapin.github.io' && !/[?&](room|local)=/.test(location.search);
-  const game = 'tool_' + tool;
+  const game = play ? 'game_' + play : 'tool_' + tool;
   const CFG = { apiKey: 'AIzaSyC_YSDn2OH6_GKKwCq0d8QFNl3fYXzTC60', authDomain: 'memorma-24dab.firebaseapp.com', projectId: 'memorma-24dab', appId: '1:806709458465:web:f0d12acb2f911f2f165560' };
   const day = () => new Date().toLocaleDateString('sv-SE');
   let lib = null, last = 0;
@@ -60,6 +60,13 @@
     const { F, auth, db } = await tready(), u = auth.currentUser;
     if(!u || u.isAnonymous || u.uid !== id) return;   // 已經登出，或換了帳號
     await F.addDoc(F.collection(db, 'teacher_use'), { uid: u.uid, item: game, at: F.serverTimestamp() });
+  }
+  if(play){
+    // 遊戲：HGPlays.start＝真的開始一局。老師從中心按「試玩」時遊戲不記 HGPlays，改叫 TEACHPLAY
+    const one = window.TEACHPLAY = () => { if(!live || Date.now() - last < 2000) return; last = Date.now(); addTeacher().catch(() => {}); };
+    const H = window.HGPlays;
+    if(H && H.start){ const s = H.start; H.start = function(){ try{ one(); }catch(e){} return s.apply(this, arguments); }; }
+    return;
   }
   window.TOOLUSE = {
     use(){

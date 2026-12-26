@@ -146,7 +146,7 @@
     return { id, exists: data !== undefined, data: () => (data === undefined ? undefined : clone(data)) };
   }
   let auth = null;
-  const OPS = { '==': (a, b) => a === b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, 'in': (a, b) => b.indexOf(a) >= 0 };
+  const OPS = { '==': (a, b) => a === b, '>=': (a, b) => a >= b, '<': (a, b) => a < b, '<=': (a, b) => a <= b, 'in': (a, b) => b.indexOf(a) >= 0 };
   function Query(pid, c, filters, lim, ord, after, dir){
     return {
       where: (f, op, v) => Query(pid, c, filters.concat([[f, op, v]]), lim, ord, after),
@@ -155,7 +155,7 @@
       startAfter: d => Query(pid, c, filters, lim, ord, d),
       get: async () => {
         let ids = Object.keys(col(pid, c)).filter(id => filters.every(([f, op, v]) => OPS[op](col(pid, c)[id][f], v)));
-        if(ord){ ids.sort((a, b) => col(pid, c)[a][ord] - col(pid, c)[b][ord]); if(after) ids = ids.filter(id => col(pid, c)[id][ord] > after.data()[ord]); }
+        if(ord){ ids.sort((a, b) => { const x = col(pid, c)[a][ord], y = col(pid, c)[b][ord]; return x < y ? -1 : x > y ? 1 : 0; }); if(after) ids = ids.filter(id => col(pid, c)[id][ord] > after.data()[ord]); }
         if(dir === 'desc') ids.reverse();
         if(c === 'center_feedback') needAdmin(auth.currentUser);
         if(pid === 'memorma-24dab' && (c === 'visits' || c === 'plays')) needAdmin(auth.currentUser);
