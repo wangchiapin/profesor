@@ -3,7 +3,7 @@
    item＝tool_<工具代號>，或 game_<遊戲代號>（遊戲接上後才會有）。
    會員頁＝每位老師的明細；使用次數頁＝所有老師的總覽。時間一律用台灣時間。 */
 (function(){
-  const GAP = 30 * 60000, DAY = 864e5, TZ = 8 * 3600e3, SINCE = '2026-12-26';
+  const GAP = 30 * 60000, DAY = 864e5, TZ = 8 * 3600e3;
   const U = { state: '', msg: '', list: [], capped: false, open: {} };
   let ctx, no = 0;
 
@@ -80,10 +80,13 @@
     if(U.state !== 'ok') return wait();
     const hasGame = U.list.some(x => isGame(x.item));
     const rows = items().filter(i => !i.game || hasGame).map(i => Object.assign({ c: count(U.list.filter(x => x.item === i.id)) }, i));
-    const ses = sessions(U.list).slice(0, 30);
-    return table(rows, true) + capNote() + '<p class="sec">最近使用（最新 30 筆）</p>' + (ses.length ? ses.map(s => logRow(s, ADMSUB.nameOf(s.uid))).join('') : '<p class="hint">還沒有紀錄。</p>') +
-      '<p class="hint">從 ' + SINCE + ' 開始記。只算在中心登入過、用同一個瀏覽器的老師；你的管理員帳號不記。只打開沒使用不算。</p>' +
-      '<p class="hint">「使用」的算法：課堂速查＝查一次；語法練習單＝輸出 PDF 或 Word；漢字加拼音＝複製、下載或分享；造句小劇場＝抽一次句子；泡泡字詞＝開始一輪。間隔不到 30 分鐘的併成一筆時間紀錄。7 天含今天，時間是台灣時間。</p>';
+    return cols(table(rows, true) + capNote(), U.list, ADMSUB.nameOf);
   }
-  window.ADMTEACH = { setup(c){ ctx = c; }, reset, ensure, reload, memberHtml, overviewHtml, toggle(uid){ U.open[uid] = !U.open[uid]; ctx.render(); } };
+  // 使用次數頁的版面：左邊表格、右邊「最近使用」（高度固定，超過就上下捲動）；手機改成上下排。「所有人」那張也用這個
+  function cols(left, list, who){
+    const ses = sessions(list).slice(0, 30);
+    return '<div class="tu-cols"><div class="tu-left">' + left + '</div><section class="tu-recent"><h4>最近使用（最新 30 筆）</h4><div class="tu-scroll" tabindex="0" aria-label="最近使用">' +
+      (ses.length ? ses.map(x => logRow(x, who(x.uid))).join('') : '<p class="hint">還沒有紀錄。</p>') + '</div></section></div>';
+  }
+  window.ADMTEACH = { setup(c){ ctx = c; }, reset, ensure, reload, memberHtml, overviewHtml, cols, toggle(uid){ U.open[uid] = !U.open[uid]; ctx.render(); } };
 })();

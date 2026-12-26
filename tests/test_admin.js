@@ -191,6 +191,9 @@ server.listen(0, 'localhost', async () => {
       c = await cells(page, '.tu tr[data-item=tool_lookup]'); ok(c.slice(0, 4).join() === '2 位,0,5,5', label + '：總覽老師數和次數', c);
       c = await cells(page, '.tu tr[data-item=tool_bubble]'); ok(c.join() === '0 位,0,0,0,—', label + '：沒人用的也列', c);
       ok((await page.$$('.tu tbody tr[data-item]')).length === 5 && (await text(page, '.tu-log')).includes('new1@example.com'), label + '：五個工具、最近使用有帳號');
+      { const g = await page.evaluate(() => { const a = document.querySelector('.tu-left').getBoundingClientRect(), b = document.querySelector('.tu-recent').getBoundingClientRect(), s = document.querySelector('.tu-scroll'); return { right: b.left >= a.right, below: b.top >= a.bottom, h: s.clientHeight, scroll: s.scrollHeight > s.clientHeight, oy: getComputedStyle(s).overflowY }; });
+        ok((w > 1000 ? g.right : g.below) && g.h === 320 && g.scroll && g.oy === 'auto', label + '：最近使用的位置、固定高度、可捲動', g); }
+      ok(!(await text(page, '#adminCard')).includes('算法') && !(await text(page, '#adminCard')).includes('開始記'), label + '：說明拿掉了');
       ok(await noOverflow(page), label + '：總覽沒有橫向捲動'); await shot(page, label + '_teach_overview');
       await page.evaluate(t => { window.__DB[t].teacher_use.z = { uid: 'old', item: 'tool_bubble', at: Date.now() }; window.__DB[t].teacher_use.y = { uid: 'old', item: 'game_corre', at: Date.now() }; }, T);
       await page.click('[data-act=admureload]'); await page.waitForSelector('.tu tr[data-item=game_corre]');
@@ -230,7 +233,7 @@ server.listen(0, 'localhost', async () => {
     const td = new Date().toLocaleDateString('sv-SE'), old = '2020-01-01';
     const rec = (game, day, uid) => ({ game: 'tool_' + game, day, uid });
     const s0 = seed;
-    seed = o => { const s = s0(o); s['memorma-24dab'] = { visits: { a: rec('pinyin', td, 'x'), b: rec('pinyin', old, 'y'), c: rec('pinyin', td, 'mine'), g: { game: 'corre', day: td, uid: 'x' } }, plays: { d: rec('bubble', td, 'x'), e: rec('bubble', td, 'x'), f: rec('bubble', td, 'mine') } }; return s; };
+    seed = o => { const s = s0(o); s['memorma-24dab'] = { visits: { a: rec('pinyin', td, 'x'), b: rec('pinyin', old, 'y'), c: rec('pinyin', td, 'mine'), g: { game: 'corre', day: td, uid: 'x' } }, plays: { d: Object.assign(rec('bubble', td, 'dev-abcd'), { startedAt: Date.now() - 9e4 }), e: Object.assign(rec('bubble', td, 'dev-abcd'), { startedAt: Date.now() - 6e4 }), f: Object.assign(rec('bubble', td, 'mine'), { startedAt: Date.now() }) } }; return s; };
     for(const [w, h, label] of [[390, 844, '手機'], [1280, 800, '電腦']]){
       const { page, errors, ctx } = await open(browser, { user: BOSS, ls: { profesorLang: 'tc', 'ben-my-devices': JSON.stringify({ u: { mine: '電腦' }, c: {} }) }, hash: '#/admin/usage' });
       await page.setViewportSize({ width: w, height: h });
@@ -239,6 +242,8 @@ server.listen(0, 'localhost', async () => {
       const row = id => page.$$eval('.adm-use tr[data-tool=' + id + '] td', e => e.map(x => x.textContent).join());
       ok(await row('pinyin') === '1,1,2,0,0,0', label + '：開啟次數、不含我的裝置', await row('pinyin'));
       ok(await row('bubble') === '0,0,0,2,2,2', label + '：使用次數', await row('bubble'));
+      { const l = await page.$$eval('.tu-recent .tu-log', e => e.map(x => x.innerText.replace(/\\s+/g, ' '))); ok(l.length === 1 && l[0].includes('泡泡字詞') && l[0].includes('裝置 …abcd') && l[0].includes('2 次'), label + '：所有人也有最近使用、不含我的裝置', l);
+        ok(!(await text(page, '#adminCard')).includes('每台裝置每天算一次'), label + '：所有人的說明拿掉了'); }
       ok((await page.$$('.adm-use tbody tr')).length === 5 && await noOverflow(page), label + '：五個工具、沒有橫向捲動');
       await shot(page, label + '_usage');
       ok(errors.length === 0, label + '：沒有錯誤', errors); await ctx.close();
