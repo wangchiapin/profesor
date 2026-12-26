@@ -99,10 +99,10 @@
       return '<div class="adm-item" data-id="' + id + '"><div class="adm-mem"><div class="adm-who"><small><b>' + esc(m.email || m.uid) + '</b> ' + esc(m.name) + (A.fresh[m.uid] ? '<span class="adm-new">新</span>' : '') + (st ? ' <span class="badge">' + st + '</span>' : '') + '</small>' +
         '<small class="mut">加入時間 ' + esc(when(m.at) || '—') + (paid ? '・到期 ' + esc(day(p.expiresAt)) : '') + '</small>' +
         (m.email === admin() ? '' : '<small class="mut adm-login">' + esc(loginText(m.uid)) + '</small>') + '</div>' + sel + '</div>' +
-        (btns ? '<div class="row">' + btns + '</div>' : '') + '</div>'; }).join('');
+        (m.email === admin() ? '' : ADMTEACH.memberHtml(m.uid)) + (btns ? '<div class="row">' + btns + '</div>' : '') + '</div>'; }).join('');
   }
   function membersHtml(){
-    markSeen();
+    markSeen(); ADMTEACH.ensure();
     return '<div class="adm-bar">' + FILTERS.map(([k, l]) => '<button class="pill sm ' + (A.filter === k ? 'on' : '') + '" data-act="admmf" data-k="' + k + '">' + l + ' ' + A.d.members.filter(m => match(m, k)).length + '</button>').join('') + '</div>' +
       '<input class="adm-q" type="search" data-admq placeholder="用 email 或名稱搜尋" value="' + esc(A.q) + '"><p class="hint">登入次數從 2026-12-26 開始記。打開老師管理中心就算一次，30 分鐘內重開不重複算。</p><div id="admMembers">' + listHtml() + '</div>' +
       '<p class="sec">最近動態（最新 30 筆）</p>' + (A.d.act.length ? A.d.act.slice(0, 30).map(a => '<div class="adm-act"><span class="mut">' + esc(when(a.at)) + '</span> <span class="badge">' + esc(ACT[a.type] || a.type) + '</span> ' + esc(a.email) + ' ' + esc(a.text) + '</div>').join('') : '<p class="hint">還沒有紀錄。</p>');
@@ -201,8 +201,8 @@
   }
 
   window.ADMSUB = {
-    setup(c){ ctx = c; }, reset(){ A = blank(); }, load, html, pendingCount, newCount, approve, reject, changePlan, renew, remind, savePrice,
-    reload(){ A.msg = ''; A.pr = {}; return load(); },
+    setup(c){ ctx = c; }, reset(){ A = blank(); }, load, html, nameOf, pendingCount, newCount, approve, reject, changePlan, renew, remind, savePrice,
+    reload(){ A.msg = ''; A.pr = {}; return Promise.all([load(), ADMTEACH.reload()]); },
     clearMsg(){ A.msg = ''; },
     setFilter(k){ A.filter = k; ctx.render(); },
     search(v){ A.q = v; const el = document.getElementById('admMembers'); if(el && A.d) el.innerHTML = listHtml(); },   // 只重畫清單，打字不會跳掉

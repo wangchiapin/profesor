@@ -3,7 +3,7 @@
    不計入「我的裝置」：和分享區後台共用同一份清單（同網域 localStorage「ben-my-devices」，在分享區後台「管理 → 我的裝置」登記）。 */
 (function(){
   const CFG = { apiKey: 'AIzaSyC_YSDn2OH6_GKKwCq0d8QFNl3fYXzTC60', authDomain: 'memorma-24dab.firebaseapp.com', projectId: 'memorma-24dab', appId: '1:806709458465:web:f0d12acb2f911f2f165560' };
-  const U = { state: '', msg: '', visits: [], plays: [] };
+  const U = { view: 'teach', state: '', msg: '', visits: [], plays: [] };
   let ctx, app = null, authReady = null, no = 0;
   const conn = () => {
     if(!app){
@@ -40,7 +40,14 @@
     });
   }
 
+  // 兩種看法：登入的老師（admin-teach.js）／所有人（下面這張，用裝置算）
   function html(){
+    const b = (k, l) => '<button class="pill sm ' + (U.view === k ? 'on' : '') + '" data-act="admuview" data-k="' + k + '">' + l + '</button>';
+    const teach = U.view === 'teach';
+    return '<div class="adm-bar">' + b('teach', '登入的老師') + b('all', '所有人') + '<span class="adm-sp"></span>' + (teach || U.state === 'ok' ? '<button class="pill sm" data-act="admureload">重新整理</button>' : '') + '</div>' +
+      (teach ? ADMTEACH.overviewHtml() : allHtml());
+  }
+  function allHtml(){
     const esc = ctx.esc;
     if(U.state === ''){ setTimeout(load, 0); return '<p class="hint">讀取中…</p>'; }
     if(U.state === 'loading') return '<p class="hint">讀取中…</p>';
@@ -53,11 +60,10 @@
     const cell = (list, id, g) => froms.map((f, i) => '<td class="' + g + (i ? '' : ' first') + '">' + list.filter(x => x.game === id && x.day >= f).length + '</td>').join('');
     const sub = g => ['今天', '7 天', '全部'].map((l, i) => '<th class="' + g + (i ? '' : ' first') + '">' + l + '</th>').join('');
     const rows = ctx.tools().map(t => '<tr data-tool="' + t.id + '"><th>' + esc(t.name) + '</th>' + cell(visits, 'tool_' + t.id, 'op') + cell(plays, 'tool_' + t.id, 'us') + '</tr>').join('');
-    return '<div class="adm-bar"><span class="adm-sp"></span><button class="pill sm" data-act="admureload">重新整理</button></div>' +
-      '<div class="adm-use"><table><thead><tr><th rowspan="2">小工具</th><th colspan="3" class="op first head">開啟</th><th colspan="3" class="us first head">使用</th></tr>' +
+    return '<div class="adm-use"><table><thead><tr><th rowspan="2">小工具</th><th colspan="3" class="op first head">開啟</th><th colspan="3" class="us first head">使用</th></tr>' +
       '<tr>' + sub('op') + sub('us') + '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
       '<p class="hint">開啟：每台裝置每天算一次。使用：漢字加拼音＝複製、下載或分享；語法練習單＝輸出 PDF 或 Word；課堂速查＝查一次；造句小劇場＝抽一次句子；泡泡字詞＝開始一輪。</p>' +
       '<p class="hint">不含「我的裝置」（目前登記 ' + Object.keys(mine).length + ' 台，在分享區後台的「管理 → 我的裝置」登記；每個瀏覽器要各自登記）。</p>';
   }
-  window.ADMUSE = { setup(c){ ctx = c; }, reset, load, login, html };
+  window.ADMUSE = { setup(c){ ctx = c; }, reset, login, html, load(){ return U.view === 'teach' ? ADMTEACH.reload() : load(); }, setView(k){ U.view = k; ctx.render(); } };
 })();

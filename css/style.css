@@ -493,3 +493,16 @@ details.hsec[open]>summary{margin-bottom:8px}
 .adm-who{display:flex;flex-direction:column;gap:4px;min-width:0}
 .adm-mem select{width:170px}
 @media (max-width:600px){ .adm-mem{grid-template-columns:minmax(0,1fr) max-content;gap:8px} .adm-mem select{width:120px} }
+
+/* 老師使用紀錄（會員頁明細、使用次數頁總覽） */
+.tu-wrap{overflow-x:auto}
+.tu{width:100%;max-width:720px;border-collapse:collapse;font-size:.9rem;background:var(--card)}
+.tu th,.tu td{border-bottom:1px solid var(--line);padding:7px 4px;text-align:center;white-space:nowrap}
+.tu th:first-child{text-align:left}
+.tu thead th{background:var(--brown);color:#fff}
+.tu .tu-g th{background:rgba(31,74,56,.11)}
+.tu-open{align-self:flex-start;border:0;background:none;font:inherit;font-weight:900;color:var(--brown);padding:8px 0;min-height:40px;cursor:pointer}
+.tu-log{display:grid;grid-template-columns:138px minmax(0,1fr) max-content;gap:8px;max-width:720px;border-bottom:1px solid var(--line);padding:7px 0;font-size:.9rem}
+.tu-log small{display:block;font-weight:400;overflow-wrap:anywhere}
+.tu-log .mut{color:var(--mut)}
+@media (max-width:600px){ .tu{font-size:.85rem} .tu th,.tu td{padding:7px 2px} }

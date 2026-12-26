@@ -161,6 +161,70 @@ server.listen(0, 'localhost', async () => {
     }
     seed = s0;
   }
+  console.log('\\n[老師使用紀錄]');
+  {
+    const s1 = seed, M = 60000, H8 = 8 * 3600e3, D = 864e5;
+    const noon = Math.floor((Date.now() + H8) / D) * D - H8 - 12 * 3600e3;   // 台灣時間昨天中午
+    const rec = (uid, item, at) => ({ uid, item, at });
+    const use = { a: rec('old', 'tool_lookup', noon), b: rec('old', 'tool_lookup', noon + 20 * M), c: rec('old', 'tool_lookup', noon + 49 * M),   // 每次間隔 <30 分：同一段
+      d: rec('old', 'tool_lookup', noon + 80 * M),                    // 隔 31 分：另一段
+      e: rec('old', 'tool_gram', noon + 5 * M), f: rec('old', 'tool_gram', noon - 5 * D), g: rec('old', 'tool_gram', noon - 6 * D), h: rec('old', 'tool_gram', noon - 40 * D),
+      i: rec('new1', 'tool_lookup', noon + 90 * M), j: rec('new1', 'tool_pinyin', Date.now()) };
+    seed = o => { const s = subSeed(s1(o)); s[T].teacher_use = use; return s; };
+    const cells = (page, sel) => page.$$eval(sel + ' td', e => e.map(x => x.textContent));
+    for(const [w, h, label] of [[390, 844, '手機'], [1280, 800, '電腦']]){
+      const { page, errors, ctx } = await open(browser, { user: BOSS, ls: { profesorLang: 'tc' }, hash: '#/admin/members' });
+      await page.setViewportSize({ width: w, height: h });
+      await page.waitForSelector('[data-act=admuse][data-id=old]');
+      ok((await text(page, '#admMembers [data-id=old] .tu-sum')).includes('小工具 6 次'), label + '：摘要（7 天含今天，6 天前的不算）', await text(page, '#admMembers [data-id=old] .tu-sum'));
+      ok((await text(page, '#admMembers [data-id=new2] .tu-sum')).includes('還沒有'), label + '：沒用過的老師');
+      ok(!(await page.$('.tu-detail')), label + '：明細預設收起');
+      await page.click('[data-act=admuse][data-id=old]'); await page.waitForSelector('.tu-detail');
+      let c = await cells(page, '.tu-detail tr[data-item=tool_lookup]'); ok(c.slice(0, 3).join() === '0,4,4' && c[3].endsWith('13:20'), label + '：課堂速查', c);
+      c = await cells(page, '.tu-detail tr[data-item=tool_gram]'); ok(c.slice(0, 3).join() === '0,2,4', label + '：語法練習單', c);
+      const logs = await page.$$eval('.tu-detail .tu-log', e => e.map(x => x.innerText.replace(/\\s+/g, ' ')));
+      ok(logs.length === 5 && logs[0].includes('13:20 課堂速查 1 次') && logs[1].includes('12:00–12:49 課堂速查 3 次'), label + '：時間紀錄併成一段、超過 30 天的不列', logs);
+      ok(await noOverflow(page), label + '：會員明細沒有橫向捲動'); await shot(page, label + '_teach_member');
+      await page.fill('[data-admq]', 'old@'); ok(!!(await page.$('.tu-detail')), label + '：搜尋後明細還開著');
+      await page.click('[data-act=admuse][data-id=old]'); ok(!(await page.$('.tu-detail')), label + '：可以收起');
+      await page.click('[data-act=admtab][data-k=usage]'); await page.waitForSelector('.tu');
+      c = await cells(page, '.tu tr[data-item=tool_lookup]'); ok(c.slice(0, 4).join() === '2 位,0,5,5', label + '：總覽老師數和次數', c);
+      c = await cells(page, '.tu tr[data-item=tool_bubble]'); ok(c.join() === '0 位,0,0,0,—', label + '：沒人用的也列', c);
+      ok((await page.$$('.tu tbody tr[data-item]')).length === 5 && (await text(page, '.tu-log')).includes('new1@example.com'), label + '：五個工具、最近使用有帳號');
+      ok(await noOverflow(page), label + '：總覽沒有橫向捲動'); await shot(page, label + '_teach_overview');
+      await page.evaluate(t => { window.__DB[t].teacher_use.z = { uid: 'old', item: 'tool_bubble', at: Date.now() }; window.__DB[t].teacher_use.y = { uid: 'old', item: 'game_corre', at: Date.now() }; }, T);
+      await page.click('[data-act=admureload]'); await page.waitForSelector('.tu tr[data-item=game_corre]');
+      c = await cells(page, '.tu tr[data-item=tool_bubble]'); ok(c.slice(0, 2).join() === '1 位,1', label + '：重新整理', c);
+      ok(errors.length === 0, label + '：沒有錯誤', errors); await ctx.close();
+    }
+    for(const [name, user, want] of [['老師', TEACH, TEACH.uid], ['管理員', BOSS, null], ['沒登入', null, null]]){
+      const { page, ctx } = await open(browser, { user, ls: { profesorLang: 'tc', 'profesor.teacher': 'someone' } });
+      await page.waitForTimeout(500);
+      ok((await page.evaluate(() => localStorage.getItem('profesor.teacher'))) === want, '瀏覽器記號：' + name);
+      if(!user) ok(/我們會記錄登入/.test(await text(page)), '登入頁說明'); await ctx.close();
+    }
+    seed = s1;
+    // usage.js：在（模擬的）正式網址上跑，Firebase 換成假的
+    const stub = v => ({ 'firebase-app.js': 'export const getApps=()=>[];export const initializeApp=(c,n)=>({p:c.projectId,name:n||"[DEFAULT]"});',
+      'firebase-auth.js': 'export const getAuth=a=>({a,currentUser:a.p==="subscription-48d3c"?window.__TU:{uid:"dev",isAnonymous:true},authStateReady:async()=>{}});export const signInAnonymously=async()=>{};',
+      'firebase-firestore.js': 'export const getFirestore=a=>a;export const serverTimestamp=()=>"TS";export const doc=(d,c)=>({p:d.p,c});export const collection=(d,c)=>({p:d.p,c});export const setDoc=async()=>{};export const addDoc=async(r,v)=>{(window.__out=window.__out||[]).push([r.p,r.c,v])};' });
+    for(const [name, flag, tu, q, n, dev] of [['老師', 't1', { uid: 't1' }, '', 1, 1], ['學生（沒有記號）', '', null, '', 0, 1], ['已登出', 't1', null, '', 0, 1], ['換了帳號', 't1', { uid: 't2' }, '', 0, 1], ['匿名', 't1', { uid: 't1', isAnonymous: true }, '', 0, 1], ['學生房間', 't1', { uid: 't1' }, '?room=1', 0, 0]]){
+      const ctx = await browser.newContext(), page = await ctx.newPage(), asked = [];
+      await page.route('**/*', r => { const u = new URL(r.request().url()); asked.push(u.href);
+        if(u.pathname === '/x/') return r.fulfill({ contentType: 'text/html', body: '<body></body>' });
+        if(u.pathname === '/profesor/js/usage.js') return r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(path.join(ROOT, 'js/usage.js'), 'utf8') });
+        const s = stub()[u.pathname.split('/').pop()]; return s ? r.fulfill({ contentType: 'application/javascript', headers: { 'access-control-allow-origin': '*' }, body: s }) : r.abort(); });
+      await page.addInitScript(([f, t]) => { if(f) localStorage.setItem('profesor.teacher', f); window.__TU = t; }, [flag, tu]);
+      await page.goto('https://wangchiapin.github.io/x/' + q);
+      await page.evaluate(() => new Promise(res => { const s = document.createElement('script'); s.src = '/profesor/js/usage.js'; s.dataset.tool = 'lookup'; s.onload = res; document.body.append(s); }));
+      await page.evaluate(() => { TOOLUSE.use(); TOOLUSE.use(); }); await page.waitForTimeout(300);
+      const out = await page.evaluate(() => window.__out || []), t = out.filter(x => x[1] === 'teacher_use'), p = out.filter(x => x[1] === 'plays');
+      ok(t.length === n && p.length === dev, 'usage.js・' + name, out);
+      if(n) ok(t[0][0] === 'subscription-48d3c' && JSON.stringify(t[0][2]) === '{"uid":"t1","item":"tool_lookup","at":"TS"}', '寫入內容正確', t[0]);
+      if(!flag) ok(!asked.some(u => u.includes('/11.10.0/')), '沒有記號就不多載入');
+      await ctx.close();
+    }
+  }
   console.log('\\n[使用次數]');
   {
     const td = new Date().toLocaleDateString('sv-SE'), old = '2020-01-01';
@@ -170,7 +234,7 @@ server.listen(0, 'localhost', async () => {
     for(const [w, h, label] of [[390, 844, '手機'], [1280, 800, '電腦']]){
       const { page, errors, ctx } = await open(browser, { user: BOSS, ls: { profesorLang: 'tc', 'ben-my-devices': JSON.stringify({ u: { mine: '電腦' }, c: {} }) }, hash: '#/admin/usage' });
       await page.setViewportSize({ width: w, height: h });
-      await page.waitForSelector('.adm-use table, [data-act=admulogin]');
+      await page.waitForSelector('[data-act=admuview][data-k=all]'); await page.click('[data-act=admuview][data-k=all]'); await page.waitForSelector('.adm-use table, [data-act=admulogin]');
       if(await page.$('[data-act=admulogin]')){ await page.evaluate(u => { window.__GOOGLE = u; }, BOSS); await page.click('[data-act=admulogin]'); await page.waitForSelector('.adm-use table'); }
       const row = id => page.$$eval('.adm-use tr[data-tool=' + id + '] td', e => e.map(x => x.textContent).join());
       ok(await row('pinyin') === '1,1,2,0,0,0', label + '：開啟次數、不含我的裝置', await row('pinyin'));

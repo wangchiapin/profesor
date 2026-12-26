@@ -49,7 +49,10 @@ function init(){
   auth = firebase.auth(); db = firebase.firestore();
   return { auth, db };
 }
-function onUser(cb){ init(); auth.onAuthStateChanged(cb); }
+// 記住「這個瀏覽器有老師登入」，小工具的 js/usage.js 看到才會去確認是哪個帳號（學生的瀏覽器不用多載入東西）
+const TEACHER_KEY = 'profesor.teacher';
+function markTeacher(u){ try{ u ? localStorage.setItem(TEACHER_KEY, u) : localStorage.removeItem(TEACHER_KEY); }catch(e){} }
+function onUser(cb){ init(); auth.onAuthStateChanged(u => { if(!isRealUser(u)) markTeacher(''); cb(u); }); }
 async function login(){
   init();
   const provider = new firebase.auth.GoogleAuthProvider();
@@ -84,6 +87,7 @@ async function loadAccount(user){
   plan.active = planActive(plan);
   const acct = { admin: !!(user.email === ADMIN_EMAIL && user.emailVerified), maint: {}, plan, cslots: {}, classes: {}, clsReady: true, banks: [], bslots: {}, configs: [], extrasReady: true, babanks: { ba: [], bei: [] }, babslots: { ba: {}, bei: {} }, baReady: true, bbk: [], bbkReady: true, dragon: { themes: [], sets: [] }, dragonReady: true, rayo: { banks: [] }, rayoReady: true };
   adminMode = acct.admin;
+  markTeacher(acct.admin ? '' : user.uid);
   if(!acct.admin) countLogin(user.uid);   // 不等它
   if(acct.admin){ plan.plan = 'pro'; plan.admin = true; plan.active = true; plan.expiresAt = null; }
   planOn = !!plan.active;   // 管理員：視為訂閱中，不顯示到期日
@@ -548,6 +552,11 @@ async function loadSubData(){
     seen: seen.exists && typeof seen.data().membersSeenAt === 'number' ? seen.data().membersSeenAt : null
   };
 }
+// 老師使用小工具／遊戲的紀錄（js/usage.js 寫的），最近 5000 筆
+async function loadTeacherUse(){
+  const MAX = 5000, s = await db.collection('teacher_use').orderBy('at', 'desc').limit(MAX).get();
+  return { list: s.docs.map(d => { const x = d.data(); return { uid: x.uid, item: String(x.item || ''), at: tsMs(x.at) || 0 }; }), capped: s.docs.length >= MAX };
+}
 function setMembersSeen(ms){ return db.collection('admin_state').doc('center').set({ membersSeenAt: ms }); }
 function saveMemberPlan(u, f){ return db.collection('site_plans').doc(u).set(planDoc(f), { merge: true }); }
 // 確認收款：開通方案、記收款、申請改成已處理，三件事一次寫完（全部成功或全部沒動）。已經處理過的申請不會再加一期。
@@ -584,6 +593,6 @@ const setFeedbackDone = (id, done) => db.collection('center_feedback').doc(id).u
 const deleteFeedback = id => db.collection('center_feedback').doc(id).delete();
 const setSwitch = (id, off) => db.collection('portalStatus').doc('center-' + id).set({ off });
 
-window.DATA = { loadSubData, setMembersSeen, saveMemberPlan, approveRequest, rejectRequest, addActivity, savePricing, loadFeedback, setFeedbackDone, deleteFeedback, setSwitch, isAdminMode, ADM, get MAX_CLASSES(){ return adminMode ? ADM.classes : planOn ? MAX_CLASSES : FREE_CLASSES; }, get DRAGON_THEMES_MAX(){ return adminMode ? ADM.themes : planOn ? DRAGON_THEMES_MAX : DRAGON_FREE_THEMES; }, get DRAGON_WORDS_MAX(){ return adminMode ? ADM.words : DRAGON_WORDS_MAX; }, get DRAGON_SETS_MAX(){ return adminMode ? ADM.sets : planOn ? DRAGON_SETS_MAX : DRAGON_FREE_SETS; }, init, onUser, login, logout, loadAccount, createClass, saveClass, deleteClass, loadScores, loadPlays, deleteDocs, sendFeedback,
+window.DATA = { loadTeacherUse, loadSubData, setMembersSeen, saveMemberPlan, approveRequest, rejectRequest, addActivity, savePricing, loadFeedback, setFeedbackDone, deleteFeedback, setSwitch, isAdminMode, ADM, get MAX_CLASSES(){ return adminMode ? ADM.classes : planOn ? MAX_CLASSES : FREE_CLASSES; }, get DRAGON_THEMES_MAX(){ return adminMode ? ADM.themes : planOn ? DRAGON_THEMES_MAX : DRAGON_FREE_THEMES; }, get DRAGON_WORDS_MAX(){ return adminMode ? ADM.words : DRAGON_WORDS_MAX; }, get DRAGON_SETS_MAX(){ return adminMode ? ADM.sets : planOn ? DRAGON_SETS_MAX : DRAGON_FREE_SETS; }, init, onUser, login, logout, loadAccount, createClass, saveClass, deleteClass, loadScores, loadPlays, deleteDocs, sendFeedback,
   ensureColoresSid, saveColoresCfg, deleteColoresCfg, coloresLinkOff, linkColoresPractice, coloresMax, saveBbkSet, deleteBbkSet, ensureBbkSid, bbkMax, saveRayoBank, deleteRayoBank, ensureRayoSid, linkRayoPractice, linkRayoJoin, linkRayo, saveDragonTheme, deleteDragonTheme, saveDragonSet, deleteDragonSet, ensureDragonSid, linkDragonQuick, linkDragonSet, linkDragon, DRAGON_WORDS_MIN, saveCorreBank, deleteCorreBank, saveBaBank, loadBaImgs, deleteBaBank, loadSentences, loadSentenceTokens, loadBlocks, linkBaBankPractice, linkCorrePractice, linkCorre, linkCorrePublic, linkColores, linkBbk, linkBbkPractice, linkBaBei, explain, isRealUser, PORTAL_URL, GAME_URL, TEACHER_URL, tsMs };
 })();

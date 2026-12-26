@@ -182,7 +182,7 @@ function navHtml(){
   return '<div class="nav"><button class="pill sm" data-act="nav" data-r="home">← ' + esc(T('navHome')) + '</button></div>';
 }
 function loginHtml(){
-  return '<div class="card center"><h2>' + esc(T('appTitle')) + '</h2><p class="hint">' + esc(T('loginHint')) + '</p>' +
+  return '<div class="card center"><h2>' + esc(T('appTitle')) + '</h2><p class="hint">' + esc(T('loginHint')) + '</p><p class="hint">' + esc(T('loginUseNote')) + '</p>' +
     '<div class="row" style="justify-content:center"><button class="pill fill" data-act="login">' + esc(T('login')) + '</button></div>' +
     (S.msg ? '<div class="err">' + esc(S.msg) + '</div>' : '') + '</div>';
 }
@@ -1788,6 +1788,8 @@ const actions = {
   admcsv(){ ADMINUI.csv(); },
   admulogin(){ return ADMUSE.login(); },
   admureload(){ return ADMUSE.load(); },
+  admuview(el){ ADMUSE.setView(el.dataset.k); },
+  admuse(el){ ADMTEACH.toggle(el.dataset.id); },
   admdone(el){ return run(() => ADMINUI.toggleDone(el.dataset.id)); },
   admdel(el){ return run(() => ADMINUI.remove(el.dataset.id)); },
   admapprove(el){ return run(() => ADMSUB.approve(el.dataset.id)); },

@@ -39,11 +39,34 @@
     if(tz()) p.tz = tz().slice(0, 64);
     await F.addDoc(F.collection(db, 'plays'), p);
   }
+  // 哪位老師用的：在老師管理中心登入過的瀏覽器才記（localStorage「profesor.teacher」由中心寫入；管理員、學生都沒有）。
+  // 寫進 subscription-48d3c 的 teacher_use：{ uid, item, at }。登入狀態和中心共用，所以要用預設的 app 名稱；
+  // 版本刻意和小工具（12.17.1）、遊戲（10.12.2）不同，才不會和網頁自己開的 Firebase 撞名。
+  const SUB = { apiKey: 'AIzaSyCHZz8Hh7m45bJfZC9aK_f_NvUD-aUeuzU', authDomain: 'subscription-48d3c.firebaseapp.com', projectId: 'subscription-48d3c' };
+  const teacher = () => { try{ return localStorage.getItem('profesor.teacher') || ''; }catch(e){ return ''; } };
+  let tlib = null;
+  function tready(){
+    if(!tlib) tlib = (async () => {
+      const C = 'https://www.gstatic.com/firebasejs/11.10.0/';
+      const [A, Au, F] = await Promise.all([import(C + 'firebase-app.js'), import(C + 'firebase-auth.js'), import(C + 'firebase-firestore.js')]);
+      const app = A.getApps().find(a => a.name === '[DEFAULT]') || A.initializeApp(SUB), auth = Au.getAuth(app);
+      await auth.authStateReady();
+      return { F, auth, db: F.getFirestore(app) };
+    })().catch(e => { tlib = null; throw e; });
+    return tlib;
+  }
+  async function addTeacher(){
+    const id = teacher(); if(!id) return;
+    const { F, auth, db } = await tready(), u = auth.currentUser;
+    if(!u || u.isAnonymous || u.uid !== id) return;   // 已經登出，或換了帳號
+    await F.addDoc(F.collection(db, 'teacher_use'), { uid: u.uid, item: game, at: F.serverTimestamp() });
+  }
   window.TOOLUSE = {
     use(){
       if(!live || Date.now() - last < 2000) return;   // 連點兩下只算一次
       last = Date.now();
       add().catch(() => {});
+      addTeacher().catch(() => {});
     }
   };
   if(live) setTimeout(() => open().catch(() => {}), 2500);

@@ -508,6 +508,7 @@ const D = {
   wsInsColor: ['照下面的對照表，把每一格塗上正確的顏色。', '照下面的对照表，把每一格涂上正确的颜色。', 'Colorea cada casilla según la tabla de abajo.', 'Color each cell using the key below.'],
   wsAnswers: ['答案', '答案', 'Respuestas', 'Answers'],
   // ---- 登入 ----
+  loginUseNote: ['我們會記錄登入，以及使用小工具和遊戲的時間與次數，用來改進服務。', '我们会记录登入，以及使用小工具和游戏的时间与次数，用来改进服务。', 'Registramos los accesos y cuándo y cuántas veces usas las herramientas y los juegos, para mejorar el servicio.', 'We record sign-ins and when and how often you use the tools and games, to improve the service.'],
   loginHint: ['每位老師用自己的 Google 帳號登入，只看得到自己的班級與成績。', '每位老师用自己的 Google 帐号登入，只看得到自己的班级与成绩。', 'Cada profesor entra con su cuenta de Google y solo ve sus propias clases y notas.', 'Each teacher signs in with their own Google account and sees only their own classes and scores.'],
   login: ['用 Google 登入', '用 Google 登入', 'Entrar con Google', 'Sign in with Google'],
   logout: ['登出', '登出', 'Salir', 'Sign out'],

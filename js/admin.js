@@ -14,7 +14,7 @@
   const num = n => n ? ' <span class="adm-n">' + n + '</span>' : '';
   const badge = () => num(openCount() + ADMSUB.pendingCount() + ADMSUB.newCount());
   const when = ms => ms ? new Date(ms).toLocaleString('zh-TW', { hour12: false }) : '';
-  function reset(){ A.list = []; A.state = ''; A.filter = 'open'; A.busy = {}; A.msg = ''; ADMSUB.reset(); ADMUSE.reset(); }
+  function reset(){ A.list = []; A.state = ''; A.filter = 'open'; A.busy = {}; A.msg = ''; ADMSUB.reset(); ADMUSE.reset(); ADMTEACH.reset(); }
 
   let lastLoad = 0;
   async function load(){ lastLoad = Date.now(); await Promise.all([loadFb(), ADMSUB.load()]); }
@@ -89,5 +89,5 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
-  window.ADMINUI = { setup(c){ ctx = c; ADMSUB.setup(c); ADMUSE.setup(c); }, reset, load, html, badge, toggleDone, remove, setSwitch, csv, setFilter(k){ A.filter = k; ctx.render(); } };
+  window.ADMINUI = { setup(c){ ctx = c; ADMSUB.setup(c); ADMUSE.setup(c); ADMTEACH.setup(c); }, reset, load, html, badge, toggleDone, remove, setSwitch, csv, setFilter(k){ A.filter = k; ctx.render(); } };
 })();
