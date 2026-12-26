@@ -170,20 +170,29 @@ server.listen(0, 'localhost', async () => {
       d: rec('old', 'tool_lookup', noon + 80 * M),                    // 隔 31 分：另一段
       e: rec('old', 'tool_gram', noon + 5 * M), f: rec('old', 'tool_gram', noon - 5 * D), g: rec('old', 'tool_gram', noon - 6 * D), h: rec('old', 'tool_gram', noon - 40 * D),
       i: rec('new1', 'tool_lookup', noon + 90 * M), j: rec('new1', 'tool_pinyin', Date.now()) };
-    seed = o => { const s = subSeed(s1(o)); s[T].teacher_use = use; return s; };
+    seed = o => { const s = subSeed(s1(o)); s[T].teacher_use = use;
+      const sc = (owner, game, plays, lastAt) => ({ cid: 'c', owner, game, k: 'k', h: 'h', nick: 'n', best: 1, plays, lastAt });
+      s[T].class_scores = { s1: sc('old', 'corre', 3, noon - D), s2: sc('old', 'corre', 4, noon), s3: sc('old', 'rayo', 2, noon - 2 * D), s4: sc('new2', 'ba', 5, noon) };
+      s[T].class_plays = { p1: { owner: 'old', game: 'bbk', at: noon + M }, p2: { owner: 'old', game: 'bbk', at: noon }, p3: { owner: 'old', game: 'rayo', at: noon } };   // rayo 的逐題紀錄不能重複算
+      return s; };
     const cells = (page, sel) => page.$$eval(sel + ' td', e => e.map(x => x.textContent));
     for(const [w, h, label] of [[390, 844, '手機'], [1280, 800, '電腦']]){
       const { page, errors, ctx } = await open(browser, { user: BOSS, ls: { profesorLang: 'tc' }, hash: '#/admin/members' });
       await page.setViewportSize({ width: w, height: h });
       await page.waitForSelector('[data-act=admuse][data-id=old]');
       ok((await text(page, '#admMembers [data-id=old] .tu-sum')).includes('小工具 6 次'), label + '：摘要（7 天含今天，6 天前的不算）', await text(page, '#admMembers [data-id=old] .tu-sum'));
-      ok((await text(page, '#admMembers [data-id=new2] .tu-sum')).includes('還沒有'), label + '：沒用過的老師');
+      ok((await text(page, '#admMembers [data-id=new1] .tu-sum')).includes('小工具 2 次') && !(await page.$('#admMembers [data-id=new1] .tu-stu')), label + '：沒有學生玩就不顯示');
+      ok((await text(page, '#admMembers [data-id=old] .tu-stu')).includes('共 11 局') && (await text(page, '#admMembers [data-id=new2] .tu-stu')).includes('共 5 局'), label + '：學生總局數');
+      await page.click('[data-act=admuse][data-id=new2]'); await page.waitForSelector('.tu-detail');
+      ok(!(await page.$('.tu-detail table')) && (await page.$$('.tu-detail [data-stu]')).length === 1, label + '：老師自己沒用、只有學生玩'); await page.click('[data-act=admuse][data-id=new2]');
       ok(!(await page.$('.tu-detail')), label + '：明細預設收起');
       await page.click('[data-act=admuse][data-id=old]'); await page.waitForSelector('.tu-detail');
       let c = await cells(page, '.tu-detail tr[data-item=tool_lookup]'); ok(c.slice(0, 3).join() === '0,4,4' && c[3].endsWith('13:20'), label + '：課堂速查', c);
       c = await cells(page, '.tu-detail tr[data-item=tool_gram]'); ok(c.slice(0, 3).join() === '0,2,4', label + '：語法練習單', c);
-      const logs = await page.$$eval('.tu-detail .tu-log', e => e.map(x => x.innerText.replace(/\\s+/g, ' ')));
+      const logs = await page.$$eval('.tu-detail .tu-log:not([data-stu])', e => e.map(x => x.innerText.replace(/\\s+/g, ' ')));
       ok(logs.length === 5 && logs[0].includes('13:20 課堂速查 1 次') && logs[1].includes('12:00–12:49 課堂速查 3 次'), label + '：時間紀錄併成一段、超過 30 天的不列', logs);
+      const stu = await page.$$eval('.tu-detail [data-stu]', e => e.map(x => x.innerText.replace(/\\s+/g, ' ')));
+      ok(stu.length === 3 && stu[0].includes('12:01 比比看 2 局') && stu[1].includes('12:00 跑吧！漢字 7 局') && stu[2].includes('天打雷劈 2 局'), label + '：學生玩的局數、最近的在前、沒有重複算', stu);
       ok(await noOverflow(page), label + '：會員明細沒有橫向捲動'); await shot(page, label + '_teach_member');
       await page.fill('[data-admq]', 'old@'); ok(!!(await page.$('.tu-detail')), label + '：搜尋後明細還開著');
       await page.click('[data-act=admuse][data-id=old]'); ok(!(await page.$('.tu-detail')), label + '：可以收起');

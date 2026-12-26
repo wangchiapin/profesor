@@ -557,6 +557,16 @@ async function loadTeacherUse(){
   const MAX = 5000, s = await db.collection('teacher_use').orderBy('at', 'desc').limit(MAX).get();
   return { list: s.docs.map(d => { const x = d.data(); return { uid: x.uid, item: String(x.item || ''), at: tsMs(x.at) || 0 }; }), capped: s.docs.length >= MAX };
 }
+// 學生透過班級連結玩的局數（成績有傳回的），算在班級的老師名下：{ 老師uid: { 遊戲代號: { n, last } } }
+// class_scores 每位學生每個設定一筆，plays＝玩了幾局；比比看沒有 class_scores，改數 class_plays（一局一筆）
+async function loadStudentPlays(){
+  const MAX = 5000, by = {};
+  const [sc, pl] = await Promise.all([db.collection('class_scores').limit(MAX).get(), db.collection('class_plays').where('game', '==', 'bbk').limit(MAX).get()]);
+  const add = (o, g, n, at) => { if(!o || !g) return; const t = by[o] = by[o] || {}, x = t[g] = t[g] || { n: 0, last: 0 }; x.n += n; x.last = Math.max(x.last, at || 0); };
+  sc.docs.forEach(d => { const x = d.data(); if(x.game !== 'bbk') add(x.owner, x.game, +x.plays || 0, tsMs(x.lastAt)); });
+  pl.docs.forEach(d => { const x = d.data(); add(x.owner, 'bbk', 1, tsMs(x.at)); });
+  return { by, capped: sc.docs.length >= MAX || pl.docs.length >= MAX };
+}
 function setMembersSeen(ms){ return db.collection('admin_state').doc('center').set({ membersSeenAt: ms }); }
 function saveMemberPlan(u, f){ return db.collection('site_plans').doc(u).set(planDoc(f), { merge: true }); }
 // 確認收款：開通方案、記收款、申請改成已處理，三件事一次寫完（全部成功或全部沒動）。已經處理過的申請不會再加一期。
@@ -593,6 +603,6 @@ const setFeedbackDone = (id, done) => db.collection('center_feedback').doc(id).u
 const deleteFeedback = id => db.collection('center_feedback').doc(id).delete();
 const setSwitch = (id, off) => db.collection('portalStatus').doc('center-' + id).set({ off });
 
-window.DATA = { loadTeacherUse, loadSubData, setMembersSeen, saveMemberPlan, approveRequest, rejectRequest, addActivity, savePricing, loadFeedback, setFeedbackDone, deleteFeedback, setSwitch, isAdminMode, ADM, get MAX_CLASSES(){ return adminMode ? ADM.classes : planOn ? MAX_CLASSES : FREE_CLASSES; }, get DRAGON_THEMES_MAX(){ return adminMode ? ADM.themes : planOn ? DRAGON_THEMES_MAX : DRAGON_FREE_THEMES; }, get DRAGON_WORDS_MAX(){ return adminMode ? ADM.words : DRAGON_WORDS_MAX; }, get DRAGON_SETS_MAX(){ return adminMode ? ADM.sets : planOn ? DRAGON_SETS_MAX : DRAGON_FREE_SETS; }, init, onUser, login, logout, loadAccount, createClass, saveClass, deleteClass, loadScores, loadPlays, deleteDocs, sendFeedback,
+window.DATA = { loadTeacherUse, loadStudentPlays, loadSubData, setMembersSeen, saveMemberPlan, approveRequest, rejectRequest, addActivity, savePricing, loadFeedback, setFeedbackDone, deleteFeedback, setSwitch, isAdminMode, ADM, get MAX_CLASSES(){ return adminMode ? ADM.classes : planOn ? MAX_CLASSES : FREE_CLASSES; }, get DRAGON_THEMES_MAX(){ return adminMode ? ADM.themes : planOn ? DRAGON_THEMES_MAX : DRAGON_FREE_THEMES; }, get DRAGON_WORDS_MAX(){ return adminMode ? ADM.words : DRAGON_WORDS_MAX; }, get DRAGON_SETS_MAX(){ return adminMode ? ADM.sets : planOn ? DRAGON_SETS_MAX : DRAGON_FREE_SETS; }, init, onUser, login, logout, loadAccount, createClass, saveClass, deleteClass, loadScores, loadPlays, deleteDocs, sendFeedback,
   ensureColoresSid, saveColoresCfg, deleteColoresCfg, coloresLinkOff, linkColoresPractice, coloresMax, saveBbkSet, deleteBbkSet, ensureBbkSid, bbkMax, saveRayoBank, deleteRayoBank, ensureRayoSid, linkRayoPractice, linkRayoJoin, linkRayo, saveDragonTheme, deleteDragonTheme, saveDragonSet, deleteDragonSet, ensureDragonSid, linkDragonQuick, linkDragonSet, linkDragon, DRAGON_WORDS_MIN, saveCorreBank, deleteCorreBank, saveBaBank, loadBaImgs, deleteBaBank, loadSentences, loadSentenceTokens, loadBlocks, linkBaBankPractice, linkCorrePractice, linkCorre, linkCorrePublic, linkColores, linkBbk, linkBbkPractice, linkBaBei, explain, isRealUser, PORTAL_URL, GAME_URL, TEACHER_URL, tsMs };
 })();

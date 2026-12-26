@@ -4,7 +4,7 @@
    會員頁＝每位老師的明細；使用次數頁＝所有老師的總覽。時間一律用台灣時間。 */
 (function(){
   const GAP = 30 * 60000, DAY = 864e5, TZ = 8 * 3600e3;
-  const U = { state: '', msg: '', list: [], capped: false, open: {} };
+  const U = { state: '', msg: '', list: [], capped: false, stu: {}, stuCap: false, stuErr: '', open: {} };
   let ctx, no = 0;
 
   const dayNo = ms => Math.floor((ms + TZ) / DAY);
@@ -38,14 +38,16 @@
   async function load(){
     const n = ++no; U.state = 'loading'; U.msg = '';
     try{
-      const r = await DATA.loadTeacherUse();
+      let se = '';
+      const [r, st] = await Promise.all([DATA.loadTeacherUse(), DATA.loadStudentPlays().catch(e => { console.warn(e); se = String(e.code || e.message || e); return { by: {}, capped: false }; })]);   // 學生局數讀不到不影響老師的紀錄
       if(n !== no) return;
+      U.stu = st.by; U.stuCap = st.capped; U.stuErr = se;
       U.list = r.list; U.capped = r.capped; U.state = 'ok';
     }catch(e){ console.error(e); if(n !== no) return; U.state = 'error'; U.msg = DATA.explain ? DATA.explain(e) : String(e.message || e); }
     ctx.render();
   }
   const ensure = () => { if(U.state === ''){ U.state = 'loading'; setTimeout(load, 0); } };
-  const reset = () => { no++; U.state = ''; U.msg = ''; U.list = []; U.capped = false; U.open = {}; };
+  const reset = () => { no++; U.state = ''; U.msg = ''; U.list = []; U.capped = false; U.stu = {}; U.stuCap = false; U.stuErr = ''; U.open = {}; };
   const reload = () => { U.state = ''; return load(); };
 
   const wait = () => U.state === 'error' ? '<div class="err">讀不到使用紀錄：' + ctx.esc(U.msg) + '</div>' : '<p class="hint">讀取中…</p>';
@@ -63,14 +65,20 @@
   function memberHtml(uid){
     if(U.state !== 'ok') return U.state === 'error' ? wait() : '';
     const list = U.list.filter(x => x.uid === uid);
-    if(!list.length) return '<small class="mut tu-sum">還沒有使用紀錄</small>';
+    const mine = Object.prototype.hasOwnProperty.call(U.stu, uid) ? U.stu[uid] : {};
+    const stu = ctx.games().map(g => Object.assign({ item: 'game_' + g.id }, mine[g.id])).filter(x => x.n).sort((a, b) => b.last - a.last);
+    const sn = stu.reduce((a, x) => a + x.n, 0);
+    if(!list.length && !sn) return '<small class="mut tu-sum">還沒有使用紀錄' + (U.stuErr ? '（學生的局數讀不到）' : '') + '</small>';
     const tools = count(list.filter(x => !isGame(x.item))), games = count(list.filter(x => isGame(x.item))), on = !!U.open[uid];
     let h = '<small class="mut tu-sum">最近 7 天：小工具 ' + tools.week + ' 次' + (games.all ? '・遊戲 ' + games.week + ' 局' : '') + '</small>' +
+      (sn ? '<small class="mut tu-stu">學生透過班級連結玩：共 ' + sn + ' 局</small>' : '') +
       '<button class="tu-open" data-act="admuse" data-id="' + ctx.esc(uid) + '" aria-expanded="' + on + '">' + (on ? '▾' : '▸') + ' 使用明細</button>';
     if(on){
       const today = dayNo(Date.now()), ses = sessions(list.filter(x => dayNo(x.at) > today - 30));
-      h += '<div class="tu-detail">' + table(items().map(i => Object.assign({ c: count(list.filter(x => x.item === i.id)) }, i)).filter(r => r.c.all), false) +
-        '<p class="sec">時間紀錄（最近 30 天）</p>' + (ses.length ? ses.slice(0, 100).map(s => logRow(s)).join('') : '<p class="hint">最近 30 天沒有使用。</p>') + '</div>';
+      h += '<div class="tu-detail">' + (list.length ? table(items().map(i => Object.assign({ c: count(list.filter(x => x.item === i.id)) }, i)).filter(r => r.c.all), false) +
+        '<p class="sec">時間紀錄（最近 30 天）</p>' + (ses.length ? ses.slice(0, 100).map(s => logRow(s)).join('') : '<p class="hint">最近 30 天沒有使用。</p>') : '') +
+        '<p class="sec">學生透過班級連結玩</p>' + (stu.length ? stu.map(x => '<div class="tu-log" data-stu="' + x.item + '"><span class="mut">最後 ' + (x.last ? at(x.last) : '—') + '</span><b>' + ctx.esc(nameOf(x.item)) + '</b><span>' + x.n + ' 局</span></div>').join('') :
+          '<p class="hint">' + (U.stuErr ? '讀不到學生的局數（' + ctx.esc(U.stuErr) + '）' : '還沒有學生玩過。') + '</p>') + (U.stuCap ? '<p class="hint">成績筆數太多，局數會少算。</p>' : '') + '</div>';
     }
     return h;
   }

@@ -159,7 +159,7 @@
         if(dir === 'desc') ids.reverse();
         if(c === 'center_feedback') needAdmin(auth.currentUser);
         if(pid === 'memorma-24dab' && (c === 'visits' || c === 'plays')) needAdmin(auth.currentUser);
-        if(c === 'class_plays' && !filters.some(([f, , v]) => f === 'owner' && auth.currentUser && v === auth.currentUser.uid)) deny();
+        if(c === 'class_plays' && !isAdm(auth.currentUser) && !filters.some(([f, , v]) => f === 'owner' && auth.currentUser && v === auth.currentUser.uid)) deny();
         if(lim != null) ids = ids.slice(0, lim);
         window.__reads[pid] = (window.__reads[pid] || 0) + Math.max(1, ids.length);
         const docs = ids.map(id => docSnap(pid, c, id));
