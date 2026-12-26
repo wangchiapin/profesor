@@ -264,6 +264,6 @@ node tests/test_dragon.js [截圖資料夾]   # 墨龍（需 CORRE_LIBS，遊戲
 做法：`teacher_use` 一次使用一筆 `{ uid, item, at }`，item＝`tool_<代號>`／`game_<代號>`；`js/usage.js` 寫入，`js/admin-teach.js` 顯示。中心登入時把 uid 記在 localStorage `profesor.teacher`，usage.js 看到才確認帳號，學生的瀏覽器不會多載入。
 1. **第一步（已做）**：五個小工具、會員頁「使用明細」、使用次數頁「登入的老師／所有人」、登入處說明、Firestore 規則（遊戲代號也先寫好）。
 2. **第二步（已做，7-73）**：七個遊戲（corre、colores、bbk、dragon、ba、bei、rayo）的 index.html 最後有一小段，瀏覽器有老師記號才載入 usage.js（`data-game`），它包住 `HGPlays.start`，開始一局記一次 `game_<代號>`；跑吧、色數從中心「試玩」（preview）時遊戲不記 HGPlays，改叫 `TEACHPLAY()`，試玩也算老師玩。「所有人」加上遊戲：次數用分享區 `rank.js` 的快取（第一次全部讀，之後只讀新的），最近使用讀最新 200 筆。遊戲用 Firebase 10.12.2，usage.js 用 11.10.0，不會撞。
-3. **第三步（已做，7-75）**：會員頁加「學生透過班級連結玩」（每個遊戲的總局數和最後時間），用現有的 `class_scores.plays／lastAt`（比比看用 `class_plays`，一局一筆）算，包含還留著的舊成績；老師刪掉成績或班級後會跟著變少。沒有今天／7 天，因為 `class_scores` 只存總局數。讀不到時不影響老師自己的紀錄。
+3. **第三步（已做，7-74）**：會員頁加「學生透過班級連結玩」（每個遊戲的總局數和最後時間），用現有的 `class_scores.plays／lastAt`（比比看用 `class_plays`，一局一筆）算，包含還留著的舊成績；老師刪掉成績或班級後會跟著變少。沒有今天／7 天，因為 `class_scores` 只存總局數。讀不到時不影響老師自己的紀錄。
 - 新增小工具或遊戲時，規則 `teacher_use` 的代號清單也要加；新遊戲的 index.html 也要貼那一小段（`data-game` 用中心的代號），遊玩紀錄代號和中心不同的話，補 `js/admin-usage.js` 的 `PLAY`。
 - 7-72：使用次數頁兩個看法都改成左表格、右「最近使用」（框線、固定高度、超過就捲動），畫面上的說明文字拿掉（算法看這裡和上面的定義）。「所有人」的最近使用只有裝置代碼末 4 碼，已扣掉「我的裝置」。
