@@ -465,11 +465,11 @@ function classHtml(){
   if(!c) return classTabsHtml(String(S.cur)) + '<p class="hint">' + esc(T('noClasses')) + '</p>';
   let h = classTabsHtml(String(S.cur)) + planNoticeHtml() + (!S.a.plan.active && String(S.cur) !== '0' ? '<div class="notice">' + esc(T('classReadOnly')) + '</div>' : '') +
     '<div class="card" id="clsCard"><h2>' + esc(c.data.name) + '</h2>' +
-    '<div class="field"><label>' + esc(T('classNameLabel')) + '</label><div class="inline"><input type="text" id="clsName" maxlength="40" value="' + esc(c.data.name) + '"><button class="pill sm" data-act="classrename">' + esc(T('rename')) + '</button></div></div>' +
-    '<div class="field"><label>' + esc(T('boardTitle')) + '</label><div class="row" style="margin-top:0">' +
-    '<button class="pill sm ' + (c.data.showBoard ? 'on' : '') + '" data-act="board" data-v="1">' + esc(T('on')) + '</button><button class="pill sm ' + (!c.data.showBoard ? 'on' : '') + '" data-act="board" data-v="0">' + esc(T('off')) + '</button></div>' +
-    '<p class="hint">' + esc(T('boardHint')) + '</p></div>' +
-    '<div class="row"><button class="pill sm" data-act="classdelete">' + esc(T('deleteClass')) + '</button></div>' +
+    '<div class="clsrow"><div class="field clsname"><label>' + esc(T('classNameLabel')) + '</label><div class="inline"><input type="text" id="clsName" maxlength="40" value="' + esc(c.data.name) + '"><button class="pill sm" data-act="classrename">' + esc(T('rename')) + '</button></div></div>' +
+    '<div class="field clsboard"><label>' + esc(T('boardTitle')) + '</label><div class="row" style="margin-top:0">' +
+    '<button class="pill sm ' + (c.data.showBoard ? 'on' : '') + '" data-act="board" data-v="1">' + esc(T('on')) + '</button><button class="pill sm ' + (!c.data.showBoard ? 'on' : '') + '" data-act="board" data-v="0">' + esc(T('off')) + '</button></div></div>' +
+    '<div class="row clsdel"><button class="pill sm" data-act="classdelete">' + esc(T('deleteClass')) + '</button></div></div>' +
+    '<p class="hint">' + esc(T('boardHint')) + '</p>' +
     (S.msg ? '<div class="err">' + esc(S.msg) + '</div>' : '') + '</div>';
   h += '<div class="card" id="shortCard"><h3>' + esc(T('classShortcuts')) + '</h3><p class="hint">' + esc(T('classShortcutsHint')) + '</p>' +
     GAME_IDS.map(g => '<div class="grow' + (gameOpen(g) ? '' : ' faded') + '"><div class="ginfo"><b>' + (gameOpen(g) ? '' : '🔧 ') + esc(T(GAME_KEY[g])) + '</b></div><div class="row" style="margin:0">' +

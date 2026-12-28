@@ -101,6 +101,15 @@ input[type=text]:focus,select:focus{outline:2px solid var(--brown-l);border-colo
 .field label{display:block;font-size:.85rem;color:var(--mut);margin:0 0 4px 6px}
 .inline{display:flex;gap:8px;align-items:center}
 .inline input{flex:1;min-width:0}
+/* 班級頁（電腦版）：名稱、排行榜、刪除班級放同一排 */
+@media (min-width:900px){
+  .clsrow{display:flex;align-items:center;flex-wrap:wrap;gap:10px 32px;margin:10px 0}
+  .clsrow .field,.clsrow .row{margin:0}
+  .clsrow .field{display:flex;align-items:center;gap:10px}
+  .clsrow .field label{margin:0}
+  .clsrow .inline input{flex:none;width:280px}
+  .clsrow .clsdel{margin-left:auto}
+}
 
 /* 班級列表 */
 .slot{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:14px 0}
