@@ -489,7 +489,6 @@ function chip(on, label, act, k){
 }
 function bbkEditorHtml(){
   const E = S.bbkEdit, dr = E.dr;
-  const tab = E.tab || 'basic';
   const fName = '<div class="field"><label>' + esc(T('bbkName')) + '</label><input type="text" id="bbkName" maxlength="40" placeholder="' + esc(T('bbkNamePh')) + '" value="' + esc(dr.name) + '"></div>';
   const fTheme = '<div class="field"><label>' + esc(T('bbkTheme')) + '</label><div class="row" style="margin-top:0">' +
     BBK.THEMES.map(x => x[1] ? '<button class="pill sm ' + (dr.th === x[0] ? 'on' : '') + '" data-act="bbkth" data-k="' + x[0] + '">' + esc(T('th_' + x[0])) + '</button>'
@@ -505,13 +504,12 @@ function bbkEditorHtml(){
     '<div class="row" style="margin-top:0"><button class="link-btn" data-act="bbkall" data-k="t1">' + esc(T('selectAll')) + '</button><button class="link-btn" data-act="bbkall" data-k="t0">' + esc(T('clearAll')) + '</button></div></div>';
   const fCount = '<div class="field"><label>' + esc(T('bbkCount')) + '</label><div class="row" style="margin-top:0">' +
     BBK.NS.map(n => '<button class="pill sm ' + (dr.n === n ? 'on' : '') + '" data-act="bbkn" data-k="' + n + '">' + n + '</button>').join('') + '</div></div>';
-  // 跟色數、跑吧一樣：整頁只剩編輯畫面，上面一列「回上一頁｜基本設定｜要考的內容」
-  let h = '<div class="gtabs etabs"><button class="pill sm" data-act="bbkcancel">' + esc(CORRE.tr('back')) + '</button>' +
-    [['basic', 'edTabBasic'], ['more', 'edTabContent']].map(x => '<button class="pill sm ' + (tab === x[0] ? 'on' : '') + '" data-act="edtab" data-e="bbk" data-k="' + x[0] + '">' + esc(T(x[1])) + '</button>').join('') + '</div>' +
-    '<div class="editor">' +
-    (tab === 'basic' ? fName + fTheme + '<div class="optgrid">' + fLevel + fCount + '</div><p class="hint">' + esc(T(['bbkLv1', 'bbkLv2', 'bbkLv3'][dr.lv - 1])) + '</p>' : fDims + fTypes);
+  // 跟色數一樣：所有設定放同一頁，只有一組儲存／取消
+  let h = '<div class="row etabs solo"><button class="pill sm" data-act="bbkcancel">' + esc(CORRE.tr('back')) + '</button></div>' +
+    '<div class="editor">' + fName + fTheme + '<div class="optgrid">' + fLevel + fCount + '</div><p class="hint">' + esc(T(['bbkLv1', 'bbkLv2', 'bbkLv3'][dr.lv - 1])) + '</p>' +
+    '<p class="hint">' + esc(T('bbkSubjNote')) + '</p>' + fDims + fTypes;
   if(!BBK.valid(dr)) h += '<div class="err">' + esc(T('bbkNeedPick')) + '</div>';
-  h += '<p class="hint">' + esc(T(tab === 'basic' ? 'bbkSubjNote' : 'bbkFeasNote')) + '</p>';
+  h += '<p class="hint">' + esc(T('bbkFeasNote')) + '</p>';
   if(S.bbkMsg) h += '<div class="err">' + esc(S.bbkMsg) + '</div>';
   h += '<div class="row"><button class="pill fill sm" data-act="bbksave" ' + (BBK.valid(dr) ? '' : 'disabled') + '>' + esc(T('save')) + '</button><button class="pill sm" data-act="bbkcancel">' + esc(T('cancel')) + '</button></div></div>';
   return h;

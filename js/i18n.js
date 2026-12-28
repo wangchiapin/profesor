@@ -367,8 +367,6 @@ const D = {
   cwsHint: ['選句子的來源（我的句庫、公開句庫或主題包），挑內容和題數，可先預覽再輸出 PDF。', '选句子的来源（我的句库、公开句库或主题包），挑内容和题数，可先预览再输出 PDF。', 'Elige el origen de las frases (tus bancos, el banco público o paquetes), el contenido y la cantidad; puedes ver una vista previa antes de exportar el PDF.', 'Choose where the sentences come from (your banks, the public bank or theme packs), the content and amount; preview before exporting the PDF.'],
   cwsNoBank: ['還沒有句庫。先到「自訂句庫」分頁建立一個。', '还没有句库。先到“自订句库”分页建立一个。', 'Aún no tienes bancos. Crea uno en la pestaña «Bancos propios».', 'No banks yet. Create one in the "Custom banks" tab first.'],
   cwsBank: ['句庫', '句库', 'Banco de frases', 'Sentence bank'],
-  edTabContent: ['要考的內容', '要考的内容', 'Contenido', 'Content'],
-  edTabBasic: ['基本設定', '基本设定', 'Básico', 'Basics'],
   pracHintBbk: ['題目來源可選擇自訂設定；此遊戲連結不回傳學生成績，也不會進入排行榜。', '题目来源可选择自订设定；此游戏连结不回传学生成绩，也不会进入排行榜。', 'El origen puede ser uno de tus rangos de práctica; este enlace no envía las notas de los alumnos ni entra en el ranking.', 'Choose one of your practice ranges; this game link does not send scores back and is not on the leaderboard.'],
   pracHintCol: ['可選基本色、進階色，或你的自訂設定；此遊戲連結不回傳學生成績，也不會進入排行榜。', '可选基本色、进阶色，或你的自订设定；此游戏连结不回传学生成绩，也不会进入排行榜。', 'Elige colores básicos, avanzados o una de tus configuraciones; este enlace no envía las notas ni entra en el ranking.', 'Choose basic colors, advanced colors or one of your own setups; this link does not send scores or join the leaderboard.'],
   pracTitle: ['練習連結', '练习连结', 'Enlace de práctica', 'Practice link'],

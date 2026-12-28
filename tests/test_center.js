@@ -352,16 +352,15 @@ server.listen(0, 'localhost', async () => {
     await page.waitForSelector('#bbkCard');
     ok((await text(page, '#bbkCard')).includes('已存 0 / 5 組'), '訂閱老師：0 / 5');
     await page.click('[data-act=bbknew]'); await page.waitForSelector('#bbkCard .editor');
-    await page.click('[data-act=edtab][data-e=bbk][data-k=more]'); 
     let chips = await page.$$eval('#bbkCard .editor [data-act=bbkd]', e => e.map(x => x.dataset.k));
     ok(chips.join() === 'height,age,build,hair,eyes,nose', '第 1 關只列第 1 關的特徵', chips);
     ok((await page.$$eval('#bbkCard .editor [data-act=bbkt]', e => e.map(x => x.dataset.k))).join() === 'decode,tf,pick,more,fill,adj', '第 1 關的題型');
-    await page.click('[data-act=edtab][data-e=bbk][data-k=basic]'); await page.fill('#bbkName', '身高和年齡');
-    await page.click('[data-act=edtab][data-e=bbk][data-k=more]'); await page.click('[data-act=bbkall][data-k=d0]');
+    await page.fill('#bbkName', '身高和年齡');
+    await page.click('[data-act=bbkall][data-k=d0]');
     ok(await page.$eval('[data-act=bbksave]', b => b.disabled), '特徵全清：不能儲存');
     await page.click('[data-act=bbkd][data-k=height]'); await page.click('[data-act=bbkd][data-k=age]');
     await page.click('[data-act=bbkt][data-k=tf]');   // 取消對錯題
-    await page.click('[data-act=edtab][data-e=bbk][data-k=basic]'); await page.click('[data-act=bbkn][data-k="15"]');
+    await page.click('[data-act=bbkn][data-k="15"]');
     ok((await page.$eval('#bbkName', i => i.value)) === '身高和年齡', '點選其他東西時名稱不會消失');
     await shot(page, 'i1_editor');
     await page.click('[data-act=bbksave]'); await page.waitForSelector('#bbkCard .setrow');
@@ -369,8 +368,7 @@ server.listen(0, 'localhost', async () => {
     ok(it.name === '身高和年齡' && it.lv === 1 && it.d.join() === 'height,age' && it.t.join() === 'decode,pick,more,fill,adj' && it.n === 15 && !it.sid, '存進 bbk_sets（還沒有連結碼）', it);
     ok((await text(page, '#bbkCard')).includes('第 1 關 · 15 題 · 身高、年齡 · 看句子找人、看圖選句子、選人：誰比較＿？'), '列表摘要', await text(page, '#bbkCard'));
     // 第二組：全選＋第 3 關
-    await page.click('[data-act=bbknew]'); await page.click('[data-act=bbklv][data-k="3"]'); await page.click('[data-act=edtab][data-e=bbk][data-k=more]'); 
-    ok((await page.$$eval('#bbkCard .editor [data-act=bbkd].on', e => e.length)) === 9, '換到第 3 關：全選時跟著變成 9 個特徵');
+    await page.click('[data-act=bbknew]'); await page.click('[data-act=bbklv][data-k="3"]');    ok((await page.$$eval('#bbkCard .editor [data-act=bbkd].on', e => e.length)) === 9, '換到第 3 關：全選時跟著變成 9 個特徵');
     await page.click('[data-act=bbksave]'); await page.waitForFunction(() => document.querySelectorAll('#bbkCard .setrow').length === 2);
     d = await db(page); it = d.bbk_sets.u1.items[1];
     ok(it.name === '範圍 2' && it.lv === 3 && it.d.length === 0 && it.t.length === 0 && it.n === 10, '沒取名用預設名稱；全選存成空陣列（＝全部）', it);
@@ -384,7 +382,7 @@ server.listen(0, 'localhost', async () => {
     ok(await page.$('#bbkCard .setrow a[href*="?r=' + sid + '"]') !== null, '出現「試玩」');
     // 編輯＋改名：shared_bbk 跟著改，連結碼不變
     await page.click('[data-act=bbkedit][data-k="0"]'); await page.fill('#bbkName', '身高年齡（改）'); await page.click('[data-act=bbklv][data-k="2"]');
-    await page.click('[data-act=edtab][data-e=bbk][data-k=more]'); await page.click('[data-act=bbkd][data-k=muscle]');
+    await page.click('[data-act=bbkd][data-k=muscle]');
     await page.click('[data-act=bbksave]'); await page.waitForFunction(() => !document.querySelector('#bbkCard .editor'));
     d = await db(page); it = d.bbk_sets.u1.items[0];
     ok(it.sid === sid && it.name === '身高年齡（改）' && it.lv === 2 && it.d.join() === 'height,age,muscle', '編輯後連結碼不變', it);
@@ -1127,7 +1125,7 @@ server.listen(0, 'localhost', async () => {
     d = await db(page); const sid = d.bbk_sets.u1.items[i].sid;
     ok(sid && d.shared_bbk[sid].th === 'people', '學生連結的範圍（shared_bbk）也記下主題', sid && d.shared_bbk[sid]);
     await page.click('[data-act=lang][data-l=es]'); await page.click('[data-act=bbkedit][data-k="' + i + '"]');
-    const both = async () => { await page.click('[data-act=edtab][data-e=bbk][data-k=basic]'); const a = await text(page, '#bbkCard'); await page.click('[data-act=edtab][data-e=bbk][data-k=more]'); return a + await text(page, '#bbkCard'); };
+    const both = () => text(page, '#bbkCard');
     ok((await text(page, '#bbkCard')).includes('Tema') && (await text(page, '#bbkCard')).includes('Próximamente'), '西文：Tema／Próximamente');
     ok(await noOverflow(page), '手機寬度不會左右滑');
     // 6-4 討論第 1 批：題型名稱空格寫法、主觀提醒
@@ -1136,17 +1134,14 @@ server.listen(0, 'localhost', async () => {
     await page.click('[data-act=lang][data-l=tc]');
     const tt = await both();
     ok(tt.includes('選人：誰比較＿？') && !tt.includes('誰比較…'), '題型名稱改成「選人：誰比較＿？」');
-    await page.click('[data-act=edtab][data-e=bbk][data-k=basic]');
-    ok((await text(page, '#bbkCard .editor')).includes('有些題目比較主觀') && !(await text(page, '#bbkCard .editor')).includes('特徵選太少') && await page.$('#bbkCard .editor .notice') === null, '基本設定只放主觀提醒（灰色小字），沒有黃色框；說明關卡內容' + ((await text(page, '#bbkCard .editor')).includes('第 2 關：第 1 關的句型') ? '' : '（缺）'));
-    await page.click('[data-act=edtab][data-e=bbk][data-k=basic]'); await page.click('[data-act=bbklv][data-k="2"]');
+    ok((await text(page, '#bbkCard .editor')).includes('有些題目比較主觀') && await page.$('#bbkCard .editor .notice') === null, '主觀提醒是灰色小字，沒有黃色框；說明關卡內容' + ((await text(page, '#bbkCard .editor')).includes('第 2 關：第 1 關的句型') ? '' : '（缺）'));
+    await page.click('[data-act=bbklv][data-k="2"]');
     const t2 = await both();
     ok(t2.includes('選人：誰比 A ＿？') && t2.includes('選人：A 比誰＿？') && t2.includes('選比較詞'), '第 2 關題型名稱：選人：誰比 A ＿？／選人：A 比誰＿？／選比較詞');
     await shot(page, 's2_bbk_labels');
-    await page.click('[data-act=edtab][data-e=bbk][data-k=basic]'); await page.click('[data-act=bbklv][data-k="1"]'); await page.click('[data-act=edtab][data-e=bbk][data-k=more]');
-    ok(JSON.stringify(await page.$$eval('[data-act=bbkt]', b => b.map(x => x.dataset.k))) === JSON.stringify(['decode', 'tf', 'pick', 'more', 'fill', 'adj']), '第 1 關題型多了「選比較詞」「選形容詞」');
+    await page.click('[data-act=bbklv][data-k="1"]');    ok(JSON.stringify(await page.$$eval('[data-act=bbkt]', b => b.map(x => x.dataset.k))) === JSON.stringify(['decode', 'tf', 'pick', 'more', 'fill', 'adj']), '第 1 關題型多了「選比較詞」「選形容詞」');
     ok((await text(page, '#bbkCard')).includes('選形容詞'), '題型名稱：選形容詞');
-    await page.click('[data-act=edtab][data-e=bbk][data-k=basic]'); await page.click('[data-act=bbklv][data-k="3"]'); await page.click('[data-act=edtab][data-e=bbk][data-k=more]');
-    ok((await page.$$eval('[data-act=bbkt]', b => b.map(x => x.dataset.k))).includes('fill'), '第 3 關題型多了「選比較詞」');
+    await page.click('[data-act=bbklv][data-k="3"]');    ok((await page.$$eval('[data-act=bbkt]', b => b.map(x => x.dataset.k))).includes('fill'), '第 3 關題型多了「選比較詞」');
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
   { // 中心的版本號
     const ix = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
@@ -1188,7 +1183,7 @@ server.listen(0, 'localhost', async () => {
     ok((await text(page, '#bbkCard .ph span')) === '自訂設定' && (await text(page, '#bbkCard .ph .cq')).includes('1 / 5'), '比比看：標題＝分頁名，額度在旁邊');
     ok((await page.$$eval('#bbkCard .setrow button, #bbkCard .setrow a', e => e.map(x => x.textContent.trim()))).join() === '編輯,試玩,刪除', '比比看：列上只有 編輯／試玩／刪除', await page.$$eval('#bbkCard .setrow button, #bbkCard .setrow a', e => e.map(x => x.textContent.trim())));
     await page.click('[data-act=bbkedit][data-k="0"]');
-    ok((await page.$$eval('#bbkCard .etabs button', e => e.map(x => x.textContent))).join() === '回上一頁,基本設定,要考的內容', '比比看編輯器：回上一頁｜基本設定｜要考的內容');
+    ok((await page.$$eval('#bbkCard .etabs button', e => e.map(x => x.textContent))).join() === '回上一頁' && !!(await page.$('#bbkName')) && !!(await page.$('#bbkCard [data-act=bbkd]')) && (await page.$$('#bbkCard [data-act=bbksave]')).length === 1, '比比看編輯器：所有設定同一頁，只有一個儲存鍵');
     ok(await page.$('#bbkCard .setrow') === null, '比比看編輯時整頁只剩編輯畫面');
     await page.click('[data-act=bbkcancel]');
     await page.evaluate(() => __profesor.go('game/bbk/links')); await page.waitForSelector('#pracCard');
