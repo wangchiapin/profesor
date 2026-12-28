@@ -85,7 +85,7 @@ async function loadAccount(user){
   const d = p.exists ? p.data() : {};
   const plan = { plan: d.plan || 'free', expiresAt: tsMs(d.expiresAt) };
   plan.active = planActive(plan);
-  const acct = { admin: !!(user.email === ADMIN_EMAIL && user.emailVerified), maint: {}, plan, cslots: {}, classes: {}, clsReady: true, banks: [], bslots: {}, configs: [], extrasReady: true, babanks: { ba: [], bei: [] }, babslots: { ba: {}, bei: {} }, baReady: true, bbk: [], bbkReady: true, dragon: { themes: [], sets: [] }, dragonReady: true, rayo: { banks: [] }, rayoReady: true };
+  const acct = { admin: !!(user.email === ADMIN_EMAIL && user.emailVerified), maint: {}, geo: {}, plan, cslots: {}, classes: {}, clsReady: true, banks: [], bslots: {}, configs: [], extrasReady: true, babanks: { ba: [], bei: [] }, babslots: { ba: {}, bei: {} }, baReady: true, bbk: [], bbkReady: true, dragon: { themes: [], sets: [] }, dragonReady: true, rayo: { banks: [] }, rayoReady: true };
   adminMode = acct.admin;
   markTeacher(acct.admin ? '' : user.uid);
   if(!acct.admin) countLogin(user.uid);   // 不等它
@@ -106,6 +106,7 @@ async function loadAccount(user){
   try{
     const ps = await db.collection('portalStatus').get();
     ps.docs.forEach(d => {
+      if(d.id.indexOf('geo-') === 0){ if(d.data().on === true) acct.geo[d.id.slice(4)] = true; return; }   // 限台灣開關：geo-<遊戲代號>
       if(d.id.indexOf('center-') !== 0) return;
       const g = d.id.slice(7), off = d.data().off;
       if(off === true) acct.maint[g] = true; else if(off === false) delete acct.maint[g];
@@ -307,7 +308,9 @@ async function ensureDragonSid(cur, i){
   return writeDragon(cur.themes, sets);
 }
 // 內建主題練習連結（?th=，不用存資料庫）；範圍連結（?d=）；班級連結（?class=，可再帶 &d=）
-const linkDragonQuick = ids => GAME_URL.dragon + '?th=' + ids.join('-');
+// o＝老師 uid：後台打開「限台灣」時，遊戲用它查老師是不是付費中（付費老師的學生在國外也能玩）
+const linkDragonQuick = ids => GAME_URL.dragon + '?th=' + ids.join('-') + '&o=' + uid();
+const openUrl = g => GAME_URL[g] + (g === 'dragon' ? '?o=' + uid() : '');   // 老師自己按「開啟遊戲」
 const linkDragonSet = sid => GAME_URL.dragon + '?d=' + sid;
 const linkDragon = (cid, sid) => GAME_URL.dragon + '?class=' + cid + (sid ? '&d=' + sid : '');
 
@@ -601,8 +604,9 @@ async function loadFeedback(){
 }
 const setFeedbackDone = (id, done) => db.collection('center_feedback').doc(id).update({ done });
 const deleteFeedback = id => db.collection('center_feedback').doc(id).delete();
+const setGeo = (id, on) => db.collection('portalStatus').doc('geo-' + id).set({ on });   // 限台灣
 const setSwitch = (id, off) => db.collection('portalStatus').doc('center-' + id).set({ off });
 
-window.DATA = { loadTeacherUse, loadStudentPlays, loadSubData, setMembersSeen, saveMemberPlan, approveRequest, rejectRequest, addActivity, savePricing, loadFeedback, setFeedbackDone, deleteFeedback, setSwitch, isAdminMode, ADM, get MAX_CLASSES(){ return adminMode ? ADM.classes : planOn ? MAX_CLASSES : FREE_CLASSES; }, get DRAGON_THEMES_MAX(){ return adminMode ? ADM.themes : planOn ? DRAGON_THEMES_MAX : DRAGON_FREE_THEMES; }, get DRAGON_WORDS_MAX(){ return adminMode ? ADM.words : DRAGON_WORDS_MAX; }, get DRAGON_SETS_MAX(){ return adminMode ? ADM.sets : planOn ? DRAGON_SETS_MAX : DRAGON_FREE_SETS; }, init, onUser, login, logout, loadAccount, createClass, saveClass, deleteClass, loadScores, loadPlays, deleteDocs, sendFeedback,
+window.DATA = { loadTeacherUse, loadStudentPlays, loadSubData, setMembersSeen, saveMemberPlan, approveRequest, rejectRequest, addActivity, savePricing, loadFeedback, setFeedbackDone, deleteFeedback, setSwitch, setGeo, openUrl, isAdminMode, ADM, get MAX_CLASSES(){ return adminMode ? ADM.classes : planOn ? MAX_CLASSES : FREE_CLASSES; }, get DRAGON_THEMES_MAX(){ return adminMode ? ADM.themes : planOn ? DRAGON_THEMES_MAX : DRAGON_FREE_THEMES; }, get DRAGON_WORDS_MAX(){ return adminMode ? ADM.words : DRAGON_WORDS_MAX; }, get DRAGON_SETS_MAX(){ return adminMode ? ADM.sets : planOn ? DRAGON_SETS_MAX : DRAGON_FREE_SETS; }, init, onUser, login, logout, loadAccount, createClass, saveClass, deleteClass, loadScores, loadPlays, deleteDocs, sendFeedback,
   ensureColoresSid, saveColoresCfg, deleteColoresCfg, coloresLinkOff, linkColoresPractice, coloresMax, saveBbkSet, deleteBbkSet, ensureBbkSid, bbkMax, saveRayoBank, deleteRayoBank, ensureRayoSid, linkRayoPractice, linkRayoJoin, linkRayo, saveDragonTheme, deleteDragonTheme, saveDragonSet, deleteDragonSet, ensureDragonSid, linkDragonQuick, linkDragonSet, linkDragon, DRAGON_WORDS_MIN, saveCorreBank, deleteCorreBank, saveBaBank, loadBaImgs, deleteBaBank, loadSentences, loadSentenceTokens, loadBlocks, linkBaBankPractice, linkCorrePractice, linkCorre, linkCorrePublic, linkColores, linkBbk, linkBbkPractice, linkBaBei, explain, isRealUser, PORTAL_URL, GAME_URL, TEACHER_URL, tsMs };
 })();

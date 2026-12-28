@@ -91,9 +91,9 @@ server.listen(0, 'localhost', async () => {
   { const { page, errors, ctx } = await open(browser, { q: '?dev=dragon', hash: '#/game/dragon/links' });
     await page.waitForSelector('#dragonQuick [data-act=dqk]');
     const url0 = await page.$eval('#dragonQuick .url', e => e.textContent);
-    ok(/\?th=food-animal-color$/.test(url0), '快速連結預設 3 個主題', url0);
+    ok(/\?th=food-animal-color&o=u1$/.test(url0), '快速連結預設 3 個主題', url0);
     await page.click('[data-act=dqk][data-k=fruit]');
-    ok((await page.$eval('#dragonQuick .url', e => e.textContent)).endsWith('?th=food-animal-color-fruit'), '訂閱可勾 10 個主題中的水果');
+    ok((await page.$eval('#dragonQuick .url', e => e.textContent)).endsWith('?th=food-animal-color-fruit&o=u1'), '訂閱可勾 10 個主題中的水果');
     ok(!(await page.$('#dragonQuick .lockbtn[data-act=needsub]')), '訂閱：沒有鎖住的主題');
     await go(page, '#/game/dragon/content'); await page.waitForSelector('[data-act=dgnew]');
     // 自訂主題
@@ -195,7 +195,7 @@ server.listen(0, 'localhost', async () => {
     const names = await page.$$eval('#dragonQuick [data-act=dqk]', e => e.map(x => x.textContent.replace('✓ ', '')));
     ok(names.join() === '食物,動物,顏色,交通,家裡', '免費 5 個是食物、動物、顏色、交通、家裡', names);
     for(const k of ['transport', 'home']) await page.click('[data-act=dqk][data-k=' + k + ']');
-    ok((await page.$eval('#dragonQuick .url', e => e.textContent)).endsWith('?th=food-animal-color-transport-home'), '免費連結：5 個主題');
+    ok((await page.$eval('#dragonQuick .url', e => e.textContent)).endsWith('?th=food-animal-color-transport-home&o=u1'), '免費連結：5 個主題');
     await go(page, '#/game/dragon/content'); await page.waitForSelector('[data-act=dgnew]');
     await page.click('[data-act=dgnew]'); await page.fill('#dgName', '旅行');
     await page.fill('#dgText', '機場，aeropuerto\n護照，pasaporte\n行李，equipaje\n海關，aduana\n飛機，avión\n機票，billete');

@@ -257,7 +257,7 @@ function homeHtml(){
       (!m && gameMaint(g) ? '<span class="badge">🔧 ' + esc(T('maintAdminBadge')) + '</span>' : '') +
       '<div class="row act">' +
       (m ? '<button class="pill fill sm" data-act="maintclick">' + esc(T('manage')) + '</button><span class="pill sm" data-act="maintclick">' + esc(T('openGame')) + '</span>'
-         : '<button class="pill fill sm" data-act="togame" data-g="' + g + '" data-t="content">' + esc(T('manage')) + '</button><a class="pill sm" href="' + DATA.GAME_URL[g] + '" target="_blank" rel="noopener">' + esc(T('openGame')) + '</a>') +
+         : '<button class="pill fill sm" data-act="togame" data-g="' + g + '" data-t="content">' + esc(T('manage')) + '</button><a class="pill sm" href="' + esc(DATA.openUrl(g)) + '" target="_blank" rel="noopener">' + esc(T('openGame')) + '</a>') +
       '</div></div>';
   }).join('') + '</div></div>';
   return plan + '<div class="homeshell">' + sideHtml(false) + '<div class="homemain">' + tools + games + '</div></div>';
@@ -2455,6 +2455,7 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
   const pl = e.target.closest('[data-admplan]'); if(pl){ ADMSUB.changePlan(pl.dataset.admplan, pl.value); return; }
   const sw = e.target.closest('[data-admsw]'); if(sw){ ADMINUI.setSwitch(sw.dataset.admsw, sw.checked); return; }
+  const gs = e.target.closest('[data-admgeo]'); if(gs){ ADMINUI.setGeo(gs.dataset.admgeo, gs.checked); return; }
   const s = e.target.closest('[data-sel]'); if(!s) return;
   { const m = /^(corre|pub)(src|lv)$/.exec(s.dataset.sel || '');
     if(m){

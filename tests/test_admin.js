@@ -49,6 +49,13 @@ server.listen(0, 'localhost', async () => {
       }
       ok(true, '開關切換兩次都有存：' + id);
     }
+    ok(await page.$$eval('[data-admgeo]', e => e.map(x => x.dataset.admgeo + x.checked).join()) === 'dragonfalse', '限台灣：只有墨龍、預設關');
+    for(const on of [true, false]){
+      await page.click('[data-admgeo=dragon]');
+      await page.waitForFunction(v => { const d = window.__DB['subscription-48d3c'].portalStatus['geo-dragon'], el = document.querySelector('[data-admgeo=dragon]'); return d && d.on === v && el && el.checked === v && !el.disabled; }, on);
+      ok((await db(page)).portalStatus['center-dragon'].off === false, '限台灣' + (on ? '打開' : '關掉') + '有存、不動維修開關');
+      if(on) await shot(page, label + '_geo');
+    }
     await page.click('[data-admsw="corre"]'); await page.waitForSelector('[data-admsw="corre"]:not(:checked):not([disabled])');
     await page.click('.side [data-k=games]'); await page.waitForSelector('#homeGames');
     { const t = await text(page, '#homeGames'); ok(t.includes('只有你'), '關掉後首頁卡片立刻標示', t.slice(0, 300)); }
