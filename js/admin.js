@@ -5,7 +5,6 @@
   const TYPE = { idea: '建議', bug: '問題', other: '其他' };
   const LANG = { tc: '繁中', sc: '簡中', es: '西文', en: '英文' };
   const FILTERS = [['open', '未處理'], ['all', '全部'], ['idea', '建議'], ['bug', '問題'], ['other', '其他']];
-  const GEO_GAMES = ['dragon'];   // 已經接上「限台灣」的遊戲（遊戲端要有 game-kit parts/twonly.js）
   const PAGE = { home: '首頁', classes: '班級', 'class': '班級頁', game: '遊戲頁', settings: '遊戲設定', bank: '句庫編輯', print: '學習單', admin: '管理後台' };
   const A = { list: [], state: '', filter: 'open', busy: {}, msg: '' };
   let ctx;   // app.js 給的：S, esc, render, toast, games(), tools()
@@ -51,12 +50,7 @@
     return '<p class="hint">關掉後，其他老師看不到內容；你自己照常可以用。</p>' +
       (A.msg && A.state !== 'error' ? '<div class="err">' + esc(A.msg) + '</div>' : '') +
       '<p class="sec">遊戲</p><div class="adm-grid">' + ctx.games().map(g => item(g.id, g.name, '維修中')).join('') + '</div>' +
-      '<p class="sec">小工具</p><div class="adm-grid">' + ctx.tools().map(t => item('tool-' + t.id, t.name, '未開放')).join('') + '</div>' +
-      '<p class="sec">限台灣</p><p class="hint">打開後，台灣以外的人不能玩，會看到鎖頭和「私訊我」。付費期間的老師建立的連結不受限，學生在國外也能玩。</p><div class="adm-grid">' +
-      ctx.games().filter(g => GEO_GAMES.indexOf(g.id) >= 0).map(g => {
-        const on = !!ctx.S.a.geo[g.id];
-        return '<label class="adm-sw"><span>' + esc(g.name) + (on ? '<em>只限台灣</em>' : '') + '</span><input type="checkbox" role="switch" data-admgeo="' + g.id + '"' + (on ? ' checked' : '') + (A.busy['geo-' + g.id] ? ' disabled' : '') + '></label>';
-      }).join('') + '</div>';
+      '<p class="sec">小工具</p><div class="adm-grid">' + ctx.tools().map(t => item('tool-' + t.id, t.name, '未開放')).join('') + '</div>';
   }
 
   function html(tab){
@@ -85,15 +79,6 @@
     }catch(e){ console.error(e); A.msg = '儲存失敗，請確認登入的是管理員帳號。'; }
     delete A.busy[id]; ctx.render();
   }
-  async function setGeo(id, on){
-    const S = ctx.S, k = 'geo-' + id; A.busy[k] = true; A.msg = ''; ctx.render();
-    try{
-      await DATA.setGeo(id, on);
-      if(on) S.a.geo[id] = true; else delete S.a.geo[id];
-      ctx.toast(on ? '已限台灣' : '已取消限制');
-    }catch(e){ console.error(e); A.msg = '儲存失敗，請確認登入的是管理員帳號。'; }
-    delete A.busy[k]; ctx.render();
-  }
   // CSV 開頭是 = + - @ 的內容前面加 '，避免試算表當成公式
   function csv(){
     const q = v => { let s = String(v == null ? '' : v); if(/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
@@ -104,5 +89,5 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
-  window.ADMINUI = { setup(c){ ctx = c; ADMSUB.setup(c); ADMUSE.setup(c); ADMTEACH.setup(c); }, reset, load, html, badge, toggleDone, remove, setSwitch, setGeo, csv, setFilter(k){ A.filter = k; ctx.render(); } };
+  window.ADMINUI = { setup(c){ ctx = c; ADMSUB.setup(c); ADMUSE.setup(c); ADMTEACH.setup(c); }, reset, load, html, badge, toggleDone, remove, setSwitch, csv, setFilter(k){ A.filter = k; ctx.render(); } };
 })();

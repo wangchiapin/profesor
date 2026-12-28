@@ -2455,7 +2455,6 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
   const pl = e.target.closest('[data-admplan]'); if(pl){ ADMSUB.changePlan(pl.dataset.admplan, pl.value); return; }
   const sw = e.target.closest('[data-admsw]'); if(sw){ ADMINUI.setSwitch(sw.dataset.admsw, sw.checked); return; }
-  const gs = e.target.closest('[data-admgeo]'); if(gs){ ADMINUI.setGeo(gs.dataset.admgeo, gs.checked); return; }
   const s = e.target.closest('[data-sel]'); if(!s) return;
   { const m = /^(corre|pub)(src|lv)$/.exec(s.dataset.sel || '');
     if(m){
