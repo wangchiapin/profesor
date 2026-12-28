@@ -27,7 +27,7 @@ window.HELP = {
      ],
      [
       "產生連結",
-      "連結有兩種：<ul><li><b>練習連結</b>：在遊戲頁「連結」分頁最上面的卡片就能產生，也可以複製各項目旁的「試玩」連結，不用開班級。學生打開就能玩，但成績不會回傳給你。</li><li><b>班級連結</b>（免費版 1 個班）：到遊戲頁的「連結」分頁，上面選班級，再選好句庫、自訂設定或範圍，產生連結。學生輸入暱稱後，每一回合的成績會自動回傳到成績冊。</li></ul>"
+      "學生用<b>班級連結</b>（免費版 1 個班）：到遊戲頁的「連結」分頁，上面選班級，再選好句庫、自訂設定或範圍，產生連結。學生輸入暱稱後，每一回合的成績會自動回傳到成績冊。自己想先看看，可以按各項目旁的「試玩」（不記成績）。",
      ],
      [
       "傳給學生",
@@ -50,7 +50,7 @@ window.HELP = {
      "<b>批次匯入</b>：一行一句，格式是「中文 | 西班牙文 | 英文」。",
      "<b>從公開句庫／主題包加入</b>：不用自己一句一句打。可以從「公開句庫」（A1、A2 免費，B1 需訂閱）或「主題包」（訂閱）挑句子，或整包加入，複製進你的句庫（不會改到原本的句庫）。加進來後可以再修改。",
      "<b>干擾字</b>（訂閱功能）：遊戲出這一句時，會先用這些字當干擾，讓學生練習分辨相似字。每句最多 5 個。",
-     "<b>不建句庫也能用</b>：在「跑吧」遊戲頁的「連結」分頁，班級連結的「題目來源」選「公開句庫 A1／A2」（訂閱後還有 B1 和主題包），直接用內建的句子出題。內建句庫依《當代中文課程》1、2、3 冊的語法點分成 A1、A2、B1，詞彙不超過華語八千詞對應等級。同一個分頁的「練習連結」卡可以直接做出不收成績的連結和 QR code。"
+     "<b>不建句庫也能用</b>：在「跑吧」遊戲頁的「連結」分頁，班級連結的「題目來源」選「公開句庫 A1／A2」（訂閱後還有 B1 和主題包），直接用內建的句子出題。內建句庫依《當代中文課程》1、2、3 冊的語法點分成 A1、A2、B1，詞彙不超過華語八千詞對應等級。"
     ],
     "plan": [
      "1 個句庫，每庫最多 50 句；公開句庫 A1、A2",
@@ -66,7 +66,6 @@ window.HELP = {
      "<b>格數</b>：色塊板有幾列、幾欄",
      "<b>愛心</b>：學生可以錯幾次（3、5 或無限）",
      "<b>顏色</b>：<ul><li>基本色（9 種）：紅、黃、藍、綠、黑、白、灰、橘、紫</li><li>進階色（14 種）：再加上粉紅、咖啡、深淺灰、深淺藍、深淺綠</li><li>自訂顏色（訂閱功能）</li></ul>",
-     "<b>練習連結</b>：不用先建立設定，「基本色」「進階色」「基本色＋進階色」可以直接在「連結」分頁做成連結。",
      "<b>數字</b>：<ul><li>0–999</li><li>0–9999</li><li>自訂數字（訂閱功能）：用逗號分開，可以寫範圍，例如「1, 2, 10-20, 100」，最多 200 個</li></ul>"
     ],
     "note": "不想再讓學生用某組設定時，把它刪掉，連結就會失效。",
@@ -123,10 +122,10 @@ window.HELP = {
     "intro": "學生玩墨龍飛天時，只會吃你選的主題裡的字。免費和訂閱開放的主題不一樣。",
     "items": [
      "<b>內建主題（10 個）</b>：食物、水果、動物、顏色、交通、身體、衣服、職業、天氣、家裡",
-     "<b>誰能用哪些主題</b>：公開頁面只開放食物、動物、顏色；免費老師的練習連結可以再加交通、家裡，共 5 個；訂閱老師 10 個主題全開",
+     "<b>誰能用哪些主題</b>：公開頁面只開放食物、動物、顏色；免費老師可以再加交通、家裡，共 5 個；訂閱老師 10 個主題全開",
      "<b>自訂字庫</b>：在「自訂字庫」分頁建立，免費 1 個、訂閱 5 個，每個 6～40 個詞，每個詞最多 4 個字。一行一個詞，可以直接寫「機場，aeropuerto，airport」；簡體、拼音和翻譯會自動產生，產生後也可以自己修改。",
      "<b>練習範圍</b>：在「練習範圍」分頁，把內建主題和自訂字庫組成一組，免費 1 組、訂閱 5 組，再產生連結給學生。自訂字庫要放進練習範圍才能試玩或產生連結。",
-     "<b>連結</b>：練習連結（免費）不記成績；班級連結請學生輸入暱稱，成績（分數、吃對幾個、飛行高度、常吃錯的字）會自動回到成績冊。",
+     "<b>連結</b>：班級連結請學生輸入暱稱，成績（分數、吃對幾個、飛行高度、常吃錯的字）會自動回到成績冊。",
      "<b>學習單</b>（訂閱）：可勾選題型（配對、翻譯、選擇、聽寫、造句），可「混合出題」（把勾選的主題合在一起隨機出題）、附單字表和答案頁，可選繁體或簡體，以及西文或英文輔助。"
     ],
     "note": "改了自訂字庫的單字，已經傳出去的練習範圍連結會自動換成新單字。",
@@ -165,18 +164,18 @@ window.HELP = {
      "<b>自訂字庫</b>：到「內容」分頁建立。可以從內建的 1384 個字依級別（N1、N2、L1～L5）挑字，也可以貼一段課文，讓系統找出裡面的字；內建沒有的字可以自己加，讀音自己輸入（wo3 或 wǒ 都可以，多音字用逗號隔開）。",
      "<b>字數與個數</b>：每個字庫最少 10 字。免費 1 個字庫、最多 70 字；訂閱 5 個字庫、每個最多 150 字。",
      "<b>讀音</b>：內建字的讀音預設照 GoodTeacher，可以在每個字庫裡改，只影響那個字庫。",
-     "<b>練習連結</b>（免費）：到「連結」分頁，選字庫後複製連結。學生玩你的字庫，不回傳成績、不上公開排行榜。自訂字庫只有簡單、普通兩種難度。",
+     "<b>自訂字庫的難度</b>：自訂字庫只有簡單、普通兩種難度。",
      "<b>班級連結</b>：選班級、字庫（也可以不選，用內建字庫），還可以鎖定難度、題數（10～30，每 5 題一檔）和鍵盤；鎖定的學生不能改，不鎖就讓學生自己選。學生輸入暱稱後，成績自動回到成績冊。",
      "<b>成績冊</b>：在「成績」分頁，可以依「設定」篩選；每位學生看最好成績（被劈次數、答對題數）、用時、星星、玩了幾次、最近一次，以及常錯的字；整班常錯的字也有排名。可以匯出 CSV。",
      "<b>班級排行榜</b>：班級設定裡開啟後，學生玩完會看到同設定的班級前 10 名（被劈少的在前，一樣再比誰快）。",
-     "<b>連線房間</b>：在遊戲裡按「連線」開房。從你的練習連結進去開房，就能用自訂字庫，題數可以選到 30 題（免費老師也可以）；學生用房號或邀請連結加入，不需要有你的字庫。",
+     "<b>連線房間</b>：在遊戲裡按「連線」開房。在班級連結選你的字庫，用「開房連結」開房，就能用自訂字庫；學生用房號或邀請連結加入，不需要有你的字庫。",
      "<b>班級連線房間</b>：在「連結」分頁的班級連結下面，複製「開房連結」給自己用，開出來的房間最多 35 人（一般房間 15 人），每位學生玩完，成績會自動記進這個班的成績冊（設定名稱前有 👥）。可以設定「固定房號」，每次開房都用同一組號碼；學生輸入房號或用「加入連結」進來，不需要班級連結。",
      "<b>學習單（訂閱）</b>：在「學習單」分頁選字的來源（我的字庫、內建字庫依級別、或貼上想練的字）、題型（看字寫拼音、看字寫注音、拼音補聲調）、字表和答案頁，就能輸出 PDF。讀音跟遊戲裡的一樣。",
-     "<b>老師中心按鈕</b>：公開的遊戲頁有一顆「老師中心」鈕，可以直接回到這裡；學生用的班級連結和練習連結看不到它。"
+     "<b>老師中心按鈕</b>：公開的遊戲頁有一顆「老師中心」鈕，可以直接回到這裡；學生用的班級連結看不到它。"
     ],
     "note": "字庫碼建立後不會換，你之後改字或改讀音，已經發出去的連結會自動跟著變。",
     "plan": [
-     "免費：1 個字庫（70 字）、練習連結、班級連結與自動回傳成績、成績冊、班級排行榜、鎖定設定、匯出 CSV、連線房間（含班級房間）",
+     "免費：1 個字庫（70 字）、班級連結與自動回傳成績、成績冊、班級排行榜、鎖定設定、匯出 CSV、連線房間（含班級房間）",
      "訂閱：5 個字庫（每個 150 字）、5 個班、學習單 PDF"
     ]
    },
@@ -217,7 +216,7 @@ window.HELP = {
      ],
      [
       "生成连结",
-      "连结有两种：<ul><li><b>练习连结</b>：在游戏页“连结”分页最上面的卡片就能生成，也可以复制各项目旁的“试玩”连结，不用开班级。学生开启就能玩，但成绩不会回传给你。</li><li><b>班级连结</b>（免费版 1 个班）：到游戏页的“连结”分页，上面选班级，再选好句库、自订设定或范围，生成连结。学生输入昵称后，每一回合的成绩会自动回传到成绩册。</li></ul>"
+      "学生用<b>班级连结</b>（免费版 1 个班）：到游戏页的“连结”分页，上面选班级，再选好句库、自订设定或范围，生成连结。学生输入暱称后，每一回合的成绩会自动回传到成绩册。自己想先看看，可以按各项目旁的“试玩”（不记成绩）。",
      ],
      [
       "传给学生",
@@ -240,7 +239,7 @@ window.HELP = {
      "<b>批次汇入</b>：一行一句，格式是“中文 | 西班牙文 | 英文”。",
      "<b>从公开句库／主题包加入</b>：不用自己一句一句打。可以从“公开句库”（A1、A2 免费，B1 需订阅）或“主题包”（订阅）挑句子，或整包加入，复制进你的句库（不会改到原本的句库）。加进来后可以再修改。",
      "<b>干扰字</b>（订阅功能）：游戏出这一句时，会先用这些字当干扰，让学生练习分辨相似字。每句最多 5 个。",
-     "<b>不建句库也能用</b>：在“跑吧”游戏页的“连结”分页，班级连结的“题目来源”选“公开句库 A1／A2”（订阅后还有 B1 和主题包），直接用内置的句子出题。内置句库依《当代中文课程》1、2、3 册的语法点分成 A1、A2、B1，词汇不超过华语八千词对应等级。同一个分页的“公开句库练习连结”可以直接做出不收成绩的连结和 QR code。"
+     "<b>不建句库也能用</b>：在“跑吧”游戏页的“连结”分页，班级连结的“题目来源”选“公开句库 A1／A2”（订阅后还有 B1 和主题包），直接用内置的句子出题。内置句库依《当代中文课程》1、2、3 册的语法点分成 A1、A2、B1，词汇不超过华语八千词对应等级。"
     ],
     "plan": [
      "1 个句库，每库最多 50 句；公开句库 A1、A2",
@@ -257,7 +256,6 @@ window.HELP = {
      "<b>爱心</b>：学生可以错几次（3、5 或无限）",
      "<b>颜色</b>：<ul><li>基本色（9 种）：红、黄、蓝、绿、黑、白、灰、橘、紫</li><li>进阶色（14 种）：再加上粉红、咖啡、深浅灰、深浅蓝、深浅绿</li><li>自订颜色（订阅功能）</li></ul>",
      "<b>数字</b>：<ul><li>0–999</li><li>0–9999</li><li>自订数字（订阅功能）：用逗号分开，可以写范围，例如“1, 2, 10-20, 100”，最多 200 个</li></ul>",
-     "<b>练习连结</b>：不用先建立设定，“基本色”“进阶色”“基本色＋进阶色”可以直接在“连结”分页做成连结。"
     ],
     "note": "不想再让学生用某组设定时，把它删掉，连结就会失效。",
     "plan": [
@@ -313,10 +311,10 @@ window.HELP = {
     "intro": "学生玩墨龙飞天时，只会吃你选的主题里的字。免费和订阅开放的主题不一样。",
     "items": [
      "<b>内建主题（10 个）</b>：食物、水果、动物、颜色、交通、身体、衣服、职业、天气、家里",
-     "<b>谁能用哪些主题</b>：公开页面只开放食物、动物、颜色；免费老师的练习连结可以再加交通、家里，共 5 个；订阅老师 10 个主题全开",
+     "<b>谁能用哪些主题</b>：公开页面只开放食物、动物、颜色；免费老师可以再加交通、家里，共 5 个；订阅老师 10 个主题全开",
      "<b>自订字库</b>：在“自订字库”分页建立，免费 1 个、订阅 5 个，每个 6～40 个词，每个词最多 4 个字。一行一个词，可以直接写“机场，aeropuerto，airport”；简体、拼音和翻译会自动产生，产生后也可以自己修改。",
      "<b>练习范围</b>：在“练习范围”分页，把内建主题和自订字库组成一组，免费 1 组、订阅 5 组，再产生连结给学生。自订字库要放进练习范围才能试玩或产生连结。",
-     "<b>连结</b>：练习连结（免费）不记成绩；班级连结请学生输入暱称，成绩（分数、吃对几个、飞行高度、常吃错的字）会自动回到成绩册。",
+     "<b>连结</b>：班级连结请学生输入暱称，成绩（分数、吃对几个、飞行高度、常吃错的字）会自动回到成绩册。",
      "<b>学习单</b>（订阅）：可勾选题型（配对、翻译、选择、听写、造句），可“混合出题”（把勾选的主题合在一起随机出题）、附单字表和答案页，可选繁体或简体，以及西文或英文辅助。"
     ],
     "note": "改了自订字库的单字，已经传出去的练习范围连结会自动换成新单字。",
@@ -355,18 +353,18 @@ window.HELP = {
      "<b>自订字库</b>：到“内容”分页建立。可以从内建的 1384 个字依级别（N1、N2、L1～L5）挑字，也可以贴一段课文，让系统找出里面的字；内建没有的字可以自己加，读音自己输入（wo3 或 wǒ 都可以，多音字用逗号隔开）。",
      "<b>字数与个数</b>：每个字库最少 10 字。免费 1 个字库、最多 70 字；订阅 5 个字库、每个最多 150 字。",
      "<b>读音</b>：内建字的读音预设照 GoodTeacher，可以在每个字库里改，只影响那个字库。",
-     "<b>练习连结</b>（免费）：到“连结”分页，选字库后复制连结。学生玩你的字库，不回传成绩、不上公开排行榜。自订字库只有简单、普通两种难度。",
+     "<b>自订字库的难度</b>：自订字库只有简单、普通两种难度。",
      "<b>班级连结</b>：选班级、字库（也可以不选，用内建字库），还可以锁定难度、题数（10～30，每 5 题一档）和键盘；锁定的学生不能改，不锁就让学生自己选。学生输入昵称后，成绩自动回到成绩册。",
      "<b>成绩册</b>：在“成绩”分页，可以依“设定”筛选；每位学生看最好成绩（被劈次数、答对题数）、用时、星星、玩了几次、最近一次，以及常错的字；整班常错的字也有排名。可以汇出 CSV。",
      "<b>班级排行榜</b>：班级设定里开启后，学生玩完会看到同设定的班级前 10 名（被劈少的在前，一样再比谁快）。",
-     "<b>连线房间</b>：在游戏里按“连线”开房。从你的练习连结进去开房，就能用自订字库，题数可以选到 30 题（免费老师也可以）；学生用房号或邀请连结加入，不需要有你的字库。",
+     "<b>连线房间</b>：在游戏里按“连线”开房。在班级连结选你的字库，用“开房连结”开房，就能用自订字库；学生用房号或邀请连结加入，不需要有你的字库。",
      "<b>班级连线房间</b>：在「连结」分页的班级连结下面，复制「开房连结」给自己用，开出来的房间最多 35 人（一般房间 15 人），每位学生玩完，成绩会自动记进这个班的成绩册（设定名称前有 👥）。可以设定「固定房号」，每次开房都用同一组号码；学生输入房号或用「加入连结」进来，不需要班级连结。",
      "<b>学习单（订阅）</b>：在「学习单」分页选字的来源（我的字库、内建字库依级别、或贴上想练的字）、题型（看字写拼音、看字写注音、拼音补声调）、字表和答案页，就能输出 PDF。读音跟游戏里的一样。",
-     "<b>老师中心按钮</b>：公开的游戏页有一颗“老师中心”钮，可以直接回到这里；学生用的班级连结和练习连结看不到它。"
+     "<b>老师中心按钮</b>：公开的游戏页有一颗“老师中心”钮，可以直接回到这里；学生用的班级连结看不到它。"
     ],
     "note": "字库码建立后不会换，你之后改字或改读音，已经发出去的连结会自动跟着变。",
     "plan": [
-     "免费：1 个字库（70 字）、练习连结、班级连结与自动回传成绩、成绩册、班级排行榜、锁定设定、汇出 CSV、连线房间（含班级房间）",
+     "免费：1 个字库（70 字）、班级连结与自动回传成绩、成绩册、班级排行榜、锁定设定、汇出 CSV、连线房间（含班级房间）",
      "订阅：5 个字库（每个 150 字）、5 个班、学习单 PDF"
     ]
    },
@@ -407,7 +405,7 @@ window.HELP = {
      ],
      [
       "Generar el enlace",
-      "Hay dos tipos de enlace:<ul><li><b>Enlace de práctica</b>: se genera en la página del juego (en la primera tarjeta de la pestaña «Enlaces»; también puedes copiar el enlace «Probar» de cada elemento), sin crear una clase. El alumno lo abre y juega, pero sus notas no te llegan.</li><li><b>Enlace de clase</b> (gratis: 1 clase): en la pestaña «Enlaces» del juego, elige la clase arriba, luego el banco, la configuración o el rango, y genera el enlace. El alumno escribe un apodo y la nota de cada ronda llega sola al libro de notas.</li></ul>"
+      "Los alumnos usan el <b>enlace de clase</b> (gratis: 1 clase): en la pestaña «Enlaces» del juego, elige la clase arriba, luego el banco, la configuración o el rango, y genera el enlace. El alumno escribe un apodo y la nota de cada ronda llega sola al libro de notas. Para verlo tú antes, pulsa «Probar» junto a cada elemento (no guarda notas).",
      ],
      [
       "Enviarlo a tus alumnos",
@@ -430,7 +428,7 @@ window.HELP = {
      "<b>Importar en lote</b>: una frase por línea, con el formato «chino | español | inglés».",
      "<b>Añadir desde el banco público / paquetes temáticos</b>: no tienes que escribir frase por frase. Elige frases del «Banco público» (A1 y A2 gratis; B1 con suscripción) o de un «Paquete temático» (suscripción), o añade el paquete entero; se copian a tu banco (el original no cambia). Después puedes editarlas.",
      "<b>Distractores</b> (suscripción): cuando sale esa frase, el juego usa primero estas palabras como distractores para practicar caracteres parecidos. Hasta 5 por frase.",
-     "<b>Sin crear un banco</b>: en la pestaña «Enlaces» de Corre, en «Origen de las frases» del enlace de clase, elige «Banco público A1 / A2» (con suscripción también B1 y los paquetes temáticos) para usar las frases incluidas. Están divididas en A1, A2 y B1 según los puntos gramaticales de los libros 1, 2 y 3 de «Contemporary Chinese», con vocabulario dentro del nivel correspondiente de las 8000 palabras. En la misma pestaña puedes crear un tarjeta «Enlace de práctica» (sin notas) y su QR."
+     "<b>Sin crear un banco</b>: en la pestaña «Enlaces» de Corre, en «Origen de las frases» del enlace de clase, elige «Banco público A1 / A2» (con suscripción también B1 y los paquetes temáticos) para usar las frases incluidas. Están divididas en A1, A2 y B1 según los puntos gramaticales de los libros 1, 2 y 3 de «Contemporary Chinese», con vocabulario dentro del nivel correspondiente de las 8000 palabras."
     ],
     "plan": [
      "1 banco, hasta 50 frases; banco público A1 y A2",
@@ -447,7 +445,6 @@ window.HELP = {
      "<b>Corazones</b>: cuántos errores puede cometer el alumno (3, 5 o sin límite)",
      "<b>Colores</b>:<ul><li>Básicos (9): rojo, amarillo, azul, verde, negro, blanco, gris, naranja, morado</li><li>Avanzados (14): además rosa, marrón, gris oscuro y claro, azul oscuro y claro, verde oscuro y claro</li><li>Colores propios (suscripción)</li></ul>",
      "<b>Números</b>:<ul><li>0–999</li><li>0–9999</li><li>Números propios (suscripción): sepáralos con comas; puedes escribir rangos, por ejemplo «1, 2, 10-20, 100». Máximo 200.</li></ul>",
-     "<b>Enlace de práctica</b>: sin crear ninguna configuración, «Colores básicos», «Avanzados» y «Básicos + avanzados» se pueden convertir directamente en enlace en la pestaña «Enlaces»."
     ],
     "note": "Si ya no quieres que tus alumnos usen una configuración, bórrala y su enlace dejará de funcionar.",
     "plan": [
@@ -503,10 +500,10 @@ window.HELP = {
     "intro": "En este juego el alumno solo come las palabras de los temas que tú elijas. Los temas disponibles cambian entre gratis y suscripción.",
     "items": [
      "<b>Temas incluidos (10)</b>: comida, fruta, animales, colores, transporte, cuerpo, ropa, profesiones, clima y casa",
-     "<b>Quién puede usar qué</b>: la página pública solo ofrece comida, animales y colores; con un profesor gratuito, el enlace de práctica puede añadir transporte y casa (5 en total); con suscripción están los 10 temas",
+     "<b>Quién puede usar qué</b>: la página pública solo ofrece comida, animales y colores; un profesor gratuito puede añadir transporte y casa (5 en total); con suscripción están los 10 temas",
      "<b>Bancos propios</b>: se crean en la pestaña «Mis temas»; 1 gratis y 5 con suscripción, de 6 a 40 palabras cada uno, de hasta 4 caracteres. Escribe una palabra por línea, por ejemplo «機場，aeropuerto，airport»; el chino simplificado, el pinyin y las traducciones se generan solos y puedes corregirlos.",
      "<b>Rangos de práctica</b>: en la pestaña «Rangos», combina temas incluidos y bancos propios en un grupo (1 gratis, 5 con suscripción) y genera el enlace para tus alumnos. Un banco propio solo se puede probar o enlazar dentro de un rango.",
-     "<b>Enlaces</b>: el enlace de práctica (gratis) no guarda notas; el enlace de clase pide un apodo y envía solo las notas (puntos, aciertos, altura y palabras falladas) al libro de notas.",
+     "<b>Enlaces</b>: el enlace de clase pide un apodo y envía solo las notas (puntos, aciertos, altura y palabras falladas) al libro de notas.",
      "<b>Fichas</b> (suscripción): tipos de ejercicio a elegir (unir, traducir, elección múltiple, dictado, oraciones), con «Mezclar temas» (saca los ejercicios de todos los temas marcados a la vez), lista de palabras y hoja de respuestas; con chino tradicional o simplificado y ayuda en español o inglés."
     ],
     "note": "Si cambias las palabras de un banco propio, los enlaces de rango que ya enviaste se actualizan solos.",
@@ -545,18 +542,18 @@ window.HELP = {
      "<b>Banco propio</b>: créalo en la pestaña «Contenido». Elige caracteres de los 1384 incluidos por nivel (N1, N2, L1–L5), o pega un texto y el sistema encuentra los caracteres; puedes añadir caracteres que no estén incluidos y escribir tú la lectura (wo3 o wǒ; varias lecturas separadas por comas).",
      "<b>Tamaño y cantidad</b>: mínimo 10 caracteres por banco. Gratis: 1 banco de hasta 70 caracteres; con suscripción: 5 bancos de hasta 150 cada uno.",
      "<b>Lecturas</b>: las de los caracteres incluidos siguen GoodTeacher; puedes cambiarlas en cada banco y solo afecta a ese banco.",
-     "<b>Enlace de práctica</b> (gratis): en la pestaña «Enlaces» elige el banco y copia el enlace. Tus alumnos juegan con tu banco; no se guardan notas ni entran en el ranking público. Con un banco propio solo hay niveles fácil y normal.",
+     "<b>Dificultad con banco propio</b>: solo hay niveles fácil y normal.",
      "<b>Enlace de clase</b>: elige la clase y el banco (o ninguno, para usar el incluido); también puedes fijar dificultad, número de preguntas (10–30, de 5 en 5) y teclado. Lo fijado el alumno no lo puede cambiar; lo que no fijes lo elige el alumno. Al escribir su apodo, su resultado llega solo al libro de notas.",
      "<b>Libro de notas</b>: en la pestaña «Notas», con filtro por «configuración». De cada alumno: mejor resultado (rayos y aciertos), tiempo, estrellas, partidas, última vez y caracteres que falla; también el ranking de caracteres más difíciles de la clase. Se puede exportar a CSV.",
      "<b>Ranking de la clase</b>: si lo activas en los ajustes de la clase, al terminar el alumno ve los 10 mejores con la misma configuración (menos rayos primero; en empate, el más rápido).",
-     "<b>Salas en línea</b>: en el juego pulsa «連線» para crear una sala. Si entras desde tu enlace de práctica puedes usar tu banco y elegir hasta 30 preguntas (también con cuenta gratis); los alumnos entran con el código o el enlace, sin necesidad de tener tu banco.",
+     "<b>Salas en línea</b>: en el juego pulsa «連線» para crear una sala. Si eliges tu banco en el enlace de clase y abres la sala con el enlace de anfitrión, usas tu banco; los alumnos entran con el código o el enlace, sin necesidad de tener tu banco.",
      "<b>Sala en línea de la clase</b>: bajo el enlace de clase, copia el «enlace de anfitrión» para abrir la sala (hasta 35 personas; las salas normales, 15). Al terminar, la nota de cada alumno se guarda en el libro de notas de la clase (marcada con 👥). Puedes fijar un código de sala para usar siempre el mismo; los alumnos entran con el código o el enlace para unirse, sin enlace de clase.",
      "<b>Ficha (suscripción)</b>: en la pestaña de fichas eliges la fuente (tu banco, el banco integrado por nivel o caracteres pegados), los ejercicios (escribir pinyin, escribir zhuyin, poner el tono), la lista de caracteres y las respuestas, y sacas el PDF. La pronunciación es la del juego.",
-     "<b>Botón del centro del profesor</b>: la página pública del juego tiene un botón «老師中心» para volver aquí; los enlaces de clase y de práctica que ven los alumnos no lo muestran."
+     "<b>Botón del centro del profesor</b>: la página pública del juego tiene un botón «老師中心» para volver aquí; los enlaces de clase que ven los alumnos no lo muestran."
     ],
     "note": "El código del banco no cambia: si luego modificas caracteres o lecturas, los enlaces ya enviados se actualizan solos.",
     "plan": [
-     "Gratis: 1 banco (70 caracteres), enlace de práctica, enlace de clase con notas automáticas, libro de notas, ranking de la clase, ajustes fijados, CSV y salas en línea (también la de la clase)",
+     "Gratis: 1 banco (70 caracteres), enlace de clase con notas automáticas, libro de notas, ranking de la clase, ajustes fijados, CSV y salas en línea (también la de la clase)",
      "Suscripción: 5 bancos (150 caracteres cada uno), 5 clases y fichas en PDF"
     ]
    },
@@ -597,7 +594,7 @@ window.HELP = {
      ],
      [
       "Make a link",
-      "There are two kinds of link:<ul><li><b>Practice link</b>: made on the game page (in the first card of the “Links” tab; you can also copy the “Try it” link of each item), no class needed. Students open it and play, but their scores are not sent to you.</li><li><b>Class link</b> (free: 1 class): in the game’s “Links” tab, choose the class at the top, then the bank, setup or range, and create the link. Students enter a nickname and every round’s score goes straight to the gradebook.</li></ul>"
+      "Students use the <b>class link</b> (free: 1 class): in the game’s “Links” tab, choose the class at the top, then the bank, setup or range, and create the link. Students enter a nickname and every round’s score goes straight to the gradebook. To see it yourself first, press “Try it” next to each item (no scores).",
      ],
      [
       "Send it to students",
@@ -620,7 +617,7 @@ window.HELP = {
      "<b>Bulk import</b>: one sentence per line, in the format “Chinese | Spanish | English”.",
      "<b>Add from the public bank / theme packs</b>: no need to type every sentence. Pick sentences from the Public bank (A1 and A2 free; B1 needs a subscription) or a Theme pack (subscription), or add a whole pack; they are copied into your bank (the original stays the same). You can edit them afterwards.",
      "<b>Decoys</b> (subscription): when this sentence comes up, the game uses these words as decoys first, so students practice telling similar characters apart. Up to 5 per sentence.",
-     "<b>No bank needed</b>: in the “Links” tab of Run Hanzi, set “Sentence source” of the class link to “Public bank A1 / A2” (subscribers also get B1 and theme packs) to use the built-in sentences. They are split into A1, A2 and B1 by the grammar points of Contemporary Chinese books 1, 2 and 3, with vocabulary within the matching level of the 8000-word list. In the same tab, the “Practice link” card makes a link and QR code that does not collect scores."
+     "<b>No bank needed</b>: in the “Links” tab of Run Hanzi, set “Sentence source” of the class link to “Public bank A1 / A2” (subscribers also get B1 and theme packs) to use the built-in sentences. They are split into A1, A2 and B1 by the grammar points of Contemporary Chinese books 1, 2 and 3, with vocabulary within the matching level of the 8000-word list."
     ],
     "plan": [
      "1 bank, up to 50 sentences; public bank A1 and A2",
@@ -637,7 +634,6 @@ window.HELP = {
      "<b>Hearts</b>: how many mistakes a student can make (3, 5 or unlimited)",
      "<b>Colors</b>:<ul><li>Basic (9): red, yellow, blue, green, black, white, gray, orange, purple</li><li>Advanced (14): adds pink, brown, dark and light gray, dark and light blue, dark and light green</li><li>Custom colors (subscription)</li></ul>",
      "<b>Numbers</b>:<ul><li>0–999</li><li>0–9999</li><li>Custom numbers (subscription): separate with commas, ranges allowed, e.g. “1, 2, 10-20, 100”. Up to 200.</li></ul>",
-     "<b>Practice link</b>: without making a setup first, “Basic colors”, “Advanced colors” and “Basic + advanced” can be turned straight into a link in the “Links” tab."
     ],
     "note": "If you no longer want students to use a setup, delete it and its link stops working.",
     "plan": [
@@ -693,10 +689,10 @@ window.HELP = {
     "intro": "In this game students only eat words from the themes you choose. Free and subscription teachers get different themes.",
     "items": [
      "<b>Built-in themes (10)</b>: food, fruit, animals, colors, transport, body, clothes, jobs, weather and home",
-     "<b>Who gets which themes</b>: the public page offers only food, animals and colors; a free teacher's practice link can add transport and home (5 in all); subscribers get all 10",
+     "<b>Who gets which themes</b>: the public page offers only food, animals and colors; a free teacher can add transport and home (5 in all); subscribers get all 10",
      "<b>Custom word banks</b>: made in the “Custom word banks” tab; 1 free, 5 with a subscription, with 6–40 words each, up to 4 characters per word. Type one word per line, for example \"機場，aeropuerto，airport\"; simplified Chinese, pinyin and translations are generated for you and you can edit them.",
      "<b>Practice sets</b>: in the “Ranges” tab, combine built-in themes and custom word banks into a set (1 free, 5 with a subscription) and make a link for your students. A custom word bank can only be tried or linked inside a set.",
-     "<b>Links</b>: a practice link (free) does not record scores; a class link asks for a nickname and sends the results (score, correct count, altitude, commonly missed words) to the gradebook.",
+     "<b>Links</b>: a class link asks for a nickname and sends the results (score, correct count, altitude, commonly missed words) to the gradebook.",
      "<b>Worksheets</b> (subscription): choose exercise types (matching, translation, multiple choice, dictation, sentences), with “Mix themes” (draws questions from all ticked themes at once), a word list and an answer page, in traditional or simplified Chinese with Spanish or English help."
     ],
     "note": "If you change the words of a custom word bank, practice-set links you already sent update automatically.",
@@ -735,18 +731,18 @@ window.HELP = {
      "<b>Custom bank</b>: create it on the Content tab. Pick characters from the 1384 built-in ones by level (N1, N2, L1–L5), or paste a text and the system finds the characters; you can add characters that aren’t built in and type their readings yourself (wo3 or wǒ; separate several readings with commas).",
      "<b>Size and count</b>: at least 10 characters per bank. Free: 1 bank of up to 70 characters; subscription: 5 banks of up to 150 each.",
      "<b>Readings</b>: built-in characters follow GoodTeacher by default; you can change them in each bank, and it only affects that bank.",
-     "<b>Practice link</b> (free): on the Links tab choose a bank and copy the link. Students play with your bank; no scores are saved and nothing goes to the public leaderboard. Custom banks have only Easy and Normal.",
+     "<b>Levels with a custom bank</b>: only Easy and Normal.",
      "<b>Class link</b>: choose the class and a bank (or none, to use the built-in bank); you can also lock difficulty, number of questions (10–30, in steps of 5) and keyboard. Locked settings can’t be changed by students; anything you leave open the student chooses. After typing a nickname, the result goes to the gradebook automatically.",
      "<b>Gradebook</b>: on the Scores tab, filter by “setting”. For each student: best result (strikes and correct answers), time, stars, plays, last play and the characters they miss; there is also a ranking of the class’s most-missed characters. You can export CSV.",
      "<b>Class leaderboard</b>: if you turn it on in the class settings, students see the top 10 with the same settings after playing (fewer strikes first; ties go to the faster one).",
-     "<b>Online rooms</b>: press “連線” in the game to open a room. Open it from your practice link to use your bank and choose up to 30 questions (free teachers too); students join with the code or invite link and don’t need your bank.",
+     "<b>Online rooms</b>: press “連線” in the game to open a room. Pick your bank in the class link and open the room with the host link to use it; students join with the code or invite link and don’t need your bank.",
      "<b>Class online room</b>: under the class link, copy the “host link” to open the room (up to 35 people; normal rooms 15). When a round ends, each student’s result is saved to the class gradebook (marked 👥). You can set a fixed room code so you always open the same one; students join with the code or the join link, no class link needed.",
      "<b>Worksheet (subscription)</b>: in the worksheet tab pick the source (your bank, the built-in bank by level, or pasted characters), the exercises (write pinyin, write zhuyin, add the tone), the character list and the answer key, then make the PDF. Readings are the same as in the game.",
-     "<b>Teacher center button</b>: the public game page has a “老師中心” button that brings you back here; students on class and practice links don’t see it."
+     "<b>Teacher center button</b>: the public game page has a “老師中心” button that brings you back here; students on class links don’t see it."
     ],
     "note": "The bank code never changes: if you later edit characters or readings, links you already sent update by themselves.",
     "plan": [
-     "Free: 1 bank (70 characters), practice link, class links with automatic scores, gradebook, class leaderboard, locked settings, CSV and online rooms (class rooms too)",
+     "Free: 1 bank (70 characters), class links with automatic scores, gradebook, class leaderboard, locked settings, CSV and online rooms (class rooms too)",
      "Subscription: 5 banks (150 characters each), 5 classes and PDF worksheets"
     ]
    },

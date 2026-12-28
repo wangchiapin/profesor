@@ -80,7 +80,7 @@ server.listen(0, 'localhost', async () => {
     ok((await text(page)).includes('墨龍飛天') && await page.$$eval('.grow', r => { const d = r.find(x => x.querySelector('[data-g=dragon]')); return !!d && !d.innerText.includes('維修中'); }), '首頁：墨龍沒有維修中（把、被還在維修中，不算）');
     await go(page, '#/game/dragon/content'); await page.waitForSelector('#dragonCard [data-act=dgnew]');
     ok(!(await text(page, '#dragonCard')).includes('維修中'), '墨龍內容分頁：卡片可操作');
-    await go(page, '#/game/dragon/links'); await page.waitForSelector('#dragonQuick [data-act=dqk]'); ok(!!(await page.$('#linksCard')), '連結分頁：快速連結＋班級連結');
+    await go(page, '#/game/dragon/links'); await page.waitForSelector('#linksCard'); ok(!(await page.$('#dragonQuick')), '連結分頁：只有班級連結');
     await go(page, '#/game/dragon/sheet'); await page.waitForSelector('#dragonWsCard [data-act=dwst]');
     await go(page, '#/game/dragon/scores'); await page.waitForSelector('#bookCard');
     ok(!!(await page.$('.gsw [data-g=dragon].on')), '成績分頁有墨龍');
@@ -89,12 +89,6 @@ server.listen(0, 'localhost', async () => {
 
   console.log('\n[B] 訂閱老師（?dev=dragon）：快速連結、自訂主題、練習範圍');
   { const { page, errors, ctx } = await open(browser, { q: '?dev=dragon', hash: '#/game/dragon/links' });
-    await page.waitForSelector('#dragonQuick [data-act=dqk]');
-    const url0 = await page.$eval('#dragonQuick .url', e => e.textContent);
-    ok(/\?th=food-animal-color&o=u1$/.test(url0), '快速連結預設 3 個主題', url0);
-    await page.click('[data-act=dqk][data-k=fruit]');
-    ok((await page.$eval('#dragonQuick .url', e => e.textContent)).endsWith('?th=food-animal-color-fruit&o=u1'), '訂閱可勾 10 個主題中的水果');
-    ok(!(await page.$('#dragonQuick .lockbtn[data-act=needsub]')), '訂閱：沒有鎖住的主題');
     await go(page, '#/game/dragon/content'); await page.waitForSelector('[data-act=dgnew]');
     // 自訂主題
     await page.click('[data-act=dgnew]'); await page.waitForSelector('#dgName');
@@ -189,13 +183,8 @@ server.listen(0, 'localhost', async () => {
 
   console.log('\n[D] 免費老師：5 個主題，其餘鎖住，訂閱功能鎖住');
   { const { page, errors, ctx } = await open(browser, { seedOpt: { pro: false }, q: '?dev=dragon', hash: '#/game/dragon/links' });
-    await page.waitForSelector('#dragonQuick [data-act=dqk]');
-    ok((await page.$$('#dragonQuick [data-act=dqk]')).length === 5, '免費：可勾 5 個主題');
-    ok((await page.$$('#dragonQuick .lockbtn[data-act=needsub]')).length === 5, '免費：另外 5 個鎖住');
-    const names = await page.$$eval('#dragonQuick [data-act=dqk]', e => e.map(x => x.textContent.replace('✓ ', '')));
-    ok(names.join() === '食物,動物,顏色,交通,家裡', '免費 5 個是食物、動物、顏色、交通、家裡', names);
-    for(const k of ['transport', 'home']) await page.click('[data-act=dqk][data-k=' + k + ']');
-    ok((await page.$eval('#dragonQuick .url', e => e.textContent)).endsWith('?th=food-animal-color-transport-home&o=u1'), '免費連結：5 個主題');
+    await page.waitForSelector('#linksCard');
+    ok(!(await page.$('#dragonQuick')), '免費：沒有練習連結卡');
     await go(page, '#/game/dragon/content'); await page.waitForSelector('[data-act=dgnew]');
     await page.click('[data-act=dgnew]'); await page.fill('#dgName', '旅行');
     await page.fill('#dgText', '機場，aeropuerto\n護照，pasaporte\n行李，equipaje\n海關，aduana\n飛機，avión\n機票，billete');

@@ -32,13 +32,13 @@ const S = {
   g: 'corre', gt: 'content', cls: (function(){ try{ return localStorage.getItem('profesorCls') || ''; }catch(e){ return ''; } })(),   // 遊戲頁：現在是哪款遊戲、哪個分頁；連結／成績分頁選的班級
   game: 'corre', days: 0, tab: 'stu', sel: null,
   scores: [], scoresState: '', plays: [], playsState: '', msg2: '',
-  correSrc: 'L:A1', correLv: '', pubSrc: 'L:A1', pubLv: '', colCfg: '', bbkSel: '', busy: false, setK: '',     // setK = 成績冊只看哪個設定（'' = 全部）
-  dragonSel: '', dragonEdit: null, dragonSetEdit: null, dragonMsg: '', dragonQuick: ['food', 'animal', 'color'], dws: null, rws: null,   // 墨龍：班級連結選的範圍、自訂主題／範圍編輯、快速連結勾的主題、學習單選項
+  correSrc: 'L:A1', correLv: '', colCfg: '', bbkSel: '', busy: false, setK: '',     // setK = 成績冊只看哪個設定（'' = 全部）
+  dragonSel: '', dragonEdit: null, dragonSetEdit: null, dragonMsg: '', dws: null, rws: null,   // 墨龍：班級連結選的範圍、自訂主題／範圍編輯、快速連結勾的主題、學習單選項
   bbkEdit: null, bbkMsg: '',                                       // bbkEdit = { i（-1 = 新增）, dr 草稿 }
   colEdit: null, colMsg: '',                                       // colEdit = { i, dr }（色數設定組）
   ws: null, wsSheet: null, wsKind: '', bws: null,                                         // 色數學習單選項與產生好的學習單
   babEdit: null, babMsg: '', babBlk: {}, baw: {}, babSent: {}, baSrc: { ba: '', bei: '' },   // 把／被自訂句庫：babEdit = { g, i（-1 新增）, dr }、babSent = 各遊戲句子清單狀態、baSrc = 班級連結選的句庫
-  rayoEdit: null, rayoMsg: '', rayoLk: { b: '', lv: '', n: '', kb: '' }, rayoPrac: '', rplays: [],   // 天打雷劈：字庫編輯 { i, dr }、班級連結選的字庫與鎖定設定、練習連結選的字庫、逐題紀錄
+  rayoEdit: null, rayoMsg: '', rayoLk: { b: '', lv: '', n: '', kb: '' }, rplays: [],   // 天打雷劈：字庫編輯 { i, dr }、班級連結選的字庫與鎖定設定
   bankMsg: '', cws: null                                           // 跑吧句庫卡片的錯誤訊息、跑吧學習單選項
 };
 
@@ -133,7 +133,7 @@ async function onRoute(){
   const prevG = S.route === 'game' ? S.g : null;
   S.route = r.route; S.cur = r.cur;
   if(S.route === 'game'){
-    if(prevG !== r.g){ S.rayoLk = { b: '', lv: '', n: '', kb: '' }; S.rayoPrac = ''; S.babEdit = null; S.babMsg = ''; S.days = 0; S.tab = 'stu'; S.sel = null; S.bst = null; S.setK = ''; S.msg2 = ''; S.correSrc = 'L:A1'; S.correLv = ''; S.colCfg = ''; S.bbkSel = ''; S.dragonSel = ''; }
+    if(prevG !== r.g){ S.rayoLk = { b: '', lv: '', n: '', kb: '' }; S.babEdit = null; S.babMsg = ''; S.days = 0; S.tab = 'stu'; S.sel = null; S.bst = null; S.setK = ''; S.msg2 = ''; S.correSrc = 'L:A1'; S.correLv = ''; S.colCfg = ''; S.bbkSel = ''; S.dragonSel = ''; }
     S.g = r.g; S.gt = r.gt; S.game = r.g;
     if(S.gt !== 'content'){ S.bankMsg = ''; S.bbkEdit = null; S.bbkMsg = ''; S.colEdit = null; S.colMsg = ''; S.dragonEdit = null; S.dragonMsg = ''; S.babEdit = null; S.babMsg = ''; S.rayoEdit = null; S.rayoMsg = ''; }
     if(S.gt !== 'ranges') S.dragonSetEdit = null;
@@ -624,21 +624,7 @@ function correCardHtml(){
   h += '<p class="hint">' + esc(T('correPracticeHint')) + '</p>';
   return h + '</div>';
 }
-// ---- 公開句庫練習連結（不屬於班級，不收成績）----
-function pubCardHtml(){
-  const A = S.a;
-  ensurePacks();
-  S.pubSrc = srcCur(S.pubSrc || 'L:A1');
-  const o = srcObj(S.pubSrc, S.pubLv), url = DATA.linkCorrePublic(o);
-  let h = '<div class="card" id="pubCard"><h3>' + esc(T('pubTitle')) + '</h3><p class="hint">' + esc(T('pubHint')) + '</p>' + srcFieldsHtml('pub', S.pubSrc, S.pubLv, false);
-  h += '<div class="url" data-url="pub">' + esc(url) + '</div><div class="row">' +
-    '<button class="pill fill sm" data-act="copy" data-url="' + esc(url) + '">' + esc(T('copyLink')) + '</button>' +
-    '<button class="pill sm" data-act="pubqr" data-url="' + esc(url) + '">' + esc(T('qr')) + '</button>' +
-    '<a class="pill sm" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(T('test')) + '</a></div>';
-  if(!A.plan.active) h += '<div class="notice">' + esc(T('pubFreeNote')) + ' <a href="' + DATA.PORTAL_URL + '" target="_blank" rel="noopener">' + esc(T('subscribe')) + '</a></div>';
-  return h + '</div>';
-}
-// ---- 墨龍飛天：快速練習連結、自訂主題、練習範圍 ----
+// ---- 墨龍飛天：自訂主題、練習範圍 ----
 // 存滿時的提示；免費版附「訂閱」連結
 const quotaNote = (key, n, pro) => '<div class="notice">' + esc(T(key, { n })) + (pro ? '' : ' <a href="' + DATA.PORTAL_URL + '" target="_blank" rel="noopener">' + esc(T('subscribe')) + '</a>') + '</div>';
 const lockedNote = () => '<div class="notice">🔒 ' + esc(T('dragonSubOnly')) + ' <a href="' + DATA.PORTAL_URL + '" target="_blank" rel="noopener">' + esc(T('subscribe')) + '</a></div>';
@@ -667,20 +653,6 @@ function dragonSetEditorHtml(){
     D.themes.map(t => chip(dr.custom.indexOf(t.id) >= 0, '★ ' + t.name, 'dsc', t.id)).join('') + '</div></div>';
   if(S.dragonMsg) h += '<div class="err">' + esc(S.dragonMsg) + '</div>';
   return h + '<div class="row"><button class="pill fill sm" data-act="dssave">' + esc(T('save')) + '</button><button class="pill sm" data-act="dscancel">' + esc(T('cancel')) + '</button></div></div>';
-}
-function dragonQuickHtml(){
-  let h = '<div class="card" id="dragonQuick"><h3>' + esc(T('dragonQuickTitle')) + '</h3>';
-  if(!DR.ready()) return h + maintBox() + '</div>';
-  const A = S.a, P = A.plan;
-  if(!A.dragonReady) return h + '<div class="notice">' + esc(T('bbkUnavailable')) + '</div></div>';
-  const sel = S.dragonQuick.filter(id => P.active || DR.isFreeId(id)), url = sel.length ? DATA.linkDragonQuick(sel) : '';
-  h += '<p class="hint">' + esc(T(P.active ? 'dragonPubHint' : 'dragonPubHintFree')) + '</p><div class="row" style="margin-top:0">' +
-    DR.IDS.map(id => (P.active || DR.isFreeId(id)) ? chip(sel.indexOf(id) >= 0, DR.builtinName(id), 'dqk', id)
-      : '<button class="pill sm chip lockbtn" data-act="needsub">🔒 ' + esc(DR.builtinName(id)) + '</button>').join('') + '</div>';
-  h += url ? '<div class="url" data-url="dragon">' + esc(url) + '</div><div class="row"><button class="pill fill sm" data-act="copy" data-url="' + esc(url) + '">' + esc(T('copyLink')) + '</button>' +
-    '<button class="pill sm" data-act="dragonqr" data-url="' + esc(url) + '">' + esc(T('qr')) + '</button><a class="pill sm" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(T('test')) + '</a></div>'
-    : '<p class="hint">' + esc(T('dragonQuickNone')) + '</p>';
-  return h + '</div>';
 }
 function dragonCardHtml(){
   const P = S.a.plan;
@@ -775,22 +747,6 @@ function rayoCardHtml(){
   if(S.rayoMsg) h += '<div class="err">' + esc(S.rayoMsg) + '</div>';
   return h + '</div>';
 }
-// 練習連結（不回傳成績，免費也能用）：遊戲網址，或帶自己的字庫（?b=字庫碼）
-function rayoPracticeHtml(){
-  const A = S.a;
-  let h = '<div class="card" id="pracCard"><h3>' + esc(T('pracTitle')) + '</h3><p class="hint">' + esc(T('pracHintRayo')) + '</p>';
-  if(!A.rayoReady) return h + '<div class="notice">' + esc(T('bbkUnavailable')) + '</div></div>';
-  const k = S.rayoPrac, it = k !== '' ? A.rayo.banks[+k] : null;
-  h += '<div class="field"><label>' + esc(T('rayoBankPick')) + '</label><select data-sel="rayoprac"><option value="">' + esc(T('rayoBankAll')) + '</option>' +
-    A.rayo.banks.map((b, i) => '<option value="' + i + '" ' + (k === String(i) ? 'selected' : '') + '>' + esc(b.name) + '</option>').join('') + '</select></div>';
-  if(it && !it.sid) return h + '<div class="row"><button class="pill fill sm" data-act="ryprmake">' + esc(T('makeLink')) + '</button></div>' + (S.rayoMsg ? '<div class="err">' + esc(S.rayoMsg) + '</div>' : '') + '</div>';
-  const url = it ? DATA.linkRayoPractice(it.sid) : DATA.GAME_URL.rayo;
-  h += '<div class="url" data-url="rayoprac">' + esc(url) + '</div><div class="row">' +
-    '<button class="pill fill sm" data-act="copy" data-url="' + esc(url) + '">' + esc(T('copyLink')) + '</button>' +
-    '<button class="pill sm" data-act="qr" data-url="' + esc(url) + '" data-game="rayo">' + esc(T('qr')) + '</button>' +
-    '<a class="pill sm" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(T('test')) + '</a></div>';
-  return h + '</div>';
-}
 // 班級連結：選字庫、鎖定設定（難度、題數、鍵盤；不鎖＝學生自己選）。自訂字庫只有簡單（15 秒）和普通（10 秒）兩種難度
 function rayoClassLink(h, c){
   const A = S.a, L = S.rayoLk;
@@ -829,53 +785,6 @@ function colPresetCfg(kind){
   const ids = kind === 'basic' ? B : kind === 'adv' ? A : [...new Set(B.concat(A))];
   const name = T(kind === 'basic' ? 'colPresetBasic' : kind === 'adv' ? 'colPresetAdv' : 'colPresetBoth');
   return { name, mode: 'A', rows: 5, cols: 4, hearts: 5, ids, range: 999 };
-}
-function colPresetUrl(kind){
-  const bytes = new TextEncoder().encode(JSON.stringify(colPresetCfg(kind)));
-  let bin = ''; bytes.forEach(b => { bin += String.fromCharCode(b); });
-  return DATA.GAME_URL.colores + '?t=' + btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-// 色數、比比看：不屬於班級的練習連結（不回傳成績）
-function practiceCardHtml(g){
-  const A = S.a;
-  let h = '<div class="card" id="pracCard"><h3>' + esc(T('pracTitle')) + '</h3><p class="hint">' + esc(T(g === 'colores' ? 'pracHintCol' : 'pracHintBbk')) + '</p>';
-  let url = '';
-  if(g === 'colores'){
-    if(!A.extrasReady) return h + '<div class="notice">' + esc(T('bbkUnavailable')) + '</div></div>';
-    const k = S.colPrac || 'p:basic';
-    h += '<div class="field"><label>' + esc(T('configLabel')) + '</label><select data-sel="colprac">' +
-      [['p:basic', 'colPresetBasic'], ['p:adv', 'colPresetAdv'], ['p:both', 'colPresetBoth']].map(x => '<option value="' + x[0] + '" ' + (k === x[0] ? 'selected' : '') + '>' + esc(T(x[1])) + '</option>').join('') +
-      (A.configs.length ? '<optgroup label="' + esc(T('colPresetOwn')) + '">' + A.configs.map((it, i) => '<option value="' + i + '" ' + (k === String(i) ? 'selected' : '') + '>' + esc((it.cfg && it.cfg.name) || ('#' + (i + 1))) + '</option>').join('') + '</optgroup>' : '') + '</select></div>';
-    if(k.slice(0, 2) === 'p:') url = colPresetUrl(k.slice(2));
-    else{
-      const it = A.configs[+k];
-      if(!it) return h + '</div>';
-      if(!it.sid) return h + '<div class="row"><button class="pill fill sm" data-act="colprmake">' + esc(T('makeLink')) + '</button></div></div>';
-      url = DATA.linkColoresPractice(it.sid);
-    }
-  }else{
-    if(!A.bbkReady) return h + '<div class="notice">' + esc(T('bbkUnavailable')) + '</div></div>';
-    const k = S.bbkPrac || '';
-    h += '<div class="field"><label>' + esc(T('bbkRangeLabel')) + '</label><select data-sel="bbkprac"><option value="">' + esc(T('bbkRangeNormal')) + '</option>' +
-      A.bbk.map((it, i) => '<option value="' + i + '" ' + (k === String(i) ? 'selected' : '') + '>' + esc(it.name) + '</option>').join('') + '</select></div>';
-    const it = k !== '' ? A.bbk[+k] : null;
-    if(it && !it.sid) return h + '<div class="row"><button class="pill fill sm" data-act="bbkprmake">' + esc(T('makeLink')) + '</button></div></div>';
-    url = it ? DATA.linkBbkPractice(it.sid) : DATA.GAME_URL.bbk;
-  }
-  h += '<div class="url" data-url="' + g + 'prac">' + esc(url) + '</div><div class="row">' +
-    '<button class="pill fill sm" data-act="copy" data-url="' + esc(url) + '">' + esc(T('copyLink')) + '</button>' +
-    '<button class="pill sm" data-act="qr" data-url="' + esc(url) + '" data-game="' + g + '">' + esc(T('qr')) + '</button>' +
-    '<a class="pill sm" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(T('test')) + '</a></div>';
-  return h + '</div>';
-}
-// 把／被：練習連結（不回傳成績）＝遊戲網址本身
-function baPracticeHtml(g){
-  const url = DATA.GAME_URL[g];
-  return '<div class="card" id="pracCard"><h3>' + esc(T('pracTitle')) + '</h3><p class="hint">' + esc(T('pracHintBa')) + '</p>' +
-    '<div class="url" data-url="' + g + 'prac">' + esc(url) + '</div><div class="row">' +
-    '<button class="pill fill sm" data-act="copy" data-url="' + esc(url) + '">' + esc(T('copyLink')) + '</button>' +
-    '<button class="pill sm" data-act="qr" data-url="' + esc(url) + '" data-game="' + g + '">' + esc(T('qr')) + '</button>' +
-    '<a class="pill sm" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(T('test')) + '</a></div></div>';
 }
 // ---- 把／被：自訂句庫（只從遊戲現有的句子挑；句庫只存句子編號）----
 const BA_SLOTS = { free: 1, pro: 5 }, BA_MIN = 10, BA_MAX = { free: 50, pro: 80 };
@@ -1104,11 +1013,7 @@ function babEditorHtml(){
 }
 function baSoonHtml(what){ return '<div class="card"><div class="notice">🚧 ' + esc(T(what)) + '</div></div>'; }
 function gameLinksHtml(g){
-  if(g === 'rayo') return rayoPracticeHtml() + classLinksHtml(g);
-  if(isBaBei(g)) return baPracticeHtml(g) + classLinksHtml(g);
-  if(g === 'corre') return pubCardHtml() + classLinksHtml(g);
-  if(g === 'dragon') return dragonQuickHtml() + classLinksHtml(g);
-  return practiceCardHtml(g) + classLinksHtml(g);
+  return classLinksHtml(g);   // 7-82：練習連結（不收成績的卡片）全部拿掉，只留班級連結
 }
 function gameScoresHtml(){
   if(S.g === 'corre') ensurePacks();   // 成績冊的題包名稱要用
@@ -1837,10 +1742,6 @@ const actions = {
   }); },
   copy(el){ return copyText(el.dataset.url); },
   qr(el){ showQr(el.dataset.url, el.dataset.game); },
-  pubqr(el){
-    const o = srcObj(S.pubSrc, S.pubLv), title = S.pubSrc.slice(0, 2) === 'P:' ? ((S.packs || []).map(p => p.id === S.pubSrc.slice(2) ? packLabel(p) : '').join('') || S.pubSrc.slice(2)) + (o.level ? ' ' + o.level : '') : T('srcLevel', { l: o.level });
-    qrModal(qrCanvas(el.dataset.url), T('gameCorre') + ' · ' + title, 'corre-qr-' + safeName(title) + '.png', el.dataset.url);
-  },
   // ---- 跑吧句庫 ----
   bankedit(el){ S.bankMsg = ''; go('bank', el.dataset.k); },
   bankdel(el){ return run(async () => {
@@ -1983,16 +1884,6 @@ const actions = {
     const i = +el.dataset.k;
     try{ S.a.dragon = await DATA.ensureDragonSid(S.a.dragon, i); S.dragonMsg = ''; render(); if(w) w.location.href = DATA.linkDragonSet(S.a.dragon.sets[i].sid); }
     catch(e){ console.error(e); if(w) w.close(); S.dragonMsg = T('configFail', { m: err(e) }); render(); }
-  }); },
-  colprmake(){ return run(async () => {
-    try{ const r = await DATA.ensureColoresSid(S.a.configs, +S.colPrac); S.a.configs = r.items; S.msg = ''; }
-    catch(e){ console.error(e); S.msg = T('configFail', { m: err(e) }); }
-    render();
-  }); },
-  bbkprmake(){ return run(async () => {
-    try{ S.a.bbk = await DATA.ensureBbkSid(S.a.bbk, +S.bbkPrac); S.msg = ''; }
-    catch(e){ console.error(e); S.msg = T('configFail', { m: err(e) }); }
-    render();
   }); },
   bbkpractice(el){ return run(async () => {
     const i = +el.dataset.k;
@@ -2233,8 +2124,6 @@ const actions = {
     render();
   }); },
   // ---- 墨龍：快速連結、自訂主題、範圍、學習單 ----
-  dqk(el){ toggleIn(S.dragonQuick, el.dataset.k); render(); },
-  dragonqr(el){ qrModal(qrCanvas(el.dataset.url), T('gameDragon'), 'dragon-qr.png', el.dataset.url); },
   dgnew(){ if(S.a.dragon.themes.length >= DR.MAX_T) return; S.dragonEdit = { i: -1, tab: 'basic', dr: DR.draftFrom(null) }; S.dragonMsg = ''; render(); const el = document.getElementById('dgName'); if(el) el.focus(); },
   dgedit(el){ const t = S.a.dragon.themes[+el.dataset.k]; S.dragonEdit = { i: +el.dataset.k, tab: 'basic', dr: DR.draftFrom(t) }; S.dragonMsg = ''; render(); },
   dgcancel(){ S.dragonEdit = null; S.dragonMsg = ''; render(); },
@@ -2402,17 +2291,12 @@ const actions = {
   }); },
   rydel(el){ return run(async () => {
     const i = +el.dataset.k, b = S.a.rayo.banks[i]; if(!b || !confirm(T('rayoConfirmDel', { name: b.name }))) return;
-    try{ S.a.rayo = await DATA.deleteRayoBank(S.a.rayo, i); S.rayoMsg = ''; if(S.rayoLk.b !== '') S.rayoLk.b = ''; S.rayoPrac = ''; }
+    try{ S.a.rayo = await DATA.deleteRayoBank(S.a.rayo, i); S.rayoMsg = ''; if(S.rayoLk.b !== '') S.rayoLk.b = ''; }
     catch(e){ console.error(e); S.rayoMsg = err(e); }
     render();
   }); },
   rymake(){ return run(async () => {
     const i = +S.rayoLk.b;
-    try{ S.a.rayo = await DATA.ensureRayoSid(S.a.rayo, i); S.rayoMsg = ''; }catch(e){ console.error(e); S.rayoMsg = T('configFail', { m: err(e) }); }
-    render();
-  }); },
-  ryprmake(){ return run(async () => {
-    const i = +S.rayoPrac;
     try{ S.a.rayo = await DATA.ensureRayoSid(S.a.rayo, i); S.rayoMsg = ''; }catch(e){ console.error(e); S.rayoMsg = T('configFail', { m: err(e) }); }
     render();
   }); },
@@ -2451,9 +2335,9 @@ document.addEventListener('change', e => {
   const pl = e.target.closest('[data-admplan]'); if(pl){ ADMSUB.changePlan(pl.dataset.admplan, pl.value); return; }
   const sw = e.target.closest('[data-admsw]'); if(sw){ ADMINUI.setSwitch(sw.dataset.admsw, sw.checked); return; }
   const s = e.target.closest('[data-sel]'); if(!s) return;
-  { const m = /^(corre|pub)(src|lv)$/.exec(s.dataset.sel || '');
+  { const m = /^(corre)(src|lv)$/.exec(s.dataset.sel || '');
     if(m){
-      const key = m[1] === 'corre' ? ['correSrc', 'correLv'] : ['pubSrc', 'pubLv'];
+      const key = ['correSrc', 'correLv'];
       if(m[2] === 'src'){
         if(srcLocked(s.value)) needSub();                      // 免費版選到 B1／題包：跳建議訂閱，選項維持原樣
         else{ S[key[0]] = s.value; if(s.value.slice(0, 2) !== 'P:') S[key[1]] = ''; }
@@ -2464,13 +2348,10 @@ document.addEventListener('change', e => {
   if(s.dataset.sel === 'colcfg') S.colCfg = s.value;
   if(s.dataset.sel === 'basrc') S.baSrc[S.g] = s.value;
   if(s.dataset.sel === 'babblk' && S.babEdit && S.babEdit.blk){ S.babEdit.blk[s.dataset.f] = s.value; render(); return; }
-  if(s.dataset.sel === 'rayoprac'){ S.rayoPrac = s.value; S.rayoMsg = ''; }
   if(s.dataset.sel === 'rayobank'){ S.rayoLk.b = s.value; S.rayoMsg = ''; }
   if(s.dataset.sel === 'rayolv') S.rayoLk.lv = s.value;
   if(s.dataset.sel === 'rayon') S.rayoLk.n = s.value;
   if(s.dataset.sel === 'rayokb') S.rayoLk.kb = s.value;
-  if(s.dataset.sel === 'colprac') S.colPrac = s.value;
-  if(s.dataset.sel === 'bbkprac') S.bbkPrac = s.value;
   if(s.dataset.sel === 'bbksel'){ S.bbkSel = s.value; S.msg = ''; }
   if(s.dataset.sel === 'dragonsel'){ S.dragonSel = s.value; S.msg = ''; }
   if(s.dataset.sel === 'setk'){ S.setK = s.value; S.sel = null; }

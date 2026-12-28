@@ -742,28 +742,7 @@ server.listen(0, 'localhost', async () => {
     await page.selectOption('[data-sel=corresrc]', 'L:A2');
     ok((await url0()).endsWith('?class=' + CID + '&level=A2'), '免費：A2 可以，連結 &level=A2', await url0());
     await page.$eval('#linksCard', e => e.scrollIntoView()); await vshot(page, 'p2_free_links');
-    await page.goto(BASE + '/index.html#/game/corre/links'); await page.waitForSelector('#pubCard');
-    await page.waitForFunction(() => document.querySelector('#pubCard [data-sel=pubsrc] optgroup[label*=主題包]'), null, { timeout: 5000 });
-    ok(await page.$eval('#pubCard .url', e => e.textContent) === 'https://wangchiapin.github.io/corre/?level=A1' && (await text(page, '#pubCard')).includes('免費版可以用 A1、A2'), '免費：公開句庫練習連結預設 A1，並說明 B1／題包要訂閱');
-    await page.selectOption('#pubCard [data-sel=pubsrc]', 'L:A2');
-    ok(await page.$eval('#pubCard .url', e => e.textContent) === 'https://wangchiapin.github.io/corre/?level=A2', '免費：公開句庫連結 A2');
-    await page.selectOption('#pubCard [data-sel=pubsrc]', 'P:time'); await page.waitForSelector('.modal.sub');
-    ok(await page.$eval('#pubCard .url', e => e.textContent).then(x => !x.includes('pack')), '免費：公開句庫連結選題包 → 建議訂閱');
-    ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
-
-  { // 訂閱老師：公開句庫練習連結（B1、題包、題包＋等級）
-    const { page, errors, ctx } = await open(browser, { ls: { profesorLang: 'tc' }, hash: '#/game/corre/links' });
-    await page.waitForSelector('#pubCard');
-    await page.waitForFunction(() => document.querySelector('#pubCard [data-sel=pubsrc] optgroup[label*=主題包]'), null, { timeout: 5000 });
-    const u = () => page.$eval('#pubCard .url', e => e.textContent);
-    await page.selectOption('#pubCard [data-sel=pubsrc]', 'L:B1');
-    ok(await u() === 'https://wangchiapin.github.io/corre/?level=B1', '訂閱：公開句庫連結 B1');
-    await page.selectOption('#pubCard [data-sel=pubsrc]', 'P:compare');
-    ok(await u() === 'https://wangchiapin.github.io/corre/?pack=compare', '訂閱：題包連結 ?pack=compare', await u());
-    await page.selectOption('#pubCard [data-sel=publv]', 'A2');
-    ok(await u() === 'https://wangchiapin.github.io/corre/?pack=compare&level=A2', '訂閱：題包＋等級 ?pack=compare&level=A2', await u());
-    ok(((await page.$$eval('#pubCard [data-sel=pubsrc] option', o => o.length))) === 3 + 9, '來源選單：3 個等級 + 9 個題包');
-    await page.$eval('#pubCard', e => e.scrollIntoView()); await vshot(page, 'p1_pubcard');
+    ok(!(await page.$('#pracCard')) && !(await page.$('#pubCard')) && !(await page.$('#dragonQuick')), '免費：沒有練習連結卡');
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
 
   { // 免費老師
@@ -966,14 +945,14 @@ server.listen(0, 'localhost', async () => {
   { // 手機自動複製失敗：跳出可以手動複製、分享的小視窗
     const BBK = [{ id: 'b1', name: '身高', lv: 1, d: ['height'], t: [], n: 5, sid: 'rng000011112' }];
     const { page, errors, ctx } = await open(browser, { seedOpt: { bbk: BBK }, ls: { profesorLang: 'tc' }, hash: '#/game/bbk/links' });
-    await page.waitForSelector('#pracCard [data-sel=bbkprac]'); await page.selectOption('[data-sel=bbkprac]', '0');
+    await page.waitForSelector('#linksCard [data-sel=bbksel]'); await page.selectOption('[data-sel=bbksel]', '0');
     await page.evaluate(() => { let n = 0; window.__copies = [];
       navigator.clipboard.writeText = t => { n++; if(n === 1) return Promise.reject(new Error('NotAllowed')); window.__copies.push(t); return Promise.resolve(); };
       document.execCommand = () => false; });
-    await page.click('#pracCard [data-act=copy]');
+    await page.click('#linksCard [data-act=copy]');
     await page.waitForSelector('.modal.cp');
     const v = await page.$eval('.modal.cp .cpbox', t => t.value);
-    ok(v.includes('compara-y-adivina') && v.includes('r=rng000011112'), '自動複製失敗：跳出小視窗，裡面是練習連結', v);
+    ok(v.includes('compara-y-adivina') && v.includes('r=rng000011112'), '自動複製失敗：跳出小視窗，裡面是班級連結', v);
     await shot(page, 'o3_copybox');
     await page.click('.modal.cp [data-m=cp]');
     ok(await page.$('.modal.cp') === null && (await page.evaluate(() => window.__copies))[0] === v, '按「複製連結」：複製成功、視窗關掉');
@@ -1023,7 +1002,6 @@ server.listen(0, 'localhost', async () => {
     ok(t.includes('班級遊戲連結') && t.includes('題目來源可選擇自訂句庫，學生成績會自動回傳至成績分頁；⚠️ 注意：如有同暱稱之學生，應告知學生修改暱稱。'), '「班級遊戲連結」標題與說明（含同暱稱提醒）', t.slice(0, 160));
     ok(!(await page.$('#linksCard .notice.alert')) && !(await page.$('#linksCard .link')) && !t.includes('學生遊戲連結'), '紅底提醒框、多包的遊戲名稱小框都拿掉了');
     ok(!(await page.$('.ghead')) && !(await text(page)).includes('開啟遊戲'), '遊戲頁沒有「開啟遊戲」那一欄');
-    { const pt = await text(page, '#pubCard'); ok(pt.includes('練習連結') && pt.includes('題目來源可選擇公開句庫或主題包，可選擇不同程度；此遊戲連結不回傳學生成績，也不會進入排行榜。') && !pt.includes('要收成績，請到「班級」頁') && !pt.includes('不用建立句庫'), '「公開句庫連結」新標題與說明，複製連結下方的說明拿掉', pt.slice(0, 200)); }
     for(const [g, w] of [['colores', '可選擇自訂設定，學生成績會自動回傳至成績分頁'], ['bbk', '可選擇自訂設定，學生成績會自動回傳至成績分頁'], ['dragon', '可選擇練習範圍，學生成績會自動回傳至成績分頁']]){
       await page.evaluate(g => __profesor.go('game/' + g + '/links'), g); await page.waitForSelector('#linksCard .lk');
       const lt = await text(page, '#linksCard'); ok(lt.includes('班級遊戲連結') && lt.includes(w) && lt.includes('⚠️ 注意：如有同暱稱之學生') && !(await page.$('#linksCard .link')), g + '：班級遊戲連結說明', lt.slice(0, 120)); }
@@ -1186,10 +1164,8 @@ server.listen(0, 'localhost', async () => {
     ok((await page.$$eval('#bbkCard .etabs button', e => e.map(x => x.textContent))).join() === '回上一頁' && !!(await page.$('#bbkName')) && !!(await page.$('#bbkCard [data-act=bbkd]')) && (await page.$$('#bbkCard [data-act=bbksave]')).length === 1, '比比看編輯器：所有設定同一頁，只有一個儲存鍵');
     ok(await page.$('#bbkCard .setrow') === null, '比比看編輯時整頁只剩編輯畫面');
     await page.click('[data-act=bbkcancel]');
-    await page.evaluate(() => __profesor.go('game/bbk/links')); await page.waitForSelector('#pracCard');
-    ok(await page.$eval('#pracCard .url', e => e.textContent.includes('compara-y-adivina')), '連結頁有「練習連結」卡（預設一般模式）');
-    await page.selectOption('[data-sel=bbkprac]', '0'); await page.waitForSelector('[data-act=bbkprmake]'); await page.click('[data-act=bbkprmake]');
-    await page.waitForSelector('#pracCard .url'); ok(await page.$eval('#pracCard .url', e => /\?r=[a-z0-9]{12}/.test(e.textContent)), '選範圍後產生練習連結 ?r=');
+    await page.evaluate(() => __profesor.go('game/bbk/links')); await page.waitForSelector('#linksCard');
+    ok(!(await page.$('#pracCard')) && !(await page.$('#pubCard')) && !(await page.$('#dragonQuick')), '比比看：沒有練習連結卡');
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
   { const { page, errors, ctx } = await open(browser, { seedOpt: { pro: true }, ls: { profesorLang: 'tc' }, hash: '#/game/colores/content' });
     await page.waitForSelector('#colCard');
@@ -1198,13 +1174,8 @@ server.listen(0, 'localhost', async () => {
     ok((await page.$$eval('#colCard .etabs button', e => e.map(x => x.textContent))).join() === '回上一頁' && !!(await page.$('#colName')) && !!(await page.$('#colCard .cchips')) && (await page.$$('#colCard [data-act=colsave]')).length === 1, '色數編輯器：所有設定同一頁，只有一個儲存鍵');
     ok(await page.$('#colCard .setrow') === null && await page.$('#colCard [data-act=colnew]') === null, '編輯時整頁只剩編輯畫面');
     await page.click('#colCard .etabs [data-act=colcancel]'); await page.waitForSelector('#colCard .setrow');
-    await page.evaluate(() => __profesor.go('game/colores/links')); await page.waitForSelector('#pracCard');
-    ok((await page.$$eval('[data-sel=colprac] > option', e => e.map(x => x.textContent))).join() === '基本色,進階色,基本色＋進階色', '練習連結卡：最上面三個預設色');
-    const pu = new URL(await page.$eval('#pracCard .url', e => e.textContent));
-    const pc = JSON.parse(Buffer.from(pu.searchParams.get('t').replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8'));
-    ok(pc.ids.length === 9 && pc.mode === 'A' && pc.range === 999, '預設色連結：?t= 帶基本色 9 色', pc);
-    await page.selectOption('[data-sel=colprac]', 'p:both');
-    ok(JSON.parse(Buffer.from(new URL(await page.$eval('#pracCard .url', e => e.textContent)).searchParams.get('t').replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8')).ids.length === 17, '基本色＋進階色 = 17 色');
+    await page.evaluate(() => __profesor.go('game/colores/links')); await page.waitForSelector('#linksCard');
+    ok(!(await page.$('#pracCard')) && !(await page.$('#pubCard')) && !(await page.$('#dragonQuick')), '色數：沒有練習連結卡');
     await page.evaluate(() => __profesor.go('game/colores/sheet')); await page.waitForSelector('#wsCard');
     ok((await page.$$eval('[data-act=wsread]', e => e.map(x => x.textContent))).join() === '老師唸,印在紙上', '聽讀找色：老師唸在前');
     ok((await page.$$eval('#wsCard .kind b', e => e.map(x => x.textContent))).includes('色數著色版'), '色數著色版改名');
@@ -1220,8 +1191,8 @@ server.listen(0, 'localhost', async () => {
     ok(await page.$eval('#wsCard .pgk', e => e.style.transform.includes('1.5')), '字體大小 21：整頁放大 1.5 倍', n14);
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
   { const { page, errors, ctx } = await open(browser, { seedOpt: { pro: true }, ls: { profesorLang: 'tc' }, hash: '#/game/dragon/links' });
-    await page.waitForSelector('#dragonQuick');
-    ok((await text(page, '#dragonQuick h3')).includes('練習連結'), '龍：快速連結改名「練習連結」');
+    await page.waitForSelector('#linksCard');
+    ok(!(await page.$('#pracCard')) && !(await page.$('#pubCard')) && !(await page.$('#dragonQuick')), '龍：沒有練習連結卡');
     await page.evaluate(() => { sessionStorage.setItem('dragonDev', '1'); __profesor.go('game/dragon/sheet'); }); await page.waitForSelector('#dragonWsCard');
     ok(!(await text(page, '#dragonWsCard')).includes('把主題詞彙印成詞表'), '墨龍學習單：開頭的說明拿掉了');
     ok(await page.$('[data-act=dwssize][data-k="16"]') !== null && await page.$eval('[data-act=dwsprev]', b => b.disabled), '龍學習單：有字大小、預覽鈕（沒選主題時不能按）');
@@ -1349,15 +1320,14 @@ server.listen(0, 'localhost', async () => {
     ok(tabs.join('|') === 'content:自訂字庫|links:連結|scores:成績|sheet:學習單|help:說明', '管理者：天打雷劈分頁＝自訂字庫｜連結｜成績｜學習單｜說明', tabs);
     const t2 = await text(page);
     ok(t2.includes('只有你看得到') && !!(await page.$('#rayoCard')) && !(await page.$('#dragonCard')), '管理者：自訂字庫分頁是天打雷劈自己的字庫卡片，不會跑出墨龍的卡片');
-    await page.click('[data-act=gtab][data-t=links]'); await page.waitForSelector('#pracCard');
-    const t3 = await text(page);
-    ok(t3.includes('cuidado-con-el-rayo') && !!(await page.$('#linksCard')) && !(await page.$('#dragonQuick')), '連結：有練習連結（遊戲網址）和班級連結');
+    await page.click('[data-act=gtab][data-t=links]'); await page.waitForSelector('#linksCard');
+    ok(!(await page.$('#pracCard')) && !(await page.$('#pubCard')) && !(await page.$('#dragonQuick')), '連結：只有班級連結');
     await page.click('[data-act=gtab][data-t=sheet]'); await page.waitForTimeout(150);
     ok(!!(await page.$('#rayoWsCard')) && !(await page.$('#wsCard')) && !(await text(page)).includes('之後開放'), '學習單：天打雷劈自己的學習單表單（不再是「之後開放」）');
     await page.click('[data-act=gtab][data-t=scores]'); await page.waitForSelector('#bookCard');
     ok(await page.$('#bookCard') !== null, '成績：沿用成績頁');
     await page.click('[data-act=gtab][data-t=help]'); await page.waitForSelector('#hRayo');
-    ok((await text(page, '#hRayo')).includes('天打雷劈') && (await text(page, '#hRayo')).includes('練習連結'), '說明：有天打雷劈這一段');
+    ok((await text(page, '#hRayo')).includes('天打雷劈') && !(await text(page, '#hRayo')).includes('練習連結'), '說明：有天打雷劈這一段');
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
 
   console.log('\n[R2] 天打雷劈：自訂字庫（免費 1 個 70 字、訂閱 5 個 150 字；挑字、貼文字、加內建以外的字、改讀音）');
@@ -1420,14 +1390,8 @@ server.listen(0, 'localhost', async () => {
     ok(bk.chars.every(c => c.split('\t').length === 4 && /^[1-5a-z,]+$/.test(c.split('\t')[2])), '存檔格式：每個字一個字串「繁\\t簡\\t讀音\\t內建以外」，沒有巢狀陣列', bk.chars[0]);
     ok(!(await page.$('[data-act=rynew]')) && (await text(page, '#rayoCard')).includes('訂閱'), '免費：只能 1 個字庫，滿了顯示「訂閱後可以有 5 個」');
     ok((await text(page, '#rayoCard')).includes('1 / 1'), '免費：用量 1 / 1');
-    // 練習連結
-    await page.click('[data-act=gtab][data-t=links]'); await page.waitForSelector('#pracCard');
-    ok(await page.$eval('#pracCard .url', e => e.textContent) === 'https://wangchiapin.github.io/cuidado-con-el-rayo/', '練習連結：預設是遊戲網址');
-    await page.selectOption('[data-sel=rayoprac]', '0'); await page.waitForSelector('[data-act=ryprmake]');
-    await page.click('[data-act=ryprmake]'); await page.waitForSelector('#pracCard .url');
-    const sid = await page.$eval('#pracCard .url', e => e.textContent.split('?b=')[1]);
-    const d2 = await db(page);
-    ok(/^[a-z0-9]{12}$/.test(sid) && d2.shared_rayo[sid].owner === 'u1' && d2.shared_rayo[sid].chars.length === 20 && d2.rayo_sets.u1.banks[0].sid === sid, '練習連結：產生連結碼，shared_rayo 存一份（免費也能）', sid);
+    await page.click('[data-act=gtab][data-t=links]'); await page.waitForSelector('#linksCard');
+    ok(!(await page.$('#pracCard')) && !(await page.$('#pubCard')) && !(await page.$('#dragonQuick')), '天打雷劈：沒有練習連結卡');
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
 
   { const { page, errors, ctx } = await open(browser, { seedOpt: { pro: true }, ls: { profesorLang: 'tc' }, hash: '?dev=rayo#/game/rayo/content' });

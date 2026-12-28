@@ -108,10 +108,9 @@ server.listen(0, 'localhost', async () => {
     ok(t.includes('把字句') && t.includes('被字句'), '首頁有把字句、被字句');
     ok(!/undefined|\[object/.test(t), '首頁沒有 undefined');
     for(const g of ['ba', 'bei']){
-      await go(page, '#/game/' + g + '/links'); await page.waitForSelector('#pracCard .url');
-      const prac = await page.$eval('#pracCard .url', e => e.textContent);
-      ok(prac === 'https://wangchiapin.github.io/practica-de-' + g + '-oracion/', g + ' 練習連結', prac);
-      await page.waitForSelector('#linksCard .url');
+      await go(page, '#/game/' + g + '/links'); await page.waitForSelector('#linksCard .url');
+      const prac = 'https://wangchiapin.github.io/practica-de-' + g + '-oracion/';
+      ok(!(await page.$('#pracCard')) && !(await page.$('#pubCard')) && !(await page.$('#dragonQuick')), g + ' 沒有練習連結卡');
       const cl = await page.$eval('#linksCard .url', e => e.textContent);
       ok(cl === prac + '?class=' + CID, g + ' 班級連結', cl);
       await go(page, '#/game/' + g + '/content'); ok((await text(page)).includes('自訂句庫') && !(await text(page)).includes('即將開放'), g + ' 句庫頁：自訂句庫（不再是即將開放）');
@@ -132,10 +131,10 @@ server.listen(0, 'localhost', async () => {
     await shot(page, 'bei-scores');
     ok(await noOverflow(page), '沒有橫向捲動'); ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
 
-  console.log('\n[C] 免費老師：練習連結可用');
+  console.log('\n[C] 免費老師：連結分頁只有班級連結');
   { const { page, errors, ctx } = await open(browser, { seedOpt: { pro: false }, q: '?dev=ba', hash: '#/game/ba/links' });
-    await page.waitForSelector('#pracCard .url');
-    ok((await page.$eval('#pracCard .url', e => e.textContent)).includes('practica-de-ba-oracion'), '免費版看得到練習連結');
+    await page.waitForSelector('#linksCard');
+    ok(!(await page.$('#pracCard')) && !(await page.$('#pubCard')) && !(await page.$('#dragonQuick')), '免費版也沒有練習連結卡');
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
 
 
