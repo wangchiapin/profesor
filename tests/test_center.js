@@ -456,12 +456,11 @@ server.listen(0, 'localhost', async () => {
     await page.waitForSelector('#colCard .setrow');
     ok((await text(page, '#colCard')).includes('已存 2 / 5 組') && (await text(page, '#colCard')).includes('百位數'), '列出原本的 2 組設定');
     await page.click('#colCard [data-act=colnew]'); await page.waitForSelector('#colCard .editor');
-    await page.click('[data-act=edtab][data-e=col][data-k=more]'); 
     ok((await page.$$eval('.cchip.on', e => e.length)) === 9, '新設定預設基本色 9 色');
-    await page.click('[data-act=edtab][data-e=col][data-k=basic]'); await page.fill('#colName', '三年級');
+    await page.fill('#colName', '三年級');
     await page.click('[data-act=colmode][data-k=B]'); await page.click('[data-act=colstep][data-k="rows,1"]'); await page.click('[data-act=colstep][data-k="cols,-1"]');
     await page.click('[data-act=colhearts][data-k="0"]');
-    await page.click('[data-act=edtab][data-e=col][data-k=more]'); await page.click('[data-act=colquick][data-k=none]'); await page.click('[data-act=colid][data-k=red]');
+    await page.click('[data-act=colquick][data-k=none]'); await page.click('[data-act=colid][data-k=red]');
     await page.click('[data-act=colsave]'); await page.waitForSelector('#colCard .editor .err');
     ok((await text(page, '#colCard .editor .err')).includes('至少要選 2 種顏色'), '只選 1 色不能存');
     await page.click('[data-act=colid][data-k=blue]');
@@ -476,14 +475,14 @@ server.listen(0, 'localhost', async () => {
       await page.fill('[data-cc="0"][data-f=p]', 'tiān kōng lán');
     }
     await page.click('[data-act=colnmode][data-k=list]'); await page.fill('#colList', '1, 2, 10-12, 100');
-    await page.click('[data-act=edtab][data-e=col][data-k=basic]'); ok((await page.$eval('#colName', i => i.value)) === '三年級', '名稱沒被重畫洗掉');
+    ok((await page.$eval('#colName', i => i.value)) === '三年級', '名稱沒被重畫洗掉');
     await shot(page, 'k1_col_editor');
     await page.click('[data-act=colsave]'); await page.waitForFunction(() => !document.querySelector('#colCard .editor'));
     let d = await db(page), it = d.teacher_configs.u1.items[2];
     ok(it && it.cfg.name === '三年級' && it.cfg.mode === 'B' && it.cfg.rows === 6 && it.cfg.cols === 3 && it.cfg.hearts === 0 && it.cfg.ids.join() === 'red,blue' &&
       it.cfg.custom[0].n === '天空藍' && it.cfg.custom[0].s === '天空藍色' && (!LIBS || it.cfg.custom[0].p === 'tiān kōng lán') && !('_autoP' in it.cfg.custom[0]) && it.cfg.nums.join() === '1,2,10,11,12,100' && !it.cfg.range && typeof it.id === 'string', '存成遊戲同樣的格式', it);
     // 編輯有連結碼的那組：shared_configs 跟著改
-    await page.click('#colCard [data-act=coledit][data-k="0"]'); await page.click('[data-act=edtab][data-e=col][data-k=more]'); await page.click('[data-act=colnmode][data-k="9999"]'); await page.click('[data-act=colsave]');
+    await page.click('#colCard [data-act=coledit][data-k="0"]'); await page.click('[data-act=colnmode][data-k="9999"]'); await page.click('[data-act=colsave]');
     await page.waitForFunction(() => !document.querySelector('#colCard .editor'));
     d = await db(page);
     ok(d.teacher_configs.u1.items[0].cfg.range === 9999 && d.teacher_configs.u1.items[0].sid === 'cfg000011112' && d.shared_configs && d.shared_configs.cfg000011112.cfg.range === 9999, '編輯後已發出的連結跟著改');
@@ -503,7 +502,7 @@ server.listen(0, 'localhost', async () => {
   { const { page, errors, ctx } = await open(browser, { seedOpt: { pro: false, configs: 0 }, ls: { profesorLang: 'es' }, hash: '#/game/colores/content' });
     await page.waitForSelector('#colCard [data-act=colnew]');
     await page.click('#colCard [data-act=colnew]'); await page.waitForSelector('#colCard .editor');
-    await page.click('[data-act=edtab][data-e=col][data-k=more]'); await page.click('[data-act=colcadd]');
+    await page.click('[data-act=colcadd]');
     ok(await page.$('[data-cc="0"]') === null && await page.$('.modal.sub') !== null, '免費：不能加自訂顏色（跳出建議訂閱）');
     await page.click('.modal.sub [data-m=close]');
     await page.click('[data-act=colnmode][data-k=list]');
@@ -1201,7 +1200,7 @@ server.listen(0, 'localhost', async () => {
     await page.waitForSelector('#colCard');
     ok((await text(page, '#colCard .ph span')) === '自訂設定', '色數：標題＝分頁名');
     await page.click('#colCard [data-act=coledit][data-k="0"]');
-    ok((await page.$$eval('#colCard .etabs button', e => e.map(x => x.textContent))).join() === '回上一頁,基本設定,顏色與數字', '色數編輯器：回上一頁｜基本設定｜顏色與數字');
+    ok((await page.$$eval('#colCard .etabs button', e => e.map(x => x.textContent))).join() === '回上一頁' && !!(await page.$('#colName')) && !!(await page.$('#colCard .cchips')) && (await page.$$('#colCard [data-act=colsave]')).length === 1, '色數編輯器：所有設定同一頁，只有一個儲存鍵');
     ok(await page.$('#colCard .setrow') === null && await page.$('#colCard [data-act=colnew]') === null, '編輯時整頁只剩編輯畫面');
     await page.click('#colCard .etabs [data-act=colcancel]'); await page.waitForSelector('#colCard .setrow');
     await page.evaluate(() => __profesor.go('game/colores/links')); await page.waitForSelector('#pracCard');

@@ -368,7 +368,6 @@ const D = {
   cwsNoBank: ['還沒有句庫。先到「自訂句庫」分頁建立一個。', '还没有句库。先到“自订句库”分页建立一个。', 'Aún no tienes bancos. Crea uno en la pestaña «Bancos propios».', 'No banks yet. Create one in the "Custom banks" tab first.'],
   cwsBank: ['句庫', '句库', 'Banco de frases', 'Sentence bank'],
   edTabContent: ['要考的內容', '要考的内容', 'Contenido', 'Content'],
-  edTabColors: ['顏色與數字', '颜色与数字', 'Colores y números', 'Colors & numbers'],
   edTabBasic: ['基本設定', '基本设定', 'Básico', 'Basics'],
   pracHintBbk: ['題目來源可選擇自訂設定；此遊戲連結不回傳學生成績，也不會進入排行榜。', '题目来源可选择自订设定；此游戏连结不回传学生成绩，也不会进入排行榜。', 'El origen puede ser uno de tus rangos de práctica; este enlace no envía las notas de los alumnos ni entra en el ranking.', 'Choose one of your practice ranges; this game link does not send scores back and is not on the leaderboard.'],
   pracHintCol: ['可選基本色、進階色，或你的自訂設定；此遊戲連結不回傳學生成績，也不會進入排行榜。', '可选基本色、进阶色，或你的自订设定；此游戏连结不回传学生成绩，也不会进入排行榜。', 'Elige colores básicos, avanzados o una de tus configuraciones; este enlace no envía las notas ni entra en el ranking.', 'Choose basic colors, advanced colors or one of your own setups; this link does not send scores or join the leaderboard.'],

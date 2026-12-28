@@ -392,6 +392,7 @@ details.hsec[open]>summary{margin-bottom:8px}
 
 /* 句庫編輯頁：上方分頁（設定／加句子／句庫內的句子）、「加句子」裡的小切換 */
 .etabs .pill,.etabs .pill:first-child{flex:1 1 0;min-width:0;white-space:nowrap}
+.etabs.solo .pill,.etabs.solo .pill:first-child{flex:0 0 auto}
 .esubs{margin:4px 0 6px}
 .esubs .pill,.esubs .pill:first-child{flex:1 1 0;min-width:0;white-space:nowrap}
 

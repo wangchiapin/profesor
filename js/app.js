@@ -555,7 +555,6 @@ function colEditorHtml(){
     '<input type="text" maxlength="12" placeholder="' + esc(T('colColorSay')) + '" value="' + esc(c.s) + '" data-cc="' + i + '" data-f="s">' +
     '<button class="x" data-act="colsay" data-k="' + i + '" title="' + esc(T('colListen')) + '">🔊</button><button class="x" data-act="colcdel" data-k="' + i + '">✕</button>' +
     '<input type="text" class="cpy" maxlength="40" placeholder="' + esc(T('colColorPy')) + '" value="' + esc(c.p || '') + '" data-cc="' + i + '" data-f="p"></div>').join('');
-  const tab = E.tab || 'basic';
   const fName = '<div class="field"><label>' + esc(T('bbkName')) + '</label><input type="text" id="colName" maxlength="20" placeholder="' + esc(T('colNamePh')) + '" value="' + esc(dr.name) + '"></div>';
   const fMode = '<div class="field"><label>' + esc(T('colMode')) + '</label><div class="row" style="margin-top:0">' + pills('colmode', dr.mode, [['A', T('colModeA')], ['B', T('colModeB')]]) + '</div></div>';
   const fGrid = '<div class="field"><label>' + esc(T('colGrid')) + '（' + dr.rows * dr.cols + '）</label><div class="row" style="margin-top:0">' +
@@ -571,12 +570,10 @@ function colEditorHtml(){
   const fNums = '<div class="field"><label>' + esc(T('colNums')) + '</label><div class="row" style="margin-top:0">' +
       pills('colnmode', dr.nmode, [['999', '0 – 999'], ['9999', '0 – 9999'], ['list', T('colList') + (pro ? '' : ' 🔒')]]) + '</div>' +
       (dr.nmode === 'list' ? '<textarea id="colList" rows="3" placeholder="1, 2, 3, 10-20, 100">' + esc(dr.list) + '</textarea><p class="hint">' + esc(T('colListHint')) + '</p>' : '') + '</div>';
-  // 跟跑吧一樣：整頁只剩編輯畫面，上面一列「回上一頁｜基本設定｜顏色與數字」
-  let h = '<div class="gtabs etabs"><button class="pill sm" data-act="colcancel">' + esc(CORRE.tr('back')) + '</button>' +
-    [['basic', 'edTabBasic'], ['more', 'edTabColors']].map(x => '<button class="pill sm ' + (tab === x[0] ? 'on' : '') + '" data-act="edtab" data-e="col" data-k="' + x[0] + '">' + esc(T(x[1])) + '</button>').join('') + '</div>' +
-    '<div class="editor">' +
-    (tab === 'basic' ? fName + '<div class="optgrid">' + fMode + fGrid + fHearts + '</div>' : fPreset + fCustom + fNums);
-  if(!pro && tab === 'more') h += '<p class="hint">🔒 ' + esc(T('colProOnly')) + '</p>';
+  // 整頁只剩編輯畫面；所有設定放同一頁，只有一組儲存／取消
+  let h = '<div class="row etabs solo"><button class="pill sm" data-act="colcancel">' + esc(CORRE.tr('back')) + '</button></div>' +
+    '<div class="editor">' + fName + '<div class="optgrid">' + fMode + fGrid + fHearts + '</div>' + fPreset + fCustom + fNums;
+  if(!pro) h += '<p class="hint">🔒 ' + esc(T('colProOnly')) + '</p>';
   if(S.colMsg) h += '<div class="err">' + esc(S.colMsg) + '</div>';
   h += '<div class="row"><button class="pill fill sm" data-act="colsave">' + esc(T('save')) + '</button><button class="pill sm" data-act="colcancel">' + esc(T('cancel')) + '</button></div></div>';
   return h;
