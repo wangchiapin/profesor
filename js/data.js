@@ -309,7 +309,9 @@ async function ensureDragonSid(cur, i){
 // 內建主題練習連結（?th=，不用存資料庫）；範圍連結（?d=）；班級連結（?class=，可再帶 &d=）
 // o＝老師 uid：分享區後台打開「限台灣」時，遊戲用它查老師是不是付費中（付費老師的學生在國外也能玩）
 const linkDragonQuick = ids => GAME_URL.dragon + '?th=' + ids.join('-') + '&o=' + uid();
-const openUrl = g => GAME_URL[g] + (g === 'dragon' ? '?o=' + uid() : '');   // 老師自己按「開啟遊戲」
+// 沒有班級碼、也沒有題庫碼的連結帶上 ?o=老師uid：付費老師的學生在國外不受「國外免費次數」限制（遊戲端：分享區的 geo.js）
+const withOwner = u => u + (u.includes('?') ? '&' : '?') + 'o=' + uid();
+const openUrl = g => withOwner(GAME_URL[g]);   // 不帶任何設定的遊戲連結
 const linkDragonSet = sid => GAME_URL.dragon + '?d=' + sid;
 const linkDragon = (cid, sid) => GAME_URL.dragon + '?class=' + cid + (sid ? '&d=' + sid : '');
 
@@ -504,8 +506,8 @@ function linkCorre(cid, o){
 // 公開句庫練習連結（不收成績）：公開頁本來就只有 A1／A2；B1、題包用隱藏參數
 function linkCorrePublic(o){
   o = o || {};
-  if(o.pack) return GAME_URL.corre + '?pack=' + o.pack + (o.level ? '&level=' + o.level : '');
-  return GAME_URL.corre + '?level=' + (o.level || 'A1');
+  if(o.pack) return withOwner(GAME_URL.corre + '?pack=' + o.pack + (o.level ? '&level=' + o.level : ''));
+  return withOwner(GAME_URL.corre + '?level=' + (o.level || 'A1'));
 }
 function linkColores(cid, sid){ return GAME_URL.colores + '?c=' + sid + '&class=' + cid; }
 function linkBbk(cid, sid){ return GAME_URL.bbk + '?' + (sid ? 'r=' + sid + '&' : '') + 'class=' + cid; }
@@ -605,6 +607,6 @@ const setFeedbackDone = (id, done) => db.collection('center_feedback').doc(id).u
 const deleteFeedback = id => db.collection('center_feedback').doc(id).delete();
 const setSwitch = (id, off) => db.collection('portalStatus').doc('center-' + id).set({ off });
 
-window.DATA = { loadTeacherUse, loadStudentPlays, loadSubData, setMembersSeen, saveMemberPlan, approveRequest, rejectRequest, addActivity, savePricing, loadFeedback, setFeedbackDone, deleteFeedback, setSwitch, openUrl, isAdminMode, ADM, get MAX_CLASSES(){ return adminMode ? ADM.classes : planOn ? MAX_CLASSES : FREE_CLASSES; }, get DRAGON_THEMES_MAX(){ return adminMode ? ADM.themes : planOn ? DRAGON_THEMES_MAX : DRAGON_FREE_THEMES; }, get DRAGON_WORDS_MAX(){ return adminMode ? ADM.words : DRAGON_WORDS_MAX; }, get DRAGON_SETS_MAX(){ return adminMode ? ADM.sets : planOn ? DRAGON_SETS_MAX : DRAGON_FREE_SETS; }, init, onUser, login, logout, loadAccount, createClass, saveClass, deleteClass, loadScores, loadPlays, deleteDocs, sendFeedback,
+window.DATA = { loadTeacherUse, loadStudentPlays, loadSubData, setMembersSeen, saveMemberPlan, approveRequest, rejectRequest, addActivity, savePricing, loadFeedback, setFeedbackDone, deleteFeedback, setSwitch, openUrl, withOwner, isAdminMode, ADM, get MAX_CLASSES(){ return adminMode ? ADM.classes : planOn ? MAX_CLASSES : FREE_CLASSES; }, get DRAGON_THEMES_MAX(){ return adminMode ? ADM.themes : planOn ? DRAGON_THEMES_MAX : DRAGON_FREE_THEMES; }, get DRAGON_WORDS_MAX(){ return adminMode ? ADM.words : DRAGON_WORDS_MAX; }, get DRAGON_SETS_MAX(){ return adminMode ? ADM.sets : planOn ? DRAGON_SETS_MAX : DRAGON_FREE_SETS; }, init, onUser, login, logout, loadAccount, createClass, saveClass, deleteClass, loadScores, loadPlays, deleteDocs, sendFeedback,
   ensureColoresSid, saveColoresCfg, deleteColoresCfg, coloresLinkOff, linkColoresPractice, coloresMax, saveBbkSet, deleteBbkSet, ensureBbkSid, bbkMax, saveRayoBank, deleteRayoBank, ensureRayoSid, linkRayoPractice, linkRayoJoin, linkRayo, saveDragonTheme, deleteDragonTheme, saveDragonSet, deleteDragonSet, ensureDragonSid, linkDragonQuick, linkDragonSet, linkDragon, DRAGON_WORDS_MIN, saveCorreBank, deleteCorreBank, saveBaBank, loadBaImgs, deleteBaBank, loadSentences, loadSentenceTokens, loadBlocks, linkBaBankPractice, linkCorrePractice, linkCorre, linkCorrePublic, linkColores, linkBbk, linkBbkPractice, linkBaBei, explain, isRealUser, PORTAL_URL, GAME_URL, TEACHER_URL, tsMs };
 })();
