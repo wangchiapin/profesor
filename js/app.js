@@ -176,7 +176,7 @@ function headerHtml(){
   const lang = I18N.getLang();
   const langs = [['tc', '繁'], ['sc', '简'], ['es', 'ES'], ['en', 'EN']].filter(l => I18N.SHOWN.indexOf(l[0]) >= 0).map(l => '<button class="lg ' + (lang === l[0] ? 'on' : '') + '" data-act="lang" data-l="' + l[0] + '">' + l[1] + '</button>').join('<span class="lgsep">｜</span>');
   return '<div class="top"><div class="brand">' + (S.user && S.route !== 'home' ? '<button class="backhome" data-act="nav" data-r="home">← ' + esc(T('appTitle')) + '</button>' : '<b>' + esc(T('appTitle')) + '</b>') + '</div><div class="topr"><div class="langtxt">' + langs + '</div>' +
-    (S.user ? '<div class="langs"><small class="acct">' + esc(T('signedInAs', { email: '' }).trim()) + '<span>' + esc(S.user.email) + '</span></small><button class="pill xs" data-act="feedback">' + esc(T('fbBtn')) + '</button><button class="pill xs" data-act="logout">' + esc(T('logout')) + '</button></div>' : '') + '</div></div>';
+    (S.user ? '<div class="langs"><small class="acct"><em>' + esc(T('signedInAs', { email: '' }).trim()) + '</em><span>' + esc(S.user.email) + '</span></small><button class="pill xs" data-act="feedback">' + esc(T('fbBtn')) + '</button><button class="pill xs" data-act="logout">' + esc(T('logout')) + '</button></div>' : '') + '</div></div>';
 }
 function navHtml(){
   return '<div class="nav"><button class="pill sm" data-act="nav" data-r="home">← ' + esc(T('navHome')) + '</button></div>';

@@ -282,6 +282,13 @@ server.listen(0, 'localhost', async () => {
       ok(await row('colores') === '0,0,1,1,1,1' && await row('bbk') === '0,0,0,0,0,1' && await row('corre') === '1,1,1,0,0,0', label + '：遊戲的次數（代號有對上）', [await row('colores'), await row('bbk'), await row('corre')]);
       ok((await page.$$('.adm-use tbody tr[data-tool]')).length === 12 && await noOverflow(page), label + '：五個工具＋七個遊戲、沒有橫向捲動');
       await page.click('[data-act=admureload]'); await page.waitForSelector('.adm-use table'); ok(await row('bubble') === '0,0,0,2,2,2', label + '：重新整理不會重複算', await row('bubble'));
+      await page.waitForSelector('[data-act=admureload]:not([disabled])');
+      ok((await page.evaluate(() => !!localStorage.getItem('profesor.usageAll'))), label + '：所有人的結果有記在瀏覽器');
+      // 再打開一次、讓讀取卡住：先看到上次的結果
+      await page.route('**/cadadiaunosminutos-share-zone/rank.js*', r => r.fulfill({ contentType: 'application/javascript', body: 'export const sync=()=>new Promise(()=>{});' }));
+      await page.reload(); await page.waitForSelector('[data-act=admuview][data-k=all]'); await page.click('[data-act=admuview][data-k=all]'); await page.waitForSelector('#admuProg');
+      if(await page.$('.adm-use table')) ok(await row('bubble') === '0,0,0,2,2,2' && (await text(page, '#admuProg')).includes('更新中') && await page.$eval('[data-act=admureload]', b => b.disabled), label + '：更新中先顯示上次的結果、按鈕停用');
+      else ok(false, label + '：沒有先顯示上次的結果');
       await shot(page, label + '_usage');
       ok(errors.length === 0, label + '：沒有錯誤', errors); await ctx.close();
     }

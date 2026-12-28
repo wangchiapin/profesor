@@ -37,8 +37,16 @@ small,.mut{color:var(--mut)}
 .langs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
 .acct{font-size:.74rem;margin-right:10px;text-align:right}
 .acct span{word-break:break-all}
-@media (max-width:600px){ .top .brand{flex:1 0 auto} .topr{flex:0 1 auto;min-width:0} .acct{flex-basis:100%;margin-right:4px} .acct span{display:block} }
-@media (max-width:360px){ .top .brand b{font-size:1.4rem} .top .langs{flex-wrap:wrap;column-gap:2px} }
+.acct em{font-style:normal}
+/* 手機：頂端兩行（標題＋繁簡／帳號＋意見回饋、登出） */
+@media (max-width:600px){
+  .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;padding:10px 0 8px}
+  .topr{display:contents}
+  .top .langs{grid-column:1/-1;flex-wrap:nowrap;gap:10px}
+  .acct{flex:1 1 0;min-width:0;margin:0;text-align:left}
+  .acct em{display:none}
+}
+@media (max-width:360px){ .top .brand b{font-size:1.4rem} .top .langs{gap:4px} }
 .seg{height:34px;box-sizing:border-box;display:inline-flex;border:1.5px solid var(--brown);border-radius:3px;overflow:hidden}
 .seg button{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-width:46px;border:0;background:transparent;color:var(--brown);font:inherit;font-size:.8rem;font-weight:600;padding:0 12px;min-height:0;cursor:pointer;white-space:nowrap}
 .seg button+button{border-left:1.5px solid var(--brown)}

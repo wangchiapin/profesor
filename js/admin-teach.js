@@ -4,7 +4,7 @@
    會員頁＝每位老師的明細；使用次數頁＝所有老師的總覽。時間一律用台灣時間。 */
 (function(){
   const GAP = 30 * 60000, DAY = 864e5, TZ = 8 * 3600e3;
-  const U = { state: '', msg: '', list: [], capped: false, stu: {}, stuCap: false, stuErr: '', open: {} };
+  const U = { busy: false, state: '', msg: '', list: [], capped: false, stu: {}, stuCap: false, stuErr: '', open: {} };
   let ctx, no = 0;
 
   const dayNo = ms => Math.floor((ms + TZ) / DAY);
@@ -36,19 +36,22 @@
   }
 
   async function load(){
-    const n = ++no; U.state = 'loading'; U.msg = '';
+    const n = ++no; U.busy = true; U.msg = '';
+    if(U.state !== 'ok') U.state = 'loading';   // 重新整理時舊表格留著，按鈕顯示「讀取中…」
+    ctx.render();
     try{
       let se = '';
       const [r, st] = await Promise.all([DATA.loadTeacherUse(), DATA.loadStudentPlays().catch(e => { console.warn(e); se = String(e.code || e.message || e); return { by: {}, capped: false }; })]);   // 學生局數讀不到不影響老師的紀錄
       if(n !== no) return;
       U.stu = st.by; U.stuCap = st.capped; U.stuErr = se;
-      U.list = r.list; U.capped = r.capped; U.state = 'ok';
-    }catch(e){ console.error(e); if(n !== no) return; U.state = 'error'; U.msg = DATA.explain ? DATA.explain(e) : String(e.message || e); }
+      U.list = r.list; U.capped = r.capped; U.state = 'ok'; U.busy = false;
+    }catch(e){ console.error(e); if(n !== no) return; U.busy = false; U.state = 'error'; U.msg = DATA.explain ? DATA.explain(e) : String(e.message || e); }
     ctx.render();
   }
   const ensure = () => { if(U.state === ''){ U.state = 'loading'; setTimeout(load, 0); } };
-  const reset = () => { no++; U.state = ''; U.msg = ''; U.list = []; U.capped = false; U.stu = {}; U.stuCap = false; U.stuErr = ''; U.open = {}; };
-  const reload = () => { U.state = ''; return load(); };
+  const reset = () => { no++; U.busy = false; U.state = ''; U.msg = ''; U.list = []; U.capped = false; U.stu = {}; U.stuCap = false; U.stuErr = ''; U.open = {}; };
+  const reload = () => load();
+  const busy = () => U.busy;
 
   const wait = () => U.state === 'error' ? '<div class="err">讀不到使用紀錄：' + ctx.esc(U.msg) + '</div>' : '<p class="hint">讀取中…</p>';
   const logRow = (s, who) => '<div class="tu-log"><span class="mut">' + range(s) + '</span><b>' + ctx.esc(nameOf(s.item)) + (who ? '<small class="mut">' + ctx.esc(who) + '</small>' : '') + '</b><span>' + s.n + unit(s.item) + '</span></div>';
@@ -95,5 +98,5 @@
     return '<div class="tu-cols"><div class="tu-left">' + left + '</div><section class="tu-recent"><h4>最近使用（最新 30 筆）</h4><div class="tu-scroll" tabindex="0" aria-label="最近使用">' +
       (ses.length ? ses.map(x => logRow(x, who(x.uid))).join('') : '<p class="hint">還沒有紀錄。</p>') + '</div></section></div>';
   }
-  window.ADMTEACH = { setup(c){ ctx = c; }, reset, ensure, reload, memberHtml, overviewHtml, cols, toggle(uid){ U.open[uid] = !U.open[uid]; ctx.render(); } };
+  window.ADMTEACH = { setup(c){ ctx = c; }, reset, ensure, reload, busy, memberHtml, overviewHtml, cols, toggle(uid){ U.open[uid] = !U.open[uid]; ctx.render(); } };
 })();
