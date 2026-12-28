@@ -86,7 +86,7 @@ async function open(browser, { seedOpt, user = TEACH, ls = {}, hash = '' } = {})
     if(u.includes('api.mymemory.translated.net')){ const q = new URL(u).searchParams; return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ responseData: { translatedText: '[' + q.get('langpair').slice(-2) + '] ' + q.get('q') } }) }); }
     { const m = u.match(/^https:\/\/wangchiapin\.github\.io\/corre\/bank\/([A-Za-z0-9]+\.json)$/);   // 公開句庫：讀本機 corre 資料夾（CORRE_DIR 可指定）
       if(m){ const f = path.join(CORRE_DIR, 'bank', m[1]); return fs.existsSync(f) ? r.fulfill({ status: 200, contentType: 'application/json', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: 'no' }); } }
-    { if(u === 'https://wangchiapin.github.io/cuidado-con-el-rayo/data/words.json'){ const f = path.join(RAYO_DIR, 'data', 'words.json'); return fs.existsSync(f) ? r.fulfill({ status: 200, contentType: 'application/json', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: 'no' }); } }   // 天打雷劈內建字庫：讀本機 cuidado-con-el-rayo 資料夾（RAYO_DIR 可指定）
+    { if(u === 'https://wangchiapin.github.io/Cuidado-con-el-rayo/data/words.json'){ const f = path.join(RAYO_DIR, 'data', 'words.json'); return fs.existsSync(f) ? r.fulfill({ status: 200, contentType: 'application/json', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: 'no' }); } }   // 天打雷劈內建字庫：讀本機 cuidado-con-el-rayo 資料夾（RAYO_DIR 可指定）
     return r.abort();
   });
   await page.addInitScript(`window.__SEED=${JSON.stringify(seed(seedOpt))};try{if(localStorage.getItem("profesorAllLangs")===null)localStorage.setItem("profesorAllLangs","1")}catch(e){};try{if(localStorage.getItem("profesorSheets")===null)localStorage.setItem("profesorSheets","1")}catch(e){};window.__USER=${JSON.stringify(user)};window.__GOOGLE=${JSON.stringify(TEACH)};` +
@@ -1409,9 +1409,9 @@ server.listen(0, 'localhost', async () => {
     await page.click('[data-act=gtab][data-t=links]'); await page.waitForSelector('#linksCard');
     const url = () => page.$eval('#linksCard .url', e => e.textContent);
     await page.click('#linksCard [data-act=pickcls] >> nth=0'); await page.waitForSelector('#linksCard .url');
-    ok(await url() === 'https://wangchiapin.github.io/cuidado-con-el-rayo/?class=' + CID, '班級連結：預設內建字庫、不鎖設定 → ?class=班級碼', await url());
+    ok(await url() === 'https://wangchiapin.github.io/Cuidado-con-el-rayo/?class=' + CID, '班級連結：預設內建字庫、不鎖設定 → ?class=班級碼', await url());
     await page.selectOption('[data-sel=rayolv]', 'hard'); await page.selectOption('[data-sel=rayon]', '30'); await page.selectOption('[data-sel=rayokb]', 'zhuyin');
-    ok(await url() === 'https://wangchiapin.github.io/cuidado-con-el-rayo/?class=' + CID + '&lv=hard&n=30&kb=zhuyin', '鎖定設定：&lv=hard&n=30&kb=zhuyin', await url());
+    ok(await url() === 'https://wangchiapin.github.io/Cuidado-con-el-rayo/?class=' + CID + '&lv=hard&n=30&kb=zhuyin', '鎖定設定：&lv=hard&n=30&kb=zhuyin', await url());
     await page.selectOption('[data-sel=rayobank]', '0'); await page.waitForSelector('[data-act=rymake]');
     ok(!(await page.$('#linksCard .url')), '選了還沒連結碼的字庫：先出現「產生連結」');
     await page.click('[data-act=rymake]'); await page.waitForSelector('#linksCard .url');
@@ -1422,9 +1422,9 @@ server.listen(0, 'localhost', async () => {
     ok(dis.join(',') === '15,20,25,30', '字庫只有 12 字：15／20／25／30 題選項關掉', dis);
     const lvs = await page.$$eval('[data-sel=rayolv] option', o => o.map(x => x.value));
     ok(lvs.join(',') === ',easy,normal', '自訂字庫：難度只有簡單、普通', lvs);
-    ok(await url() === 'https://wangchiapin.github.io/cuidado-con-el-rayo/?class=' + CID + '&b=' + sid2 + '&kb=zhuyin', '選字庫後：不適用的鎖定值被清掉（hard、30 題），鍵盤留著 → &b=字庫碼&kb=zhuyin', await url());
+    ok(await url() === 'https://wangchiapin.github.io/Cuidado-con-el-rayo/?class=' + CID + '&b=' + sid2 + '&kb=zhuyin', '選字庫後：不適用的鎖定值被清掉（hard、30 題），鍵盤留著 → &b=字庫碼&kb=zhuyin', await url());
     await page.selectOption('[data-sel=rayolv]', 'easy'); await page.selectOption('[data-sel=rayon]', '10');
-    ok(await url() === 'https://wangchiapin.github.io/cuidado-con-el-rayo/?class=' + CID + '&b=' + sid2 + '&lv=easy&n=10&kb=zhuyin', '字庫＋鎖定：&b=碼&lv=easy&n=10&kb=zhuyin', await url());
+    ok(await url() === 'https://wangchiapin.github.io/Cuidado-con-el-rayo/?class=' + CID + '&b=' + sid2 + '&lv=easy&n=10&kb=zhuyin', '字庫＋鎖定：&b=碼&lv=easy&n=10&kb=zhuyin', await url());
     // 改字庫 → shared_rayo 跟著改
     await page.click('[data-act=gtab][data-t=content]'); await page.waitForSelector('#rayoCard');
     await page.click('[data-act=ryedit][data-k="0"]'); await page.waitForSelector('.rygrid');

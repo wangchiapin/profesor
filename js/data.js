@@ -18,7 +18,7 @@ const GAME_URL = {
   dragon: 'https://wangchiapin.github.io/el-dragon-de-tinta/',
   ba: 'https://wangchiapin.github.io/practica-de-ba-oracion/',
   bei: 'https://wangchiapin.github.io/practica-de-bei-oracion/',
-  rayo: 'https://wangchiapin.github.io/cuidado-con-el-rayo/'
+  rayo: 'https://wangchiapin.github.io/Cuidado-con-el-rayo/'
 };
 const TEACHER_URL = { corre: GAME_URL.corre + 'teacher/', colores: GAME_URL.colores, bbk: GAME_URL.bbk, dragon: GAME_URL.dragon, ba: GAME_URL.ba, bei: GAME_URL.bei, rayo: GAME_URL.rayo };
 const MAX_CLASSES = 5, FREE_CLASSES = 1;   // 訂閱 5 班、免費 1 班（規則：slot 0 免費，1～4 要訂閱）
