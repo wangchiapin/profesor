@@ -406,6 +406,30 @@ details.hsec[open]>summary{margin-bottom:8px}
 }
 @media (max-width:380px){ .esubs .pill{font-size:.72rem} }
 
+/* 句庫編輯頁：上面固定一列（哪個句庫＋儲存），下面電腦版兩欄、手機版一欄 */
+.ebar{position:sticky;top:0;z-index:7;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:var(--bg);padding:8px 0;border-bottom:2px solid var(--ink)}
+.ehead{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;flex:1 1 auto;min-width:0}
+.etitle{font-family:var(--serif);font-weight:900;font-size:1.45rem;overflow-wrap:anywhere;min-width:0}
+.eswitch{width:auto;max-width:200px}
+.esave{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.esave .st{margin:0}
+.egrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 16px;align-items:start}
+.egrid .card{margin:14px 0 0}
+.egrid .card .card{border:0;background:none;box-shadow:none;padding:0;margin:8px 0 0}
+.egrid .card .card>h3:first-child{font-size:1.1rem;border-bottom:0;padding:0;margin:0 0 4px}
+#ce-setCard .optgrid{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px}
+#ce-setCard .optgrid .field{display:flex;align-items:center;gap:8px;margin:0}
+.esum{display:none}
+#ce-preview,#ce-listCard{scroll-margin-top:90px}
+@media (max-width:899px){
+  .egrid{grid-template-columns:minmax(0,1fr);margin-bottom:80px}
+  .etitle{font-size:1.15rem}
+  .eswitch{max-width:130px}
+  .esum{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--ink);font:inherit;padding:8px 12px;cursor:pointer}
+  #ce-setCard:not(.open) .esetbody{display:none}
+  .esave{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+}
+
 /* 學習單：挑句子、指定填空、預覽 */
 .cws-list{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:3px;padding:6px;margin-top:6px;background:#fff}
 .cws-row{display:flex;flex-direction:column;align-items:flex-start;width:100%;margin:3px 0;height:auto;min-height:0;text-align:left;white-space:normal;border-radius:3px}

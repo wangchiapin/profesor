@@ -155,7 +155,7 @@ function open(acct, slot){
     ? { slot, sid: b.sid, name: d.name || '', speed: d.speed || 'normal', script: d.script || 'trad', boss: d.boss !== false, phonetic: d.phonetic || 'pinyin',
         sentences: (d.sentences || []).filter(s => s && Array.isArray(s.trad)).map(s => Object.assign({}, s)), dirty: false }
     : { slot, sid: null, name: '', speed: 'normal', script: 'trad', boss: true, phonetic: 'pinyin', sentences: [], dirty: false };
-  ED.tab = ED.sentences.length ? 'list' : 'set'; ED.sub = 'one';   // 新句庫先看「設定」；已有句子的先看「句庫內的句子」
+  ED.sub = 'one'; ED.setOpen = !ED.sentences.length;   // 手機上「句庫設定」收成一行：新句庫先展開
   FORM = null; editingIdx = -1; bulkReady = []; resetPick();
   return null;
 }
@@ -174,19 +174,21 @@ function shellHtml(){
     boss: groupHtml('boss', cur, [['1', tr('on')], ['0', tr('off')]])
   })[g];
   return '<div id="ce-notice"></div>' +
-    '<div class="gtabs etabs" id="ce-tabs">' +
-      '<button class="pill sm" id="ce-back">' + esc(tr('back')) + '</button>' +
-      '<button class="pill sm" data-etab="set">' + esc(tr('tabSet')) + '</button>' +
-      '<button class="pill sm" data-etab="add">' + esc(tr('tabAdd')) + '</button>' +
-      '<button class="pill sm" data-etab="list" id="ce-tabList">' + esc(tr('tabList')) + '</button></div>' +
-    '<div data-epanel="set"><div class="card"><h3>' + esc(tr('bankSettings')) + ' · ' + esc(tr('slotN', { n: ED.slot + 1 })) + '</h3>' +
+    '<div class="ebar"><div class="ehead"><button class="pill sm" id="ce-back">' + esc(tr('back')) + '</button>' +
+        '<b class="etitle" id="ce-title"></b>' + switchHtml() + '</div>' +
+      '<div class="esave"><span class="dirty" id="ce-dirty" hidden>' + esc(tr('unsaved')) + '</span><span class="st" id="ce-saveSt"></span>' +
+        '<button class="pill fill" id="ce-save">' + esc(tr('saveBank')) + '</button></div></div>' +
+    '<div class="egrid"><div class="ecol">' +
+    '<div class="card" id="ce-setCard"><h3>' + esc(tr('bankSettings')) + '</h3>' +
+      '<button class="esum" id="ce-setToggle"></button><div class="esetbody">' +
       '<div class="field"><label for="ce-name">' + esc(tr('bankName')) + '</label><input type="text" id="ce-name" maxlength="40" placeholder="' + esc(tr('autoNameDefault')) + '"></div>' +
       '<div class="optgrid">' +
       '<div class="field"><label>' + esc(tr('speed')) + '</label><div id="ce-g-speed"></div></div>' +
       '<div class="field"><label>' + esc(tr('script')) + '</label><div id="ce-g-script"></div></div>' +
       (window.SHEETS_ON ? '<div class="field"><label>' + esc(tr('phonetic')) + '</label><div id="ce-g-phonetic"></div></div>' : '') +
-      '<div class="field"><label>' + esc(tr('boss')) + '</label><div id="ce-g-boss"></div></div></div></div></div>' +
-    '<div data-epanel="add"><div class="ctabs esubs" id="ce-subs">' +
+      '<div class="field"><label>' + esc(tr('boss')) + '</label><div id="ce-g-boss"></div></div></div>' +
+      '<p class="hint">' + esc(tr('lockHint')) + '</p></div></div>' +
+    '<div class="card" id="ce-addCard"><h3>' + esc(tr('tabAdd')) + '</h3><div class="ctabs esubs" id="ce-subs">' +
       '<button class="pill sm" data-esub="one">' + esc(tr('subOne')) + '</button>' +
       '<button class="pill sm" data-esub="bulk">' + esc(tr('subBulk')) + '</button>' +
       '<button class="pill sm" data-esub="pick">' + esc(tr('subPick')) + '</button></div>' +
@@ -219,25 +221,41 @@ function shellHtml(){
         '<div class="row"><button class="pill fill sm" id="ce-pickAdd">' + esc(tr('pickAddSel')) + '</button><button class="pill sm" id="ce-pickAll" hidden>' + esc(tr('pickAddAll')) + '</button><span class="mut" id="ce-pickCount"></span></div>' +
         '<div class="st" id="ce-pickSt"></div><div id="ce-pickList"></div>' +
       '</div></div></div></div>' +
-    '<div data-epanel="list"><div class="card"><h3>' + esc(tr('inBank')) + ' <span class="mut" id="ce-counter"></span></h3><div id="ce-sents"></div></div></div>' +
-    '<div class="savebar" id="ce-savebar"><button class="pill fill" id="ce-save">' + esc(tr('saveBank')) + '</button>' +
-      '<span class="dirty" id="ce-dirty" hidden>' + esc(tr('unsaved')) + '</span><span class="st" id="ce-saveSt"></span></div>';
+    '</div>' +
+    '<div class="ecol"><div class="card" id="ce-listCard"><h3>' + esc(tr('inBank')) + ' <span class="mut" id="ce-counter"></span></h3><div id="ce-sents"></div></div></div></div>';
 }
-// 分頁：設定｜加句子（一句一句／批次／公開句庫）｜句庫內的句子。只是把沒選到的區塊藏起來，裡面的輸入框都還在
+// 上方的「切換句庫」：換到別的位置走網址（有沒上傳的修改會先問）
+function switchHtml(){
+  let o = '<option value="">' + esc(tr('switchBank')) + '</option>';
+  const max = window.CORRE.PRO_SLOTS;
+  for(let i = 0; i < max; i++){
+    if(i === ED.slot) continue;
+    const b = bankOf(ACC, i), locked = !b && i >= FREE_SLOTS && !planOn();
+    o += '<option value="' + i + '"' + (locked ? ' disabled' : '') + '>' + esc(tr('slotN', { n: i + 1 }) + (b ? '：' + bankName(b) : locked ? ' 🔒' : '（' + tr('newBank') + '）')) + '</option>';
+  }
+  return '<select class="eswitch" id="ce-switch" aria-label="' + esc(tr('switchBank')) + '">' + o + '</select>';
+}
+function renderTitle(){
+  const n = (ED.name || '').trim();
+  $('title').textContent = tr('slotN', { n: ED.slot + 1 }) + (n ? '：' + n : '');
+}
+function renderSummary(){
+  $('setToggle').textContent = [tr(ED.speed), tr(ED.script), 'Boss ' + tr(ED.boss ? 'on' : 'off')].join('・') + (ED.setOpen ? ' ▴' : ' ▾');
+  $('setCard').classList.toggle('open', ED.setOpen);
+}
+// 一個句庫一頁：左邊「句庫設定」「加句子」，右邊句子清單。「加句子」裡的三種方式用小切換，只藏沒選到的，輸入框都還在
 function applyTabs(){
   if(!ED) return;
-  document.querySelectorAll('#ce-tabs [data-etab]').forEach(b => b.classList.toggle('on', b.dataset.etab === ED.tab));
-  document.querySelectorAll('[data-epanel]').forEach(p => { p.hidden = p.dataset.epanel !== ED.tab; });
-  document.querySelectorAll('#ce-subs [data-esub]').forEach(b => b.classList.toggle('on', b.dataset.esub === ED.sub));
+  document.querySelectorAll('#ce-subs [data-esub]').forEach(x => x.classList.toggle('on', x.dataset.esub === ED.sub));
   document.querySelectorAll('[data-esubp]').forEach(p => { p.hidden = p.dataset.esubp !== ED.sub; });
-  const sb = $('savebar'); if(sb) sb.hidden = ED.tab !== 'add';  // 儲存列只在「建立句庫」分頁出現
 }
-function setTab(t, sub){ if(!ED) return; if(t) ED.tab = t; if(sub) ED.sub = sub; applyTabs(); }
+function setSub(sub){ if(!ED) return; ED.sub = sub; applyTabs(); }
 function renderGroups(){
   $('g-speed').innerHTML = groupHtml('speed', ED.speed, [['facil', tr('facil')], ['normal', tr('normal')], ['dificil', tr('dificil')]]);
   $('g-script').innerHTML = groupHtml('script', ED.script, [['trad', tr('trad')], ['simp', tr('simp')]]);
   if($('g-phonetic')) $('g-phonetic').innerHTML = groupHtml('phonetic', ED.phonetic, [['pinyin', tr('phPinyin')], ['zhuyin', tr('phZhuyin')], ['both', tr('phBoth')]]);
   $('g-boss').innerHTML = groupHtml('boss', ED.boss ? '1' : '0', [['1', tr('on')], ['0', tr('off')]]);
+  renderSummary();
 }
 function markDirty(){ if(ED){ ED.dirty = true; const d = $('dirty'); if(d) d.hidden = false; } }
 function renderMeta(){
@@ -247,7 +265,6 @@ function renderMeta(){
   const note = $('notice'); note.textContent = '';
   if(n > FREE_SENT) note.appendChild(mk('div', 'notice', tr('over50')));
   if(ED.slot > 0 && !planOn()) note.appendChild(mk('div', 'notice', tr('expiredNotice')));
-  const tl = $('tabList'); if(tl) tl.textContent = tr('tabList') + ' (' + n + ')';
   $('addSent').textContent = editingIdx >= 0 ? tr('updSent') : tr('addSent');
   $('cancelEdit').hidden = editingIdx < 0;
   $('dirty').hidden = !ED.dirty;
@@ -310,7 +327,7 @@ function startEdit(i){
   tokenRows({ trad: s.trad || [], simp: s.simp || [], pinyin: s.pinyin || [] });
   $('es').value = s.es || ''; $('en').value = s.en || ''; $('decoy').value = (s.decoy || []).join(' ');
   $('preview').hidden = false; setSt($('addSt'), '');
-  setTab('add', 'one');
+  setSub('one');
   renderMeta();
   $('preview').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -372,7 +389,7 @@ async function addSentence(){
   }
   resetForm(); markDirty(); renderSents();
   setSt($('genSt'), msg, 'ok');
-  if(wasEdit) setTab('list'); else $('sent').focus();
+  if(wasEdit) $('listCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); else $('sent').focus();
 }
 // ---- 批次匯入 ----
 async function bulkCheck(){
@@ -447,7 +464,7 @@ async function saveBank(){
     const old = bankOf(ACC, ed.slot);
     if(old){ old.sid = r.sid; old.name = name; old.data = full; }
     else{ ACC.banks.push({ slot: ed.slot, sid: r.sid, name, data: full }); ACC.banks.sort((a, b) => a.slot - b.slot); }
-    if(ED === ed){ $('name').value = name; renderMeta(); setSt(st, tr('saved'), 'ok'); }
+    if(ED === ed){ $('name').value = name; renderTitle(); renderMeta(); setSt(st, tr('saved'), 'ok'); }
   }catch(e){ console.error(e); if(ED === ed) setSt(st, tr('saveFail', { m: explainError(e) }), 'err'); }
   finally{ if($('save')) $('save').disabled = false; }
 }
@@ -618,7 +635,7 @@ function mount(el, onBack){
     $('preview').hidden = !FORM.preview;
     $('pickFilter').value = FORM.filter || '';
   }
-  renderSents(); applyTabs();
+  renderTitle(); renderSents(); applyTabs();
   if(FORM){ const y = FORM.scroll; setTimeout(() => window.scrollTo(0, y), 0); }
   FORM = null;
   $('back').addEventListener('click', onBack);
@@ -632,10 +649,11 @@ function mount(el, onBack){
       return;
     }
     const p = e.target.closest('[data-pick]'); if(p){ pickSetSrc(p.dataset.pick); return; }
-    const t = e.target.closest('[data-etab]'); if(t){ setTab(t.dataset.etab); window.scrollTo(0, 0); return; }
-    const u = e.target.closest('[data-esub]'); if(u) setTab('add', u.dataset.esub);
+    if(e.target.closest('#ce-setToggle')){ ED.setOpen = !ED.setOpen; renderSummary(); return; }
+    const u = e.target.closest('[data-esub]'); if(u) setSub(u.dataset.esub);
   });
-  $('name').addEventListener('input', () => { ED.name = $('name').value; markDirty(); });
+  $('switch').addEventListener('change', () => { const v = $('switch').value; $('switch').value = ''; if(v !== '') location.hash = '#/bank/' + v; });
+  $('name').addEventListener('input', () => { ED.name = $('name').value; renderTitle(); markDirty(); });
   $('gen').addEventListener('click', runGenerate);
   $('addTok').addEventListener('click', () => addRow('', '', ''));
   $('addSent').addEventListener('click', addSentence);

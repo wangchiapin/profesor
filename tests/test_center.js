@@ -99,8 +99,8 @@ const db = page => page.evaluate(t => window.__DB[t], T);
 const shot = async (page, name) => { if(SHOT) await page.screenshot({ path: path.join(SHOT, name + '.png'), fullPage: true }); };
 const vshot = async (page, name) => { if(SHOT) await page.screenshot({ path: path.join(SHOT, name + '.png') }); };
 const text = (page, sel = '#app') => page.$eval(sel, e => e.innerText);
-// 句庫編輯頁的分頁：etab(page,'add','pick') = 切到「加句子」裡的「公開句庫」；ctr = 句數（藏起來時也讀得到）
-const etab = async (page, t, sub) => { await page.click('[data-etab=' + t + ']'); if(sub) await page.click('[data-esub=' + sub + ']'); };
+// 句庫編輯頁：sub(page,'pick') = 切到「加句子」裡的「公開句庫」；ctr = 句數
+const sub = async (page, k) => { await page.click('[data-esub=' + k + ']'); };
 const ctr = page => page.$eval('#ce-counter', e => e.textContent);
 const noOverflow = page => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 let BASE;
@@ -583,9 +583,11 @@ server.listen(0, 'localhost', async () => {
     await shot(page, 'm1_settings');
 
     // 建立第 2 個句庫
-    await page.click('#correCard [data-act=bankedit][data-k="1"]'); await page.waitForSelector('#ce-tabs');
-    ok((await page.$eval('#ce-tabs .on', e => e.dataset.etab)) === 'set', '新句庫：先看「設定」分頁');
-    await etab(page, 'add', 'one'); await page.waitForSelector('#ce-sent');
+    await page.click('#correCard [data-act=bankedit][data-k="1"]'); await page.waitForSelector('#ce-title');
+    ok(!(await page.$('#ce-tabs')) && await page.isVisible('#ce-name') && await page.isVisible('#ce-sent') && await page.isVisible('#ce-listCard') && await page.isVisible('#ce-save'), '一個句庫一頁：設定、加句子、清單、儲存同時看得到', await page.evaluate(() => ['ce-tabs','ce-name','ce-sent','ce-listCard','ce-save'].map(i => { const e = document.getElementById(i); return e ? e.offsetWidth + 'x' + e.offsetHeight : '-'; })));
+    ok((await text(page, '#ce-title')).includes('句庫 2') && (await text(page, '#ce-setCard')).includes('遊戲裡不能改'), '上方標出是哪個句庫；設定下有「遊戲裡不能改」說明');
+    ok((await page.$$eval('#ce-switch option', o => o.length)) === 5, '切換句庫：列出其他位置');
+    await sub(page, 'one'); await page.waitForSelector('#ce-sent');
     ok(await page.evaluate(() => location.hash) === '#/bank/1', '網址 #/bank/1');
     ok((await text(page, '.backhome')).includes('←'), '句庫編輯頁：標題變成「← 老師管理中心」可回首頁');
     ok((await ctr(page)).includes('(0 / 80)'), '訂閱：每庫 80 句');
@@ -613,8 +615,8 @@ server.listen(0, 'localhost', async () => {
       await page.click('#ce-addTok'); const ins = await page.$$('#ce-tokens input');
       await ins[0].fill('蘋果'); await ins[1].fill('苹果'); await ins[2].fill('píng guǒ'); await page.fill('#ce-es', 'Manzana'); await page.click('#ce-addSent');
     }
-    ok((await ctr(page)).includes('(1 / 80)') && (await text(page, '#ce-tabList')).includes('(1)') && !(await page.$eval('#ce-dirty', e => e.hidden)), '加入 1 句，分頁上句數＋「有尚未上傳的修改」');
-    await etab(page, 'add', 'bulk');
+    ok((await ctr(page)).includes('(1 / 80)') && !(await page.$eval('#ce-dirty', e => e.hidden)), '加入 1 句：句數＋「有尚未上傳的修改」');
+    await sub(page, 'bulk');
     // 批次匯入（翻譯自己寫，不用網路）
     await page.fill('#ce-bulk', '你 好 | Hola | Hello\n一 二 三 四 五 六 七 八 九 十 一 二 三 四 五 六 七 八 九 十 一 | demasiado\n你 好 | Hola\n謝謝 你 | Gracias');
     if(LIBS){
@@ -623,7 +625,7 @@ server.listen(0, 'localhost', async () => {
       await page.click('#ce-bulkGo');
       ok((await ctr(page)).includes('(3 / 80)'), '批次加入 2 句');
     }
-    await etab(page, 'add', 'pick');
+    await sub(page, 'pick');
     // 公開題庫
     await page.click('[data-pick=pool]'); await page.waitForSelector('#ce-pickList label');
     const n0 = (await page.$$('#ce-pickList label')).length;
@@ -645,29 +647,31 @@ server.listen(0, 'localhost', async () => {
     await page.click('#ce-pickAll');
     ok((await text(page, '#ce-pickSt')).includes('已加入'), '主題包整包加入');
     // 切語言：句子和還沒加入的輸入都要留著
-    await etab(page, 'add', 'one'); await page.fill('#ce-sent', '還沒按加入'); await etab(page, 'set'); await page.fill('#ce-name', '第二課'); await etab(page, 'add', 'one');
+    await sub(page, 'one'); await page.fill('#ce-sent', '還沒按加入'); await page.fill('#ce-name', '第二課'); await sub(page, 'one');
     await page.click('[data-act=lang][data-l=es]'); await page.waitForSelector('#ce-sent');
     ok(await page.inputValue('#ce-sent') === '還沒按加入' && await page.inputValue('#ce-name') === '第二課', '切語言後輸入還在');
-    { const tcx = await page.$eval('#app', e => e.textContent); ok(tcx.includes('Frases del banco') && tcx.includes('Ajustes del banco') && tcx.includes('Ajustes') && tcx.includes('Una a una'), '編輯器跟著換西文（含分頁）'); }
+    { const tcx = await page.$eval('#app', e => e.textContent); ok(tcx.includes('Frases del banco') && tcx.includes('Ajustes del banco') && tcx.includes('Añadir frases') && tcx.includes('Una a una'), '編輯器跟著換西文'); }
     await page.click('[data-act=lang][data-l=tc]'); await page.waitForSelector('#ce-sent');
     const cnt = await page.$eval('#ce-counter', e => e.textContent);
     // 修改一句：從清單按 ✏️ → 跳到「加句子」；改完按「更新」→ 回到清單
-    await etab(page, 'list'); await page.click('#ce-sents .sent:first-child .acts button:first-child'); await page.waitForSelector('#ce-preview:not([hidden])');
-    ok((await page.$eval('#ce-tabs .on', e => e.dataset.etab)) === 'add' && (await page.$eval('#ce-subs .on', e => e.dataset.esub)) === 'one', '按清單的 ✏️：自動跳到「加句子」');
+    await page.click('#ce-sents .sent:first-child .acts button:first-child'); await page.waitForSelector('#ce-preview:not([hidden])');
+    ok((await page.$eval('#ce-subs .on', e => e.dataset.esub)) === 'one', '按清單的 ✏️：切到「一句一句」修改');
     await page.fill('#ce-es', '¡Cambiado!'); await page.click('#ce-addSent');
-    ok((await page.$eval('#ce-tabs .on', e => e.dataset.etab)) === 'list' && (await text(page, '#ce-sents')).includes('¡Cambiado!'), '修改一句：更新後回到清單');
-    await etab(page, 'set'); await page.selectOption && await page.click('[data-g=speed][data-v=dificil]'); await page.click('[data-g=phonetic][data-v=zhuyin]');
+    ok((await text(page, '#ce-sents')).includes('¡Cambiado!'), '修改一句：清單跟著更新');
+    await page.click('[data-g=speed][data-v=dificil]'); await page.click('[data-g=phonetic][data-v=zhuyin]');
     ok((await text(page, '#ce-sents')).includes('ㄆㄧㄥˊ') || (await text(page, '#ce-sents')).includes('ㄨㄛˇ'), '選注音：清單顯示注音');
     await page.setViewportSize({ width: 390, height: 844 });
     ok(await noOverflow(page), '編輯器在手機寬度沒有橫向捲動');
     await shot(page, 'm2_editor');
+    ok(await page.isVisible('#ce-save') && await page.isVisible('#ce-name'), '手機：新句庫的設定是展開的');
+    await page.click('#ce-setToggle'); ok(!(await page.isVisible('#ce-name')), '手機：點一下收起'); await page.click('#ce-setToggle');
     // 有沒上傳的修改 → 離開要先問；按取消就留著
     await page.evaluate(() => { window.__cf = window.confirm; window.confirm = () => false; });
     await page.click('#ce-back'); await page.waitForTimeout(100);
     ok(await page.evaluate(() => location.hash) === '#/bank/1' && !!(await page.$('#ce-sent')), '離開前詢問，取消就留在編輯器');
     await page.evaluate(() => { window.confirm = window.__cf; });
     // 上傳
-    await page.click('[data-etab=add]'); await page.click('#ce-save'); await page.waitForTimeout(150);
+    await page.click('#ce-save'); await page.waitForTimeout(150);
     ok((await text(page, '#ce-saveSt')).includes('已上傳'), '上傳成功', await text(page, '#ce-saveSt'));
     let d = await db(page);
     const sid = d.teacher_banks.u1.slots['1'];
@@ -676,7 +680,7 @@ server.listen(0, 'localhost', async () => {
     ok(!!b && b.sentences.length + ' / 80' === cnt.replace(/[()]/g, '').trim() && b.sentences.every(x => Object.keys(x).sort().join() === 'en,es,pinyin,simp,trad'), '句子格式與教師頁相同');
     ok(d.teacher_banks.u1.slots['0'] === 'bank00001111', '第 1 個句庫不受影響');
     // 再改一次：連結碼不變
-    await etab(page, 'set'); await page.fill('#ce-name', '第二課（改）'); await page.click('[data-etab=add]'); await page.click('#ce-save'); await page.waitForTimeout(150);
+    await page.fill('#ce-name', '第二課（改）'); await page.click('#ce-save'); await page.waitForTimeout(150);
     d = await db(page);
     ok(d.teacher_banks.u1.slots['1'] === sid && d.shared_banks[sid].name === '第二課（改）', '再存一次：連結碼不變，已發出的連結跟著改');
     await page.click('#ce-back'); await page.waitForSelector('#correCard');
@@ -752,9 +756,10 @@ server.listen(0, 'localhost', async () => {
     ok(t.includes('已用 1 / 1 個句庫') && (t.match(/🔒/g) || []).length === 8 && (await page.$$('#correCard [data-act=needsub]')).length === 4 && t.includes('2 / 50 句'), '免費：1 / 1，其他 4 格上鎖（各有建議訂閱按鈕），每庫 50 句');
     await page.goto(BASE + '/index.html#/bank/2'); await page.waitForSelector('.notice');
     ok((await text(page)).includes('需要訂閱') && !(await page.$('#ce-sent')), '免費老師直接開 #/bank/2：顯示需要訂閱');
-    await page.goto(BASE + '/index.html#/bank/0'); await page.waitForSelector('#ce-tabs');
-    ok((await page.$eval('#ce-tabs .on', e => e.dataset.etab)) === 'list', '已有句子的句庫：先看「句庫內的句子」');
-    await etab(page, 'add', 'pick');
+    await page.goto(BASE + '/index.html#/bank/0'); await page.waitForSelector('#ce-title');
+    await page.setViewportSize({ width: 1280, height: 800 });
+    ok(await page.isVisible('#ce-sents .sent') && await page.isVisible('#ce-sent') && await page.isVisible('#ce-name'), '電腦版：已有句子的句庫，清單、加句子、設定同時看得到', await page.evaluate(() => [innerWidth, location.hash].concat(['ce-sents','ce-sent','ce-name'].map(i => { const e = document.getElementById(i); return e ? e.offsetWidth + 'x' + e.offsetHeight : '-'; }))));
+    await sub(page, 'pick');
     ok((await ctr(page)).includes('(2 / 50)'), '免費：第 1 庫上限 50');
     await page.click('[data-pick=pack]'); await page.waitForSelector('#ce-pickList .notice');
     ok((await text(page, '#ce-pickList')).includes('主題包是訂閱版功能'), '免費：主題包上鎖');
@@ -775,9 +780,9 @@ server.listen(0, 'localhost', async () => {
     await page.evaluate(() => { const a = __profesor.S.a; a.banks.push({ slot: 1, sid: 'bank22223333', name: '舊訂閱庫', data: { name: '舊訂閱庫', pro: true, speed: 'normal', script: 'trad', sentences: [{ trad: ['好'], simp: ['好'], pinyin: ['hǎo'], es: 'bien', en: '' }] } }); a.bslots['1'] = 'bank22223333'; });
     await page.click('[data-act=lang][data-l=tc]');
     ok((await text(page, '#correCard')).includes('學生連結已暫停'), '到期：訂閱庫顯示連結暫停');
-    await page.click('#correCard [data-act=bankedit][data-k="1"]'); await page.waitForSelector('#ce-tabs');
+    await page.click('#correCard [data-act=bankedit][data-k="1"]'); await page.waitForSelector('#ce-title');
     ok((await text(page, '#ce-notice')).includes('訂閱已到期'), '到期：編輯器上方說明');
-    await page.click('[data-etab=add]'); await page.click('#ce-save'); await page.waitForTimeout(100);
+    await page.click('#ce-save'); await page.waitForTimeout(100);
     ok((await text(page, '#ce-saveSt')).includes('需要有效的訂閱'), '到期：訂閱庫不能存');
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
 
@@ -833,14 +838,14 @@ server.listen(0, 'localhost', async () => {
     ok((await text(page, '.gtabs')).includes('Fichas'), '西文：Fichas');
     await page.evaluate(() => window.__profesor.go('bank', '0')); await page.waitForSelector('#ce-decoy', { state: 'attached' });
     ok(await page.$eval('#ce-decoy', i => i.readOnly) && (await text(page, '#ce-decoyBox')).includes('requieren suscripción'), '免費：干擾字欄位上鎖');
-    await etab(page, 'add', 'one'); await page.evaluate(() => { document.getElementById('ce-preview').hidden = false; });
+    await sub(page, 'one'); await page.evaluate(() => { document.getElementById('ce-preview').hidden = false; });
     await page.click('#ce-decoy'); ok(await page.$('.modal.sub') !== null, '免費：按干擾字跳出建議訂閱'); await page.click('.modal.sub [data-m=close]');
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
   { // 訂閱老師：干擾字
     const { page, errors, ctx } = await open(browser, { ls: { profesorLang: 'tc' }, hash: '#/bank/1' });
     await page.waitForSelector('#ce-decoy', { state: 'attached' });
     ok(!(await page.$eval('#ce-decoy', i => i.readOnly)), '訂閱：干擾字可以輸入');
-    await etab(page, 'add', 'one'); await page.evaluate(() => { document.getElementById('ce-preview').hidden = false; });
+    await sub(page, 'one'); await page.evaluate(() => { document.getElementById('ce-preview').hidden = false; });
     { const dt = await text(page, '#ce-decoyBox'); ok(dt.includes('最多 5 個') && !dt.includes('1～4') && !dt.includes('每個 1'), '干擾字說明：只寫最多 5 個，拿掉「每個 1～4 個字」', dt); }
     await page.click('#ce-addTok'); await page.click('#ce-addTok');
     const ins = await page.$$('#ce-tokens input');
@@ -859,13 +864,13 @@ server.listen(0, 'localhost', async () => {
     await page.fill('#ce-decoy', '己 已 巳 來 已');
     await page.click('#ce-addSent'); await page.waitForFunction(() => document.querySelector('#ce-sents .sent'), null, { timeout: 15000 });
     const card = await text(page, '#ce-sents');
-    await etab(page, 'list'); await page.click('#ce-sents .acts .x'); await page.$eval('#ce-decoyBox', e => e.scrollIntoView({ block: 'center' })); await vshot(page, 'n3_decoy_field');
-    await page.click('#ce-cancelEdit'); await etab(page, 'list'); await vshot(page, 'n4_decoy_card');
+    await page.click('#ce-sents .acts .x'); await page.$eval('#ce-decoyBox', e => e.scrollIntoView({ block: 'center' })); await vshot(page, 'n3_decoy_field');
+    await page.click('#ce-cancelEdit'); await vshot(page, 'n4_decoy_card');
     ok(card.includes('干擾字：己・已・巳'), '句子卡片顯示干擾字（去掉重複和句子本身的詞）', card);
     // 編輯會帶回干擾字
-    await etab(page, 'list'); await page.click('#ce-sents .acts .x'); ok(await page.inputValue('#ce-decoy') === '己 已 巳', '修改句子時帶回干擾字');
+    await page.click('#ce-sents .acts .x'); ok(await page.inputValue('#ce-decoy') === '己 已 巳', '修改句子時帶回干擾字');
     await page.click('#ce-cancelEdit');
-    await page.click('[data-etab=add]'); await page.click('#ce-save'); await page.waitForFunction(() => /已上傳|儲存|Guard|saved/i.test(document.getElementById('ce-saveSt').innerText), null, { timeout: 15000 });
+    await page.click('#ce-save'); await page.waitForFunction(() => /已上傳|儲存|Guard|saved/i.test(document.getElementById('ce-saveSt').innerText), null, { timeout: 15000 });
     const d = await db(page), sh = Object.values(d.shared_banks).find(b => b.slot === 1);
     const s0 = sh && sh.sentences[0];
     ok(s0 && s0.decoy.join() === '己,已,巳' && Array.isArray(s0.decoySimp) && s0.decoySimp.length === 3, '儲存：sentences[].decoy 與 decoySimp', s0);
@@ -1129,27 +1134,29 @@ server.listen(0, 'localhost', async () => {
     const hs = fs.readFileSync(path.join(ROOT, 'js/help.js'), 'utf8');
     ok((hs.match(/🚩/g) || []).length === 4 && hs.includes('這題怪怪的') && hs.includes('这题怪怪的') && hs.includes('Algo raro en esta pregunta') && hs.includes("Something's off here"), '說明頁四語都有「🚩 這題怪怪的」'); }
 
-  { // 句庫編輯頁：手機寬度的分頁列與選項列
-    for (const w of [360, 412]) {
-      const { page, ctx } = await open(browser, { hash: '#/bank/0' });
+  { // 句庫編輯頁：手機一欄、電腦兩欄
+    for (const w of [360, 412, 1280]) {
+      const { page, ctx } = await open(browser, { hash: '#/bank/0', ls: { profesorLang: 'tc' } });
       await page.setViewportSize({ width: w, height: 800 });
-      await page.waitForSelector('#ce-tabs');
-      await page.click('[data-etab=set]');
-      const wr = await page.$$eval('.optgrid .field', fs => fs.map(f => { const ps = [...f.querySelectorAll('.pill')].map(p => p.getBoundingClientRect()); return ps.some(p => p.top - ps[0].top > 6); }));
-      ok(wr.every(x => !x), '手機 ' + w + 'px：選項列每行都不換行');
-      const t0 = await page.$eval('#ce-tabs', e => e.getBoundingClientRect().top);
-      await page.evaluate(() => { const d = document.createElement('div'); d.style.height = '2000px'; document.getElementById('ce-tabs').parentNode.appendChild(d); window.scrollTo(0, 400); });
-      const t1 = await page.$eval('#ce-tabs', e => e.getBoundingClientRect().top);
-      ok(t1 <= 60, '手機 ' + w + 'px：分頁列捲動時固定在上方');
-      const bw = await page.$$eval('#ce-tabs .pill', bs => bs.map(b => Math.round(b.getBoundingClientRect().width)));
-      ok(bw.length === 4 && Math.max(...bw) - Math.min(...bw) <= 1, '手機 ' + w + 'px：「回到遊戲設定」＋三個分頁等寬', bw.join());
-      ok(await page.$eval('#ce-savebar', e => e.hidden), '「句庫基本設定」分頁沒有儲存鈕');
-      await etab(page, 'add', 'bulk');
-      ok(!(await page.$eval('#ce-savebar', e => e.hidden)), '「建立句庫」分頁才有儲存鈕');
-      const sw = await page.$$eval('#ce-subs .pill', bs => bs.map(b => Math.round(b.getBoundingClientRect().width)));
-      ok(Math.max(...sw) - Math.min(...sw) <= 1, '小分頁三個按鈕等寬', sw.join());
-      ok(await page.$eval('[data-esubp=one]', e => e.hidden) && !(await page.$eval('[data-esubp=bulk]', e => e.hidden)), '切到「批次建立」只顯示批次');
-      ok(await noOverflow(page), '手機 ' + w + 'px：加句子分頁沒有橫向捲動');
+      await page.waitForSelector('#ce-title');
+      const box = id => page.$eval(id, e => { const r = e.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), b: Math.round(r.bottom) }; });
+      const set = await box('#ce-setCard'), add = await box('#ce-addCard'), list = await box('#ce-listCard');
+      if (w < 900) {
+        ok(set.y < add.y && add.y < list.y && set.x === list.x, '手機 ' + w + 'px：設定→加句子→清單 由上往下');
+        ok(!(await page.isVisible('#ce-name')) && (await text(page, '#ce-setToggle')).includes('普通'), '手機 ' + w + 'px：有句子的句庫，設定收成一行');
+        await page.click('#ce-setToggle');
+        ok(await page.isVisible('#ce-name'), '手機 ' + w + 'px：點一下展開');
+        ok((await box('#ce-save')).b > 700, '手機 ' + w + 'px：儲存鍵固定在下面');
+      } else ok(add.x === set.x && list.x > set.x + set.w - 1 && Math.abs(list.y - set.y) <= 2 && (await box('#ce-save')).y < 260, '電腦：左邊設定＋加句子、右邊清單，儲存鍵在上面', { set, add, list });
+      await page.evaluate(() => { const d = document.createElement('div'); d.style.height = '2000px'; document.getElementById('correEd').appendChild(d); window.scrollTo(0, 500); });
+      ok((await box('#ce-title')).y <= 60 && await page.isVisible('#ce-save'), w + 'px：往下捲，句庫名稱和儲存鍵還在');
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await sub(page, 'bulk');
+      const sw = await page.$$eval('#ce-subs .pill', bs => bs.map(x => Math.round(x.getBoundingClientRect().width)));
+      ok(Math.max(...sw) - Math.min(...sw) <= 1, w + 'px：小分頁三個按鈕等寬', sw.join());
+      ok(await page.$eval('[data-esubp=one]', e => e.hidden) && !(await page.$eval('[data-esubp=bulk]', e => e.hidden)), w + 'px：切到「批次建立」只顯示批次');
+      ok(await noOverflow(page), w + 'px：沒有橫向捲動');
+      await shot(page, 'bank_' + w);
       await ctx.close();
     }
   }
@@ -1649,7 +1656,7 @@ server.listen(0, 'localhost', async () => {
       ok(!/學習單|學习單|Worksheet/.test(ht), '說明頁沒有提到學習單');
       await page.goto(BASE + '/index.html#/home'); await page.waitForSelector('.badge');
       ok(!/學習單/.test(await page.$eval('body', e => e.innerText)), '首頁沒有「學習單」字樣');
-      await page.goto(BASE + '/index.html#/bank/0'); await page.waitForSelector('#ce-tabs');
+      await page.goto(BASE + '/index.html#/bank/0'); await page.waitForSelector('#ce-title');
       ok(!(await page.$('#ce-g-phonetic')), '句庫編輯器沒有「學習單的拼音／注音」選項');
       ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
     { const { page, errors, ctx } = await open(browser, { seedOpt: { pro: false }, ls: off, hash: '#/classes' });
@@ -1673,7 +1680,7 @@ server.listen(0, 'localhost', async () => {
     console.log('\n[GT] 讀音規則讀不到：不產生、顯示錯誤，不用別的讀音');
     global.GT_FAIL = true;
     const { page, ctx } = await open(browser, { ls: { profesorLang: 'tc' }, hash: '#/game/corre/content' });
-    await page.waitForSelector('[data-act=bankedit]'); await page.click('[data-act=bankedit]'); await etab(page, 'add', 'one');
+    await page.waitForSelector('[data-act=bankedit]'); await page.click('[data-act=bankedit]'); await sub(page, 'one');
     await page.fill('#ce-sent', '火車'); await page.fill('#ce-esTop', 'tren'); await page.click('#ce-gen');
     await page.waitForFunction(() => /載入失敗/.test(document.getElementById('ce-genSt').textContent));
     ok(await page.$eval('#ce-preview', e => e.hidden), '讀不到 GoodTeacher 規則：不顯示拼音結果');
