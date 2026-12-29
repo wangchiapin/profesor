@@ -154,6 +154,14 @@ server.listen(0, 'localhost', async () => {
     ok((await text(page, '#dragonSets .err')).includes('至少選一個'), '沒選主題不能存');
     await page.fill('#dsName', '旅行課'); await page.click('[data-act=dsb][data-k=food]'); await page.click('[data-act=dsc]');
     await page.click('[data-act=dssave]'); await page.waitForSelector('[data-act=dsplay]');
+    for (const w of [1280, 390]) {
+      await page.setViewportSize({ width: w, height: 900 });
+      const b = await page.$eval('#dragonSets .setrow', row => { const r = x => x.getBoundingClientRect(); const n = r(row.firstElementChild), p = [...row.querySelectorAll('.pill')].map(r); return { n: p.length, right: Math.round(r(row).right - p[p.length - 1].right), side: p[0].left >= n.right && p.every(x => Math.abs(x.top - p[0].top) < 1 && Math.abs(x.height - p[0].height) < 1) }; });
+      ok(b.n === 3 && b.side && b.right <= 2, w + 'px：範圍的編輯、試玩、刪除在名稱右側靠右', b);
+      await shot(page, 'ranges_list_' + w);
+    }
+    ok(await noOverflow(page), '手機寬度沒有橫向捲動');
+    await page.setViewportSize({ width: 1280, height: 900 });
     d = (await db(page)).dragon_sets.u1;
     ok(d.sets.length === 1 && d.sets[0].name === '旅行課' && d.sets[0].builtin.join() === 'food' && d.sets[0].custom.join() === themeId && !d.sets[0].sid, '範圍存好（還沒有連結碼）', d.sets);
     await page.click('[data-act=dsplay][data-k="0"]'); await page.waitForSelector('a.pill[href*="?d="]');

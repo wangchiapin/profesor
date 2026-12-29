@@ -681,7 +681,7 @@ function dragonRangesHtml(){
   let h = '<div class="card" id="dragonSets">' + phHead('' + T0, T('bbkQuota', { n: D.sets.length, max: DR.MAX_SETS })) +
     '<p class="hint" id="dsHow">' + esc(T('dragonSetHow')) + '</p>';
   D.sets.forEach((it, i) => {
-    h += '<div class="setrow"><div><b>' + esc(it.name) + '</b><small>' + esc(DR.setSummary(it, D.themes)) + '</small></div><div class="row">' +
+    h += '<div class="setrow inl"><div><b>' + esc(it.name) + '</b><small>' + esc(DR.setSummary(it, D.themes)) + '</small></div><div class="row">' +
       '<button class="pill sm" data-act="dsedit" data-k="' + i + '">' + esc(T('edit')) + '</button>' +
       (it.sid ? '<a class="pill sm" href="' + esc(DATA.linkDragonSet(it.sid)) + '" target="_blank" rel="noopener">' + esc(T('test')) + '</a>' : '<button class="pill sm" data-act="dsplay" data-k="' + i + '">' + esc(T('test')) + '</button>') +
       '<button class="pill sm" data-act="dsdel" data-k="' + i + '">' + esc(T('del')) + '</button></div></div>';

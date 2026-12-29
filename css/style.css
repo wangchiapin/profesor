@@ -378,11 +378,12 @@ details.hsec[open]>summary{margin-bottom:8px}
   .top{margin-top:-10px}
   .card>h2:first-child,.card>h3:first-child{font-size:1.3rem}
 }
-/* 名稱在左、按鈕靠右同一排（墨龍自訂字庫） */
+/* 名稱在左、按鈕靠右同一排（墨龍自訂字庫、練習範圍） */
 .setrow.inl{display:flex;gap:12px;align-items:center;justify-content:space-between}
 .setrow.inl>div:first-child{min-width:0}
 .setrow.inl>.row{display:flex;flex:none;flex-wrap:nowrap;margin:0;gap:8px}
-.setrow.inl>.row>.pill.pill{background:none;color:inherit;min-height:36px;padding:4px 16px;font-size:.9rem;line-height:1.2;white-space:nowrap}
+.setrow.inl>.row>.pill.pill{display:inline-flex;align-items:center;justify-content:center;background:none;color:inherit;min-height:36px;padding:4px 16px;font-size:.9rem;line-height:1.2;white-space:nowrap}
+@media (max-width:600px){.setrow.inl>.row{gap:4px}.setrow.inl>.row>.pill.pill{padding:4px 9px;font-size:.82rem}}
 
 /* 句庫設定：選項放在項目右邊（手機放不下就自動換行；電腦版左右對齊） */
 .optgrid{margin:6px 0}
