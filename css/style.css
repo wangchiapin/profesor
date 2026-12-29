@@ -430,6 +430,12 @@ details.hsec[open]>summary{margin-bottom:8px}
   .esave{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--bg);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
 }
 
+/* 墨龍自訂字庫：左邊建立、右邊字詞表 */
+.dgcols{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px 20px;align-items:start}
+.dgcols h3{margin:0 0 6px;padding-bottom:4px;border-bottom:2px solid var(--ink)}
+.dgcols table.t.dgt input[type=text]{width:100%;min-width:64px}
+@media (max-width:899px){ .dgcols{grid-template-columns:minmax(0,1fr)} }
+
 /* 學習單：挑句子、指定填空、預覽 */
 .cws-list{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:3px;padding:6px;margin-top:6px;background:#fff}
 .cws-row{display:flex;flex-direction:column;align-items:flex-start;width:100%;margin:3px 0;height:auto;min-height:0;text-align:left;white-space:normal;border-radius:3px}

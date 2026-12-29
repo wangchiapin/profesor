@@ -67,8 +67,8 @@ const db = page => page.evaluate(t => window.__DB[t], T);
 const text = (page, sel = '#app') => page.$eval(sel, e => e.innerText);
 const noOverflow = page => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 const go = async (page, hash) => { await page.evaluate(h => { location.hash = h; }, hash); await page.waitForTimeout(250); };
-// 字庫編輯器分成「建立字庫」「字詞表」兩個分頁：按「產生」後，要切到「字詞表」分頁才看得到表格
-const dgGen = async page => { await page.click('[data-act=dggen]'); await page.click('[data-act=edtab][data-e=dg][data-k=more]'); };
+// 字庫編輯器一頁兩欄：左邊建立字庫、右邊字詞表
+const dgGen = async page => { await page.click('[data-act=dggen]'); };
 const shot = async (page, name) => { if(SHOT) await page.screenshot({ path: path.join(SHOT, name + '.png'), fullPage: true }); };
 
 server.listen(0, 'localhost', async () => {
@@ -103,6 +103,12 @@ server.listen(0, 'localhost', async () => {
     ok(simp[1] === '护照' && simp[3] === '登机证', '簡體：' + simp.join(','));
     ok((await page.$$eval('input[data-f=es]', e => e.map(x => x.value)))[0] === 'aeropuerto', '文字裡的西文帶進表格');
     await page.fill('input[data-dgr="1"][data-f="es"]', 'pasaporte');
+    ok((await page.inputValue('#dgText')).includes('pasaporte'), '右邊改翻譯，左邊文字跟著改');
+    for (const w of [1280, 390]) {
+      await page.setViewportSize({ width: w, height: 900 });
+      const r = await page.$$eval('.dgcols > div', e => e.map(x => { const b = x.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.right)]; }));
+      ok(w > 900 ? r[1][0] >= r[0][2] && r[1][1] === r[0][1] : r[1][1] > r[0][1] && r[1][0] === r[0][0], w + 'px：建立字庫和字詞表' + (w > 900 ? '左右並排' : '上下排'), r);
+    }
     await page.click('[data-act=dgsave]'); await page.waitForSelector('.setrow');
     let d = (await db(page)).dragon_sets.u1;
     ok(d.themes.length === 1 && /^c[a-z0-9]{10}$/.test(d.themes[0].id) && d.themes[0].words.length === 6 && typeof d.themes[0].words[0] === 'string' && d.themes[0].words[0].split('\t').length === 5, '存進 dragon_sets（1 個主題、6 詞、每詞一個字串含 5 欄，不含巢狀陣列）', d);

@@ -270,7 +270,7 @@ const D = {
   dragonTitle: ['自訂字庫', '自订字库', 'Mis temas', 'Custom word banks'],
   edTabWords: ['字詞表', '字词表', 'Palabras', 'Words'],
   edTabThemes: ['要練的主題', '要练的主题', 'Temas', 'Themes'],
-  dragonNoRows: ['先到「基本設定」輸入單字，按產生，這裡才會出現字詞表。', '先到“基本设定”输入单字，按生成，这里才会出现字词表。', 'Primero escribe las palabras en «Básico» y pulsa Generar.', 'First enter words in Basics and press Generate.'],
+  dragonNoRows: ['輸入單字後按「產生簡體和拼音」，這裡才會出現字詞表。', '输入单字后按“生成简体和拼音”，这里才会出现字词表。', 'Escribe las palabras y pulsa «Generar simplificado y pinyin»; la tabla aparecerá aquí.', 'Enter the words and press “Generate simplified and pinyin”; the table will appear here.'],
   gtRangesDragon: ['練習範圍', '练习范围', 'Rangos', 'Ranges'],
   dragonHint: ['學生自己玩只能選 3 個主題（食物、動物、顏色）。老師可以用連結開放更多主題。', '学生自己玩只能选 3 个主题（食物、动物、颜色）。老师可以用连结开放更多主题。', 'Un alumno que entra solo puede elegir 3 temas (comida, animales, colores). Con un enlace del profesor se abren más.', 'A student playing alone can pick 3 themes (food, animals, colors). A teacher link opens more.'],
   dragonSubOnly: ['這是訂閱功能。', '这是订阅功能。', 'Esto requiere suscripción.', 'This needs a subscription.'],

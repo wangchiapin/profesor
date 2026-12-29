@@ -630,18 +630,20 @@ function correCardHtml(){
 const quotaNote = (key, n, pro) => '<div class="notice">' + esc(T(key, { n })) + (pro ? '' : ' <a href="' + DATA.PORTAL_URL + '" target="_blank" rel="noopener">' + esc(T('subscribe')) + '</a>') + '</div>';
 const lockedNote = () => '<div class="notice">🔒 ' + esc(T('dragonSubOnly')) + ' <a href="' + DATA.PORTAL_URL + '" target="_blank" rel="noopener">' + esc(T('subscribe')) + '</a></div>';
 function dragonThemeEditorHtml(){
-  const E = S.dragonEdit, dr = E.dr, tab = E.tab || 'basic';
-  let h = '<div class="gtabs etabs"><button class="pill sm" data-act="dgcancel">' + esc(CORRE.tr('back')) + '</button>' +
-    [['basic', 'edTabBuild'], ['more', 'edTabWords']].map(x => '<button class="pill sm ' + (tab === x[0] ? 'on' : '') + '" data-act="edtab" data-e="dg" data-k="' + x[0] + '">' + esc(T(x[1])) + '</button>').join('') + '</div><div class="editor">';
-  if(tab === 'basic'){
+  const E = S.dragonEdit, dr = E.dr;
+  // 一頁兩欄：左邊建立字庫、右邊字詞表（手機上下排）
+  let h = '<div class="row etabs solo"><button class="pill sm" data-act="dgcancel">' + esc(CORRE.tr('back')) + '</button></div>' +
+    '<div class="editor"><div class="dgcols"><div><h3>' + esc(T('edTabBuild')) + '</h3>';
     h += '<div class="field"><label>' + esc(T('dragonThemeName')) + '</label><input type="text" id="dgName" maxlength="12" placeholder="' + esc(T('dragonThemeNamePh')) + '" value="' + esc(dr.name) + '"></div>' +
       '<div class="field"><label>' + esc(T('dragonWordsLabel')) + '</label><textarea id="dgText" rows="8" placeholder="' + esc(T('dragonWordsPh')) + '">' + esc(dr.text) + '</textarea><p class="hint">' + esc(T('dragonTextHint', { min: DR.MIN_W, max: DR.MAX_W })) + '</p></div>' +
       '<div class="row"><button class="pill sm" data-act="dggen">' + esc(T(dr.rows ? 'dragonRegen' : 'dragonGen')) + '</button>' + (dr.rows ? '<span class="hint" style="flex:1;min-width:180px;margin:0">' + esc(T('dragonRegenHint')) + '</span>' : '') + '</div>';
-  }else if(dr.rows){
+  h += '</div><div><h3>' + esc(T('edTabWords')) + '</h3>';
+  if(dr.rows){
     h += '<p class="hint">' + esc(T('dragonRowsHint')) + '</p><div class="tablewrap"><table class="t nw dgt"><tr><th>' + [T('dragonColTrad'), T('dragonColSimp'), T('dragonColPy'), 'ES', 'EN', ''].map(esc).join('</th><th>') + '</th></tr>' +
       dr.rows.map((r, i) => '<tr><td><b>' + esc(r.t) + '</b></td>' + ['s', 'p', 'es', 'en'].map(f => '<td><input type="text" data-dgr="' + i + '" data-f="' + f + '" maxlength="60" value="' + esc(r[f]) + '"></td>').join('') +
         '<td><button class="x" data-act="dgrowdel" data-k="' + i + '" aria-label="' + esc(T('del')) + '">✕</button></td></tr>').join('') + '</table></div>';
   }else h += '<p class="hint">' + esc(T('dragonNoRows')) + '</p>';
+  h += '</div></div>';
   if(S.dragonMsg) h += '<div class="err">' + esc(S.dragonMsg) + '</div>';
   return h + '<div class="row"><button class="pill fill sm" data-act="dgsave">' + esc(T('save')) + '</button><button class="pill sm" data-act="dgcancel">' + esc(T('cancel')) + '</button></div></div>';
 }
@@ -2375,7 +2377,7 @@ document.addEventListener('input', e => {
     const dr = S.dragonEdit.dr;
     if(e.target.id === 'dgName') dr.name = e.target.value;
     if(e.target.id === 'dgText') dr.text = e.target.value;
-    if(e.target.dataset && e.target.dataset.dgr != null && dr.rows && dr.rows[+e.target.dataset.dgr]) { dr.rows[+e.target.dataset.dgr][e.target.dataset.f] = e.target.value; dr.text = DR.rowsToText(dr.rows); }
+    if(e.target.dataset && e.target.dataset.dgr != null && dr.rows && dr.rows[+e.target.dataset.dgr]) { dr.rows[+e.target.dataset.dgr][e.target.dataset.f] = e.target.value; dr.text = DR.rowsToText(dr.rows); const tx = document.getElementById('dgText'); if(tx) tx.value = dr.text; }   // 右邊改翻譯，左邊的文字跟著改
   }
   if(S.rayoEdit){
     const dr = S.rayoEdit.dr;

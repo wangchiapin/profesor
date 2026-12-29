@@ -1243,7 +1243,7 @@ server.listen(0, 'localhost', async () => {
     ok((await text(page, '.gtabs')).includes('自訂字庫') && (await text(page, '.gtabs')).includes('練習範圍'), '龍：分頁「自訂字庫」「練習範圍」各自一頁');
     ok((await text(page, '#dragonCard h3')).includes('自訂字庫') && !(await text(page, '#dragonCard')).includes('練習範圍'), '龍：自訂字庫頁不再疊練習範圍');
     await page.click('[data-act=dgnew]');
-    ok(await page.$('.etabs [data-act=dgcancel]') !== null && (await text(page, '.etabs')).includes('建立字庫') && (await text(page, '.etabs')).includes('字詞表'), '龍：新增字庫＝整頁編輯，上面有 回上一頁｜建立字庫｜字詞表');
+    ok(await page.$('.etabs [data-act=dgcancel]') !== null && !(await page.$('[data-act=edtab][data-e=dg]')) && (await text(page, '#dragonCard')).includes('建立字庫') && (await text(page, '#dragonCard')).includes('字詞表'), '墨龍字庫：一頁看到建立字庫和字詞表');
     await page.click('.etabs [data-act=dgcancel]'); await page.waitForSelector('[data-act=dgnew]');
     await page.evaluate(() => __profesor.go('game/dragon/ranges')); await page.waitForSelector('#dragonSets');
     await page.click('[data-act=dsnew]');
