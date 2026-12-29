@@ -39,12 +39,13 @@ function themeLabel(k, themes){
 
 // ---- 自訂主題草稿 ----
 // 文字格式：每行一個詞，「繁體」或「繁體，西文，英文」（分隔符號：逗號、｜、Tab、分號都可以）
+// 一行裡有 ｜ 或 Tab 時只用它們分隔，翻譯裡才可以有逗號（例如自動翻譯出來的「hola, adiós」）
 const HAN = /[㐀-鿿]/;
 function parseText(text){
   const items = [], seen = new Set(), bad = [];
   String(text || '').split(/\r?\n/).forEach(line => {
     if(!line.trim()) return;
-    const p = line.split(/[,，｜|\t;；]/).map(x => x.trim());
+    const p = line.split(/[｜|\t]/.test(line) ? /[｜|\t]/ : /[,，;；]/).map(x => x.trim());
     const t = (p[0] || '').replace(/\s+/g, '');
     if(!t || !HAN.test(t) || Array.from(t).length > 4){ bad.push(line.trim()); return; }
     if(seen.has(t)) return;
@@ -52,14 +53,16 @@ function parseText(text){
   });
   return { items, bad };
 }
-const wordsToText = words => (words || []).map(w => [w[0], w[3] || '', w[4] || ''].join('，').replace(/[，]+$/, '')).join('\n');
-const rowsToText = rows => (rows || []).map(r => [r.t, r.es || '', r.en || ''].join('，').replace(/[，]+$/, '')).join('\n');
+const lineOf = (t, es, en) => { const a = [t, es || '', en || '']; const sep = /[,，;；]/.test(a[1] + a[2]) ? '｜' : '，'; return a.join(sep).replace(/[，｜]+$/, ''); };
+const wordsToText = words => (words || []).map(w => lineOf(w[0], w[3], w[4])).join('\n');
+const rowsToText = rows => (rows || []).map(r => lineOf(r.t, r.es, r.en)).join('\n');
 function draftFrom(theme){
   if(!theme) return { name: '', text: '', rows: null, msg: '' };
   return { name: theme.name, text: wordsToText(theme.words), rows: theme.words.map(w => ({ t: w[0], s: w[1], p: w[2], es: w[3] || '', en: w[4] || '' })), msg: '' };
 }
 // 用文字重新產生表格：簡體、拼音用函式庫算；已經有的（老師改過的）保留
-async function generate(dr){
+// translate 只有按「產生」按鈕時才開：空白的西文、英文自動翻譯（儲存時不翻，老師才看得到存了什麼）
+async function generate(dr, translate){
   const { items, bad } = parseText(dr.text);
   if(bad.length) return { err: T('dragonBadLine', { line: bad[0] }) };
   if(items.length < MIN_W) return { err: T('dragonTooFew', { n: MIN_W }) };
@@ -72,7 +75,14 @@ async function generate(dr){
     const p = o && o.p ? o.p : await window.CORRE.pinyinOf(it.t);
     rows.push({ t: it.t, s, p, es: it.es || (o ? o.es : ''), en: it.en || (o ? o.en : '') });
   }
-  return { rows };
+  let failed = false;
+  if(translate) for(const r of rows){
+    await Promise.all(['es', 'en'].map(async f => {
+      if(r[f] || failed) return;
+      try{ r[f] = String(await window.CORRE.translateZh(r.s, f)).slice(0, 60); }catch(e){ failed = true; }   // 失敗就停，不一直重試
+    }));
+  }
+  return { rows, failed };
 }
 function draftValid(dr){
   const name = (dr.name || '').trim();

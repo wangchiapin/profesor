@@ -998,6 +998,6 @@ async function makeWorksheet(data, opt){
 // 色數自訂顏色用：一段中文 → 台灣讀音拼音（例：米白 → mǐ bái）
 async function simpOf(text){ await loadLibs(); return toSimplified(String(text || '')); }
 async function pinyinOf(text){ await loadLibs(); const t = String(text || '').trim(); return t ? GTR.apply([t], [toPinyinTW(t, toSimplified(t)).trim()])[0] : ''; }
-window.CORRE = { simpOf, buildPdf, pinyinOf, tr, open, close, mount, capture, isDirty, summary, paused, remove, bankName, bankOf, qrCanvas, makeWorksheet,
+window.CORRE = { translateZh, simpOf, buildPdf, pinyinOf, tr, open, close, mount, capture, isDirty, summary, paused, remove, bankName, bankOf, qrCanvas, makeWorksheet,
   FREE_SLOTS, get PRO_SLOTS(){ return adm() ? window.DATA.ADM.bank : PRO_SLOTS; }, MAX_CHARS, ZY, _toneFix: fixYiBu, ready: loadLibs, makeTokens };
 })();

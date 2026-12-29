@@ -2135,9 +2135,9 @@ const actions = {
     const dr = S.dragonEdit && S.dragonEdit.dr; if(!dr) return;
     S.dragonMsg = T('dragonGenerating'); render();
     let r;
-    try{ r = await DR.generate(dr); }catch(e){ console.error(e); r = { err: T('dragonGenFail') }; }
+    try{ r = await DR.generate(dr, true); }catch(e){ console.error(e); r = { err: T('dragonGenFail') }; }
     if(r.err){ S.dragonMsg = r.err; render(); return; }
-    dr.rows = r.rows; S.dragonMsg = ''; render();
+    dr.rows = r.rows; dr.text = DR.rowsToText(dr.rows); S.dragonMsg = r.failed ? T('dragonTrFail') : ''; render();
   }); },
   dgsave(){ return run(async () => {
     const E = S.dragonEdit; if(!E) return;

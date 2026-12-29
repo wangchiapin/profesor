@@ -55,6 +55,7 @@ async function open(browser, { seedOpt, q = '', hash = '', lang = 'tc' } = {}){
     if(u.includes('cdn.jsdelivr.net/npm/pinyin-pro')) return r.fulfill({ status: 200, contentType: 'application/javascript', body: LIBS.pinyin });
     { const m = u.match(/^https:\/\/wangchiapin\.github\.io\/corre\/bank\/([A-Za-z0-9]+\.json)$/);
       if(m){ const f = path.join(CORRE_DIR, 'bank', m[1]); return fs.existsSync(f) ? r.fulfill({ status: 200, contentType: 'application/json', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' }); } }
+    if(u.includes('api.mymemory.translated.net')){ if(global.TR_FAIL) return r.fulfill({ status: 500, body: '' }); const q = new URL(u).searchParams; return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ responseData: { translatedText: q.get('langpair').slice(-2) + ', ' + q.get('q') } }) }); }
     return r.abort();
   });
   await page.addInitScript(`window.__SEED=${JSON.stringify(seed(seedOpt))};try{if(localStorage.getItem("profesorAllLangs")===null)localStorage.setItem("profesorAllLangs","1")}catch(e){};try{if(localStorage.getItem("profesorSheets")===null)localStorage.setItem("profesorSheets","1")}catch(e){};window.__USER=${JSON.stringify(TEACH)};window.__GOOGLE=${JSON.stringify(TEACH)};try{localStorage.setItem('profesorLang','${lang}')}catch(e){}`);
@@ -102,6 +103,10 @@ server.listen(0, 'localhost', async () => {
     const simp = await page.$$eval('input[data-f=s]', e => e.map(x => x.value));
     ok(simp[1] === '护照' && simp[3] === '登机证', '簡體：' + simp.join(','));
     ok((await page.$$eval('input[data-f=es]', e => e.map(x => x.value)))[0] === 'aeropuerto', '文字裡的西文帶進表格');
+    const tr = f => page.$$eval('input[data-f=' + f + ']', e => e.map(x => x.value));
+    ok((await tr('es'))[1] === 'es, 护照' && (await tr('en'))[1] === 'en, 护照' && (await tr('en'))[0] === 'airport', '空白的西文、英文自動翻譯，打好的不蓋掉', [await tr('es'), await tr('en')]);
+    await page.click('[data-act=dggen]'); await page.waitForSelector('[data-act=dggen]:not([disabled])');
+    ok((await tr('es'))[1] === 'es, 护照' && (await tr('en'))[1] === 'en, 护照', '翻譯有逗號，再按一次不會被切開', [await tr('es'), await tr('en')]);
     await page.fill('input[data-dgr="1"][data-f="es"]', 'pasaporte');
     ok((await page.inputValue('#dgText')).includes('pasaporte'), '右邊改翻譯，左邊文字跟著改');
     for (const w of [1280, 390]) {
@@ -113,6 +118,7 @@ server.listen(0, 'localhost', async () => {
     let d = (await db(page)).dragon_sets.u1;
     ok(d.themes.length === 1 && /^c[a-z0-9]{10}$/.test(d.themes[0].id) && d.themes[0].words.length === 6 && typeof d.themes[0].words[0] === 'string' && d.themes[0].words[0].split('\t').length === 5, '存進 dragon_sets（1 個主題、6 詞、每詞一個字串含 5 欄，不含巢狀陣列）', d);
     ok(d.themes[0].words[1].split('\t')[3] === 'pasaporte', '改過的西文有存');
+    ok(d.themes[0].words[2].split('\t')[3] === 'es, 行李' && d.themes[0].words[2].split('\t')[4] === 'en, 行李', '有逗號的翻譯完整存進去', d.themes[0].words[2]);
     const themeId = d.themes[0].id;
     // 詞太少
     await page.click('[data-act=dgnew]'); await page.waitForSelector('#dgName');
@@ -123,6 +129,14 @@ server.listen(0, 'localhost', async () => {
     await page.fill('#dgText', '機場\n護照\n飛機\n行李\n機票\n接駁車\n火車');
     await dgGen(page); await page.waitForSelector('table.dgt', { timeout: 20000 });
     ok((await page.$$eval('table.dgt tr', t => t.length - 1)) === 7, '補到 7 個詞後可以再按產生成功');
+    await page.click('[data-act=dgcancel]');
+    // 翻譯服務壞掉：簡體、拼音照樣產生，翻譯留白並提示
+    global.TR_FAIL = true;
+    await page.click('[data-act=dgnew]'); await page.waitForSelector('#dgName');
+    await page.fill('#dgText', '機場\n護照\n飛機\n行李\n機票\n火車');
+    await dgGen(page); await page.waitForSelector('table.dgt', { timeout: 20000 }); await page.waitForSelector('#dragonCard .err');
+    ok((await text(page, '#dragonCard .err')).includes('翻譯沒有產生') && (await page.$$eval('input[data-f=es]', e => e.every(x => !x.value))) && (await page.$$eval('input[data-f=p]', e => e.every(x => x.value))), '翻譯失敗：有提示、翻譯留白、拼音照有');
+    global.TR_FAIL = false;
     await page.click('[data-act=dgcancel]');
     // 練習範圍
     await go(page, '#/game/dragon/ranges'); await page.waitForSelector('[data-act=dsnew]');   // 練習範圍現在是獨立的「練習範圍」分頁
