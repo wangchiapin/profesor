@@ -418,20 +418,69 @@ async function bulkCheck(){
       }
       if(!ED) return;
       if(!bad){ have.add(key); room--; ok++; bulkReady.push({ trad: tk.trad, simp: tk.simp, pinyin: tk.pinyin, es, en }); } else skip++;
-      const card = mk('div', 'sent' + (bad ? ' dis' : '')), info = mk('div', 'info');
-      info.appendChild(mk('div', 'hz', tk.trad.join(' · ')));
-      info.appendChild(mk('div', 'py', phText(tk.pinyin.join('  '), ED.phonetic)));
-      info.appendChild(mk('div', 'tl', es)); info.appendChild(mk('div', 'tl mut', en));
-      if(note) info.appendChild(mk('small', null, note));
-      card.appendChild(info); $('bulkPrev').appendChild(card);
+      // 可加入的、和只差翻譯沒翻成功的，都可以按 ✎ 直接改
+      const obj = !bad ? bulkReady[bulkReady.length - 1] : { trad: tk.trad, simp: tk.simp, pinyin: tk.pinyin, es, en };
+      const card = mk('div', 'sent');
+      bulkCard(card, obj, note, !bad, !bad || note === tr('skipTr'));
+      $('bulkPrev').appendChild(card);
     }
     setSt(st, tr('bulkRes', { ok, skip }), 'ok');
     $('bulkGo').hidden = bulkReady.length === 0;
   }catch(e){ console.error(e); setSt(st, (e && e.message) || 'error', 'err'); }
   finally{ if($('bulkCheck')) $('bulkCheck').disabled = false; }
 }
+// 批次預覽的一句：平常顯示內容，按 ✎ 變成可以改的欄位
+function bulkCard(card, obj, note, ready, editable){
+  card.textContent = ''; card.className = 'sent' + (ready ? '' : ' dis');
+  const info = mk('div', 'info');
+  info.appendChild(mk('div', 'hz', obj.trad.join(' · ')));
+  info.appendChild(mk('div', 'py', phText(obj.pinyin.join('  '), ED.phonetic)));
+  info.appendChild(mk('div', 'tl', obj.es)); info.appendChild(mk('div', 'tl mut', obj.en));
+  if(note) info.appendChild(mk('small', null, note));
+  card.appendChild(info);
+  if(!editable) return;
+  const b = mk('button', 'x', '✎'); b.title = tr('updSent'); b.setAttribute('aria-label', tr('updSent'));
+  b.addEventListener('click', () => bulkEdit(card, obj, note, ready));
+  const acts = mk('div', 'acts'); acts.appendChild(b); card.appendChild(acts);
+}
+function bulkEdit(card, obj, note, ready){
+  card.textContent = ''; card.className = 'sent editing';
+  const box = mk('div', 'info'), head = mk('div', 'tk-head');
+  ['', tr('cTrad'), tr('cSimp'), tr('cPy'), ''].forEach(t => head.appendChild(mk('span', null, t)));
+  box.appendChild(head);
+  const rows = obj.trad.map((w, i) => {
+    const row = mk('div', 'tk'); row.appendChild(mk('span', 'idx', String(i + 1)));
+    const inps = [['trad', w], ['simp', obj.simp[i]], ['pinyin', obj.pinyin[i]]].map(([cls, v]) => {
+      const inp = document.createElement('input'); inp.type = 'text'; inp.className = cls; inp.value = v || ''; row.appendChild(inp); return inp; });
+    box.appendChild(row); return inps;
+  });
+  const area = (label, v, cls) => {
+    const f = mk('div', 'field'); f.appendChild(mk('label', null, label));
+    const t = document.createElement('textarea'); t.rows = 2; t.className = cls; t.value = v || ''; f.appendChild(t); box.appendChild(f); return t; };
+  const es = area(tr('esLabel'), obj.es, 'bkes'), en = area(tr('enLabel'), obj.en, 'bken');
+  const st = mk('div', 'st'), row = mk('div', 'row');
+  const ok = mk('button', 'pill fill sm bok', tr('bulkDone')), no = mk('button', 'pill sm bno', tr('cancelEdit'));
+  ok.addEventListener('click', () => {
+    const col = k => rows.map(r => r[k].value.trim()).filter(Boolean);
+    const next = { trad: col(0), simp: col(1), pinyin: col(2), es: es.value.trim(), en: en.value.trim() };
+    const han = countHan(next.trad), key = keyOf(next.trad);
+    if(han < 1){ setSt(st, tr('needInput'), 'err'); return; }
+    if(han > MAX_CHARS){ setSt(st, tr('tooLong', { n: han, max: MAX_CHARS }), 'err'); return; }
+    if(!next.es){ setSt(st, tr('needEs'), 'err'); return; }
+    if(ED.sentences.concat(bulkReady.filter(x => x !== obj)).some(x => keyOf(x.trad) === key)){ setSt(st, tr('dup'), 'err'); return; }
+    if(!ready && bulkReady.length >= cap() - ED.sentences.length){ setSt(st, tr('full', { max: cap() }), 'err'); return; }
+    Object.assign(obj, next);
+    if(!ready) bulkReady.push(obj);
+    bulkCard(card, obj, '', true, true);
+    $('bulkGo').hidden = false;
+  });
+  no.addEventListener('click', () => bulkCard(card, obj, note, ready, true));
+  row.appendChild(ok); row.appendChild(no); box.appendChild(row); box.appendChild(st);
+  card.appendChild(box);
+}
 function bulkGo(){
   const n = bulkReady.length; if(!n) return;
+  if(document.querySelector('#ce-bulkPrev .editing')){ setSt($('bulkSt'), tr('bulkFinish'), 'err'); return; }
   const room = cap() - ED.sentences.length;
   bulkReady.slice(0, Math.max(0, room)).forEach(s => ED.sentences.push(s));
   bulkReady = []; $('bulkGo').hidden = true; $('bulkPrev').textContent = ''; $('bulk').value = '';

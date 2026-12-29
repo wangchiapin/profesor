@@ -622,7 +622,20 @@ server.listen(0, 'localhost', async () => {
     if(LIBS){
       await page.click('#ce-bulkCheck'); await page.waitForSelector('#ce-bulkGo:not([hidden])');
       ok((await text(page, '#ce-bulkSt')).includes('可加入 2 句，略過 2 句'), '批次：超過字數、重複都略過', await text(page, '#ce-bulkSt'));
+      { // 預覽裡直接改
+      ok((await page.$$('#ce-bulkPrev .sent .acts button')).length === 2, '批次預覽：可加入的句子有 ✎，略過的沒有');
+      await page.click('#ce-bulkPrev .sent .acts button'); await page.fill('#ce-bulkPrev .bkes', '');
+      await page.click('#ce-bulkPrev .bok');
+      ok((await text(page, '#ce-bulkPrev .editing')).length > 0, '西班牙文清空：不能完成');
       await page.click('#ce-bulkGo');
+      ok((await text(page, '#ce-bulkSt')).includes('正在修改'), '修改到一半不能確認加入');
+      await page.fill('#ce-bulkPrev .bkes', 'Hola (editado)'); await page.fill('#ce-bulkPrev .tk input.pinyin', 'nǐx');
+      await page.click('#ce-bulkPrev .bok');
+      const c = await text(page, '#ce-bulkPrev .sent:first-child');
+      ok(c.includes('Hola (editado)') && c.includes('nǐx'), '按完成：預覽顯示改過的翻譯和拼音', c);
+    }
+    await page.click('#ce-bulkGo');
+    ok((await text(page, '#ce-sents')).includes('Hola (editado)'), '加入的是改過的內容');
       ok((await ctr(page)).includes('(3 / 80)'), '批次加入 2 句');
     }
     await sub(page, 'pick');
