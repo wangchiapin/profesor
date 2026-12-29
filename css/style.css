@@ -144,10 +144,14 @@ table.t.click tr:not(:first-child):hover td{background:var(--brown-l)}
 .toast.show{opacity:1}
 
 /* 比比看練習範圍 */
-.setrow{border-bottom:1px solid var(--line);padding:14px 0}
+/* 項目列（句庫、設定組、範圍、字庫）：名稱在左，按鈕靠右同一排 */
+.setrow{display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:14px 0}
+.setrow>div:first-child{min-width:0}
 .setrow b{display:block;word-break:break-all}
 .setrow small{display:block;font-size:.84rem;margin-top:2px}
-.setrow .row{margin:8px 0 0}
+.setrow>.row{display:flex;flex:none;flex-wrap:nowrap;margin:0;gap:8px}
+.setrow>.row>.pill.pill{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:4px 16px;font-size:.9rem;line-height:1.2;white-space:nowrap}
+@media (max-width:600px){.setrow{gap:8px}.setrow>.row{gap:4px}.setrow>.row>.pill.pill{padding:4px 9px;font-size:.82rem}}
 .editor{border:1.5px solid var(--brown);border-radius:3px;padding:12px;margin:10px 0;background:#fff}
 .pill.chip{white-space:normal;text-align:center;line-height:1.3}
 .link-btn{border:0;background:transparent;color:var(--mut);font:inherit;font-size:.82rem;text-decoration:underline;cursor:pointer;padding:2px 6px}
@@ -362,13 +366,6 @@ details.hsec[open]>summary{margin-bottom:8px}
   .gtabs .pill:first-child{flex:1.5 1 0}
   .gtabs .pill{padding-left:0;padding-right:0;font-size:.76rem}
   .gtabs .pill:nth-child(2):nth-last-child(5){flex:1.35 1 0}
-  /* 項目列（句庫、設定組、範圍、主題）：第一行名稱＋編輯，第二行其他按鈕 */
-  .setrow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;align-items:center;padding:14px 0}
-  .setrow>div:first-child{grid-column:1 / 4;grid-row:1;min-width:0}
-  .setrow>.row{display:contents}
-  .setrow>.row>.pill:first-child{grid-column:4;grid-row:1;justify-self:end;background:var(--brown);color:#fff;padding:4px 16px}
-  .setrow>.row>.pill:not(:first-child){grid-row:auto;min-width:0;min-height:36px;padding:4px 1px;gap:3px;font-size:.74rem;white-space:normal;line-height:1.2;text-align:center}
-  .setrow>.row>.pill:first-child:only-child{grid-column:4}
   /* 表格：字和間距縮小 */
   table.t{font-size:.82rem}
   table.t th{font-size:.8rem;padding:6px 6px}
@@ -378,12 +375,6 @@ details.hsec[open]>summary{margin-bottom:8px}
   .top{margin-top:-10px}
   .card>h2:first-child,.card>h3:first-child{font-size:1.3rem}
 }
-/* 名稱在左、按鈕靠右同一排（墨龍自訂字庫、練習範圍） */
-.setrow.inl{display:flex;gap:12px;align-items:center;justify-content:space-between}
-.setrow.inl>div:first-child{min-width:0}
-.setrow.inl>.row{display:flex;flex:none;flex-wrap:nowrap;margin:0;gap:8px}
-.setrow.inl>.row>.pill.pill{display:inline-flex;align-items:center;justify-content:center;background:none;color:inherit;min-height:36px;padding:4px 16px;font-size:.9rem;line-height:1.2;white-space:nowrap}
-@media (max-width:600px){.setrow.inl>.row{gap:4px}.setrow.inl>.row>.pill.pill{padding:4px 9px;font-size:.82rem}}
 
 /* 句庫設定：選項放在項目右邊（手機放不下就自動換行；電腦版左右對齊） */
 .optgrid{margin:6px 0}

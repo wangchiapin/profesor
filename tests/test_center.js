@@ -579,6 +579,13 @@ server.listen(0, 'localhost', async () => {
     ok(t.includes('如果直接複製試玩的連結給學生，不會回傳學生成績，要使用班級遊戲連結才會回傳學生成績。') && !t.includes('不屬於任何班級') && !t.includes('自己出題'), '新的試玩連結說明；舊的兩句說明拿掉', t);
     ok(t.includes('自訂句庫') && !t.includes('跑吧！漢字：句庫') && !(await page.$('#correCard [data-act=bankpractice]')) && !(await page.$('#correCard [data-act=bankqr]')), '標題改「自訂句庫」；沒有「練習連結」「QR」按鈕');
     ok((await page.$$eval('#correCard .setrow .pill', e => e.map(x => x.textContent.trim()))).join('|') === '編輯|試玩|刪除', '句庫列只剩：編輯、試玩、刪除');
+    for (const w of [1280, 390]) {
+      await page.setViewportSize({ width: w, height: 900 });
+      const b = await page.$eval('#correCard .setrow', row => { const r = x => x.getBoundingClientRect(); const n = r(row.firstElementChild), p = [...row.querySelectorAll('.pill')].map(r); return { right: Math.round(r(row).right - p[p.length - 1].right), side: p[0].left >= n.right && p.every(x => Math.abs(x.top - p[0].top) < 1) }; });
+      ok(b.side && b.right <= 2, w + 'px：句庫列按鈕在名稱右側靠右', b);
+      if(process.argv[2]) await page.screenshot({ path: require('path').join(process.argv[2], 'corre_list_' + w + '.png'), fullPage: true });
+    }
+    await page.setViewportSize({ width: 1280, height: 900 });
     ok((await page.$eval('#correCard a.pill', a => a.href)).endsWith('/corre/?bank=bank00001111&preview=1'), '試玩連結＝?bank=…&preview=1');
     await shot(page, 'm1_settings');
 
