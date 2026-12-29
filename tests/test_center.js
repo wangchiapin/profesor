@@ -576,7 +576,7 @@ server.listen(0, 'localhost', async () => {
     let t = await text(page, '#correCard');
     ok(t.includes('已用 1 / 5 個句庫') && t.includes('點飲料') && t.includes('2 / 80 句'), '卡片：額度、名稱、句數', t);
     ok((await page.$$('#correCard [data-act=bankedit]')).length === 5, '5 個位置：1 個編輯＋4 個建立');
-    ok(t.includes('如果複製試玩連結，此連結不會回傳學生成績。') && !t.includes('不屬於任何班級') && !t.includes('自己出題'), '新的試玩連結說明；舊的兩句說明拿掉', t);
+    ok(t.includes('如果直接複製試玩的連結給學生，不會回傳學生成績，要使用班級遊戲連結才會回傳學生成績。') && !t.includes('不屬於任何班級') && !t.includes('自己出題'), '新的試玩連結說明；舊的兩句說明拿掉', t);
     ok(t.includes('自訂句庫') && !t.includes('跑吧！漢字：句庫') && !(await page.$('#correCard [data-act=bankpractice]')) && !(await page.$('#correCard [data-act=bankqr]')), '標題改「自訂句庫」；沒有「練習連結」「QR」按鈕');
     ok((await page.$$eval('#correCard .setrow .pill', e => e.map(x => x.textContent.trim()))).join('|') === '編輯|試玩|刪除', '句庫列只剩：編輯、試玩、刪除');
     ok((await page.$eval('#correCard a.pill', a => a.href)).endsWith('/corre/?bank=bank00001111&preview=1'), '試玩連結＝?bank=…&preview=1');
@@ -689,7 +689,7 @@ server.listen(0, 'localhost', async () => {
     // 班級頁的題目來源
     await page.click('[data-act=gtab][data-t=links]'); await page.waitForSelector('[data-sel=corresrc]');
     ok((await page.$$eval('[data-sel=corresrc] option', o => o.map(x => x.textContent))).some(x => x.includes('第二課（改）')), '班級連結的題目來源有新句庫');
-    ok((await page.$$eval('[data-sel=corresrc] optgroup', g => g.map(x => x.label))).join('|') === '公開句庫|主題包（訂閱）|我的句庫', '來源選單分三組：公開句庫、主題包、我的句庫');
+    ok((await page.$$eval('[data-sel=corresrc] optgroup', g => g.map(x => x.label))).join('|') === '我的句庫|公開句庫|主題包（訂閱）', '來源選單分三組：我的句庫放最上面');
     // 列印：學習單 PDF
     await page.click('[data-act=gtab][data-t=sheet]'); await page.waitForSelector('#cwsCard');
     await page.selectOption('[data-sel=cwssrc]', { label: '第二課（改）' }); await page.waitForSelector('[data-act=cwsmake]:not([disabled])');
@@ -736,7 +736,7 @@ server.listen(0, 'localhost', async () => {
     await page.waitForSelector('#linksCard .lk');
     await page.waitForFunction(() => document.querySelector('[data-sel=corresrc] optgroup[label*=主題包]'), null, { timeout: 5000 });
     const url0 = () => page.$eval('#linksCard .url', e => e.textContent);
-    ok((await page.$$eval('[data-sel=corresrc] option', o => o.map(x => x.textContent))).slice(0, 3).join('|') === '公開句庫 A1|公開句庫 A2|🔒 公開句庫 B1', '免費：班級連結來源 B1 有鎖頭');
+    ok((await page.$$eval('[data-sel=corresrc] option', o => o.map(x => x.textContent))).join('|').includes('點飲料|公開句庫 A1|公開句庫 A2|🔒 公開句庫 B1'), '免費：我的句庫在最上面，B1 有鎖頭');
     await page.selectOption('[data-sel=corresrc]', 'L:B1'); await page.waitForSelector('.modal.sub');
     ok(await page.$eval('[data-sel=corresrc]', s => s.value) === 'L:A1' && (await url0()).endsWith('&level=A1'), '免費：選 B1 → 建議訂閱，連結維持 A1');
     await page.click('.modal.sub [data-m=close]');

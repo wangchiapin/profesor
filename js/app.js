@@ -299,13 +299,14 @@ function ensurePacks(){
 }
 function srcOptions(cur, withBanks){
   const act = S.a.plan.active, lock = act ? '' : '🔒 ';
-  let h = '<optgroup label="' + esc(T('srcPublic')) + '">' + PUB.LEVELS.map(L =>
+  // 自己的句庫放最上面，再來公開句庫、主題包
+  let h = withBanks && S.a.banks.length ? '<optgroup label="' + esc(T('srcMine')) + '">' + S.a.banks.map(b =>
+    '<option value="B:' + esc(b.sid) + '" ' + (cur === 'B:' + b.sid ? 'selected' : '') + '>' + esc(b.name || ('#' + (b.slot + 1))) + '</option>').join('') + '</optgroup>' : '';
+  h += '<optgroup label="' + esc(T('srcPublic')) + '">' + PUB.LEVELS.map(L =>
     '<option value="L:' + L + '" ' + (cur === 'L:' + L ? 'selected' : '') + '>' + (PUB.isFreeLevel(L) ? '' : lock) + esc(T('srcLevel', { l: L })) + '</option>').join('') + '</optgroup>';
   if(S.packs && S.packs.length) h += '<optgroup label="' + esc(T('srcPacks')) + '">' + S.packs.map(p =>
     '<option value="P:' + esc(p.id) + '" ' + (cur === 'P:' + p.id ? 'selected' : '') + '>' + lock + esc(packLabel(p)) + '</option>').join('') + '</optgroup>';
-  if(withBanks && S.a.banks.length) h += '<optgroup label="' + esc(T('srcMine')) + '">' + S.a.banks.map(b =>
-    '<option value="B:' + esc(b.sid) + '" ' + (cur === 'B:' + b.sid ? 'selected' : '') + '>' + esc(b.name || ('#' + (b.slot + 1))) + '</option>').join('') + '</optgroup>';
-  return h + '';
+  return h;
 }
 function srcLvOptions(cur){
   const lock = S.a.plan.active ? '' : '🔒 ';
