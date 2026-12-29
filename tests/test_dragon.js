@@ -55,7 +55,7 @@ async function open(browser, { seedOpt, q = '', hash = '', lang = 'tc' } = {}){
     if(u.includes('cdn.jsdelivr.net/npm/pinyin-pro')) return r.fulfill({ status: 200, contentType: 'application/javascript', body: LIBS.pinyin });
     { const m = u.match(/^https:\/\/wangchiapin\.github\.io\/corre\/bank\/([A-Za-z0-9]+\.json)$/);
       if(m){ const f = path.join(CORRE_DIR, 'bank', m[1]); return fs.existsSync(f) ? r.fulfill({ status: 200, contentType: 'application/json', body: fs.readFileSync(f) }) : r.fulfill({ status: 404, body: '' }); } }
-    if(u.includes('api.mymemory.translated.net')){ if(global.TR_FAIL) return r.fulfill({ status: 500, body: '' }); const q = new URL(u).searchParams; return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ responseData: { translatedText: q.get('langpair').slice(-2) + ', ' + q.get('q') } }) }); }
+    if(u.includes('api.mymemory.translated.net')){ if(global.TR_FAIL) return r.fulfill({ status: 500, body: '' }); const q = new URL(u).searchParams; return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ responseData: { translatedText: q.get('langpair').slice(-2).toUpperCase() + ', ' + q.get('q') } }) }); }
     return r.abort();
   });
   await page.addInitScript(`window.__SEED=${JSON.stringify(seed(seedOpt))};try{if(localStorage.getItem("profesorAllLangs")===null)localStorage.setItem("profesorAllLangs","1")}catch(e){};try{if(localStorage.getItem("profesorSheets")===null)localStorage.setItem("profesorSheets","1")}catch(e){};window.__USER=${JSON.stringify(TEACH)};window.__GOOGLE=${JSON.stringify(TEACH)};try{localStorage.setItem('profesorLang','${lang}')}catch(e){}`);
@@ -120,6 +120,13 @@ server.listen(0, 'localhost', async () => {
     ok(d.themes[0].words[1].split('\t')[3] === 'pasaporte', '改過的西文有存');
     ok(d.themes[0].words[2].split('\t')[3] === 'es, 行李' && d.themes[0].words[2].split('\t')[4] === 'en, 行李', '有逗號的翻譯完整存進去', d.themes[0].words[2]);
     const themeId = d.themes[0].id;
+    ok((await text(page, '#dragonCard .setrow')).includes('6 個詞／上限 40 個詞'), '清單顯示現有詞數和上限', await text(page, '#dragonCard .setrow'));
+    for (const w of [1280, 390]) {
+      await page.setViewportSize({ width: w, height: 900 });
+      const b = await page.$eval('#dragonCard .setrow', row => { const r = x => x.getBoundingClientRect(); const n = r(row.firstElementChild), p = [...row.querySelectorAll('.pill')].map(r); return { right: Math.round(r(row).right - p[1].right), side: p[0].left >= n.right && p[0].top < n.bottom && Math.abs(p[0].top - p[1].top) < 1 }; });
+      ok(b.side && b.right <= 2, w + 'px：編輯、刪除在名稱右側靠右', b);
+      await shot(page, 'dglist_' + w);
+    }
     // 詞太少
     await page.click('[data-act=dgnew]'); await page.waitForSelector('#dgName');
     await page.fill('#dgName', 'x'); await page.fill('#dgText', '機場\n護照');

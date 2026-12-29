@@ -79,7 +79,7 @@ async function generate(dr, translate){
   if(translate) for(const r of rows){
     await Promise.all(['es', 'en'].map(async f => {
       if(r[f] || failed) return;
-      try{ r[f] = String(await window.CORRE.translateZh(r.s, f)).slice(0, 60); }catch(e){ failed = true; }   // 失敗就停，不一直重試
+      try{ r[f] = String(await window.CORRE.translateZh(r.s, f)).toLowerCase().slice(0, 60); }catch(e){ failed = true; }   // 失敗就停，不一直重試
     }));
   }
   return { rows, failed };
