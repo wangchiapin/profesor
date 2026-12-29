@@ -585,7 +585,7 @@ server.listen(0, 'localhost', async () => {
     // 建立第 2 個句庫
     await page.click('#correCard [data-act=bankedit][data-k="1"]'); await page.waitForSelector('#ce-title');
     ok(!(await page.$('#ce-tabs')) && await page.isVisible('#ce-name') && await page.isVisible('#ce-sent') && await page.isVisible('#ce-listCard') && await page.isVisible('#ce-save'), '一個句庫一頁：設定、加句子、清單、儲存同時看得到', await page.evaluate(() => ['ce-tabs','ce-name','ce-sent','ce-listCard','ce-save'].map(i => { const e = document.getElementById(i); return e ? e.offsetWidth + 'x' + e.offsetHeight : '-'; })));
-    ok((await text(page, '#ce-title')).includes('句庫 2') && (await text(page, '#ce-setCard')).includes('遊戲裡不能改'), '上方標出是哪個句庫；設定下有「遊戲裡不能改」說明');
+    ok((await text(page, '#ce-title')).includes('句庫 2') && (await text(page, '#ce-setCard')).includes('學生無法在遊戲裡更改相關設定'), '上方標出是哪個句庫；設定下有「遊戲裡不能改」說明');
     ok((await page.$$eval('#ce-switch option', o => o.length)) === 5, '切換句庫：列出其他位置');
     await sub(page, 'one'); await page.waitForSelector('#ce-sent');
     ok(await page.evaluate(() => location.hash) === '#/bank/1', '網址 #/bank/1');

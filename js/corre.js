@@ -208,7 +208,7 @@ function shellHtml(){
         '<p class="hint">' + esc(planOn() ? tr('decoyHint', { n: MAX_DECOY, len: DECOY_LEN }) : tr('decoyLocked')) + '</p></div>' +
       '<div class="row"><button class="pill fill" id="ce-addSent"></button><button class="pill" id="ce-cancelEdit" hidden>' + esc(tr('cancelEdit')) + '</button></div>' +
       '<div class="st" id="ce-addSt"></div></div></div>' +
-    '<div data-esubp="bulk"><div class="card"><h3>' + esc(tr('bulk')) + '</h3><p class="hint">' + esc(tr('bulkHint')) + '</p>' +
+    '<div data-esubp="bulk"><div class="card"><h3>' + esc(tr('bulk')) + '</h3><p class="hint">' + esc(tr('bulkHint', { n: MAX_CHARS })) + '</p>' +
       '<textarea id="ce-bulk" rows="5" placeholder="我 喜歡 吃 蘋果 | Me gusta comer manzanas. | I like eating apples."></textarea>' +
       '<div class="row"><button class="pill" id="ce-bulkCheck">' + esc(tr('bulkCheck')) + '</button><button class="pill fill" id="ce-bulkGo" hidden>' + esc(tr('bulkGo')) + '</button></div>' +
       '<div class="st" id="ce-bulkSt"></div><div id="ce-bulkPrev"></div></div></div>' +
