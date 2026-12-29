@@ -678,7 +678,8 @@ function dragonRangesHtml(){
   if(!DR.ready()) return '<div class="card" id="dragonSets">' + phHead('' + T0) + maintBox() + '</div>';
   if(!S.a.dragonReady) return '<div class="card" id="dragonSets">' + phHead('' + T0) + '<div class="notice">' + esc(T('bbkUnavailable')) + '</div></div>';
   const D = S.a.dragon, SE = S.dragonSetEdit;
-  let h = '<div class="card" id="dragonSets">' + phHead('' + T0, T('bbkQuota', { n: D.sets.length, max: DR.MAX_SETS }));
+  let h = '<div class="card" id="dragonSets">' + phHead('' + T0, T('bbkQuota', { n: D.sets.length, max: DR.MAX_SETS })) +
+    '<p class="hint" id="dsHow">' + esc(T('dragonSetHow')) + '</p>';
   D.sets.forEach((it, i) => {
     h += '<div class="setrow"><div><b>' + esc(it.name) + '</b><small>' + esc(DR.setSummary(it, D.themes)) + '</small></div><div class="row">' +
       '<button class="pill sm" data-act="dsedit" data-k="' + i + '">' + esc(T('edit')) + '</button>' +

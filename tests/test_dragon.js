@@ -147,7 +147,9 @@ server.listen(0, 'localhost', async () => {
     await page.click('[data-act=dgcancel]');
     // 練習範圍
     await go(page, '#/game/dragon/ranges'); await page.waitForSelector('[data-act=dsnew]');   // 練習範圍現在是獨立的「練習範圍」分頁
+    ok((await text(page, '#dsHow')).includes('學生一場只玩一個主題'), '練習範圍上方有玩法說明');
     await page.click('[data-act=dsnew]'); await page.waitForSelector('#dsName');
+    await shot(page, 'ranges_how');
     await page.click('[data-act=dssave]'); await page.waitForSelector('#dragonSets .err');
     ok((await text(page, '#dragonSets .err')).includes('至少選一個'), '沒選主題不能存');
     await page.fill('#dsName', '旅行課'); await page.click('[data-act=dsb][data-k=food]'); await page.click('[data-act=dsc]');
