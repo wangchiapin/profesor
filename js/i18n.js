@@ -6,13 +6,13 @@ window.SHEETS_ON = (function(){
     return localStorage.getItem('profesorSheets') === '1';
   }catch(e){ return /[?&]sheets=1/.test(location.search); }
 })();
-// 西班牙文、英文介面開關：目前藏起來（詞條都還在）。網址加 ?langs=all 打開並記在這個瀏覽器，?langs=zh 關回去。
+// 西班牙文、英文介面開關：預設打開（2026-12-30 放回來）。網址加 ?langs=zh 會藏起來並記在這個瀏覽器，?langs=all 再打開。
 window.ALL_LANGS_ON = (function(){
   try{
     const m = /[?&]langs=(all|zh)/.exec(location.search);
-    if(m){ if(m[1] === 'all') localStorage.setItem('profesorAllLangs', '1'); else localStorage.removeItem('profesorAllLangs'); }
-    return localStorage.getItem('profesorAllLangs') === '1';
-  }catch(e){ return /[?&]langs=all/.test(location.search); }
+    if(m){ if(m[1] === 'zh') localStorage.setItem('profesorAllLangs', '0'); else localStorage.removeItem('profesorAllLangs'); }
+    return localStorage.getItem('profesorAllLangs') !== '0';
+  }catch(e){ return !/[?&]langs=zh/.test(location.search); }
 })();
 // 介面文字：繁體中文、簡體中文、西班牙文、英文。每個詞條 = [繁, 简, es, en]。
 // 語言代碼：tc / sc / es / en

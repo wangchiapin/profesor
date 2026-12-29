@@ -1292,7 +1292,14 @@ server.listen(0, 'localhost', async () => {
     ok(!!(await page.$('[data-tool=bubble] a[href="https://wangchiapin.github.io/bubble/"]')), '管理者：泡泡字詞可以開啟');
     await ctx.close(); }
 
-  console.log('\n[語言隱藏] 預設只有繁、簡（?langs=all 才有西、英）');
+  console.log('\n[語言] 預設四種語言；藏起來時（?langs=zh）只有繁、簡');
+  { const { page, errors, ctx } = await open(browser, { ls: { profesorAllLangs: '', profesorLang: 'tc' } });
+    await page.waitForSelector('.homeshell');
+    const b4 = await page.$$eval('[data-act=lang]', b => b.map(x => x.dataset.l).join());
+    ok(b4 === 'tc,sc,es,en', '預設：右上角有繁、簡、ES、EN', b4);
+    await page.click('[data-act=lang][data-l=es]'); ok((await text(page, '.brand b')) === 'Centro del profesor', '按 ES 變西班牙文');
+    await page.click('[data-act=lang][data-l=en]'); ok((await text(page, '.brand b')) === 'Teacher Center', '按 EN 變英文');
+    ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
   { const off = { profesorAllLangs: '0', profesorLang: 'es' };   // 以前選過西文的人也要回到中文
     const { page, errors, ctx } = await open(browser, { ls: off });
     await page.waitForSelector('.homeshell');
