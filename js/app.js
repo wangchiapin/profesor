@@ -385,7 +385,7 @@ function linkCardHtml(game){
       h += '<p class="hint">' + esc(bbkSummary(it)) + '</p>';
       if(!it.sid) return h + '<div class="row"><button class="pill fill sm" data-act="bbkmake">' + esc(T('makeLink')) + '</button></div>' + (S.msg ? '<div class="err">' + esc(S.msg) + '</div>' : '') + '</div>';
     }
-    url = DATA.linkBbk(c.cid, it ? it.sid : '');
+    url = DATA.linkBbk(c.cid, it ? it.sid : '', it ? it.th : '');
   }
   h += '<div class="url" data-url="' + esc(game) + '">' + esc(url) + '</div><div class="row">' +
     '<button class="pill fill sm" data-act="copy" data-url="' + esc(url) + '">' + esc(T('copyLink')) + '</button>' +
@@ -483,32 +483,33 @@ const listSep = () => (I18N.getLang() === 'es' || I18N.getLang() === 'en') ? ', 
 function bbkSummary(it){
   const d = it.d.length ? it.d.map(k => T('d_' + k)).join(listSep()) : T('allDims');
   const t = it.t.length ? it.t.map(k => T('t_' + k)).join(listSep()) : T('allTypes');
-  return T('levelN', { n: it.lv }) + ' · ' + T('nQuestions', { n: it.n }) + ' · ' + d + ' · ' + t;
+  return T('th_' + (it.th || 'people')) + ' · ' + T('levelN', { n: it.lv }) + ' · ' + T('nQuestions', { n: it.n }) + ' · ' + d + ' · ' + t;
 }
 function chip(on, label, act, k){
   return '<button class="pill sm chip ' + (on ? 'on' : '') + '" data-act="' + act + '" data-k="' + k + '">' + (on ? '✓ ' : '') + esc(label) + '</button>';
 }
 function bbkEditorHtml(){
-  const E = S.bbkEdit, dr = E.dr;
+  const E = S.bbkEdit, dr = E.dr, canTh = S.a.plan.active || S.a.admin;   // 水果、動物：訂閱才能選；到期後原本存好的那組照常可以編輯
   const fName = '<div class="field"><label>' + esc(T('bbkName')) + '</label><input type="text" id="bbkName" maxlength="40" placeholder="' + esc(T('bbkNamePh')) + '" value="' + esc(dr.name) + '"></div>';
   const fTheme = '<div class="field"><label>' + esc(T('bbkTheme')) + '</label><div class="row" style="margin-top:0">' +
-    BBK.THEMES.map(x => x[1] ? '<button class="pill sm ' + (dr.th === x[0] ? 'on' : '') + '" data-act="bbkth" data-k="' + x[0] + '">' + esc(T('th_' + x[0])) + '</button>'
+    BBK.THEMES.map(x => x[1] === 'free' || (x[1] === 'sub' && canTh) || dr.th === x[0] ? '<button class="pill sm ' + (dr.th === x[0] ? 'on' : '') + '" data-act="bbkth" data-k="' + x[0] + '">' + esc(T('th_' + x[0])) + '</button>'
+      : x[1] === 'sub' ? '<button class="pill sm thlock" data-act="bbkthsub" data-k="' + x[0] + '">' + esc(T('th_' + x[0])) + ' · 🔒 ' + esc(T('thSub')) + '</button>'
       : '<button class="pill sm thlock" data-act="bbkthsoon" data-k="' + x[0] + '">' + esc(T('th_' + x[0])) + ' · 🔒 ' + esc(T('thSoon')) + '</button>').join('') + '</div>' +
-    (S.bbkThNote ? '<p class="hint">🔒 ' + esc(T('thSoonNote')) + '</p>' : '') + '</div>';
+    (S.bbkThNote ? '<p class="hint">🔒 ' + esc(T(S.bbkThNote === 'sub' ? 'thSubNote' : 'thSoonNote')) + (S.bbkThNote === 'sub' ? ' <a href="' + DATA.PORTAL_URL + '" target="_blank" rel="noopener">' + esc(T('subscribe')) + '</a>' : '') + '</p>' : '') + '</div>';
   const fLevel = '<div class="field"><label>' + esc(T('bbkLevel')) + '</label><div class="row" style="margin-top:0">' +
     [1, 2, 3].map(n => '<button class="pill sm ' + (dr.lv === n ? 'on' : '') + '" data-act="bbklv" data-k="' + n + '">' + n + '</button>').join('') + '</div></div>';
   const fDims = '<div class="field"><label>' + esc(T('bbkDims')) + '</label><div class="row" style="margin-top:0">' +
-    BBK.dimsOf(dr.lv).map(k => chip(dr.d.indexOf(k) >= 0, T('d_' + k), 'bbkd', k)).join('') + '</div>' +
+    BBK.dimsOf(dr.lv, dr.th).map(k => chip(dr.d.indexOf(k) >= 0, T('d_' + k), 'bbkd', k)).join('') + '</div>' +
     '<div class="row" style="margin-top:0"><button class="link-btn" data-act="bbkall" data-k="d1">' + esc(T('selectAll')) + '</button><button class="link-btn" data-act="bbkall" data-k="d0">' + esc(T('clearAll')) + '</button></div></div>';
   const fTypes = '<div class="field"><label>' + esc(T('bbkTypes')) + '</label><div class="row" style="margin-top:0">' +
-    BBK.typesOf(dr.lv).map(k => chip(dr.t.indexOf(k) >= 0, T('t_' + k), 'bbkt', k)).join('') + '</div>' +
+    BBK.typesOf(dr.lv, dr.th).map(k => chip(dr.t.indexOf(k) >= 0, T('t_' + k), 'bbkt', k)).join('') + '</div>' +
     '<div class="row" style="margin-top:0"><button class="link-btn" data-act="bbkall" data-k="t1">' + esc(T('selectAll')) + '</button><button class="link-btn" data-act="bbkall" data-k="t0">' + esc(T('clearAll')) + '</button></div></div>';
   const fCount = '<div class="field"><label>' + esc(T('bbkCount')) + '</label><div class="row" style="margin-top:0">' +
     BBK.NS.map(n => '<button class="pill sm ' + (dr.n === n ? 'on' : '') + '" data-act="bbkn" data-k="' + n + '">' + n + '</button>').join('') + '</div></div>';
   // 跟色數一樣：所有設定放同一頁，只有一組儲存／取消
   let h = '<div class="row etabs solo"><button class="pill sm" data-act="bbkcancel">' + esc(CORRE.tr('back')) + '</button></div>' +
-    '<div class="editor">' + fName + fTheme + '<div class="optgrid">' + fLevel + fCount + '</div><p class="hint">' + esc(T(['bbkLv1', 'bbkLv2', 'bbkLv3'][dr.lv - 1])) + '</p>' +
-    '<p class="hint">' + esc(T('bbkSubjNote')) + '</p>' + fDims + fTypes;
+    '<div class="editor">' + fName + fTheme + '<div class="optgrid">' + fLevel + fCount + '</div><p class="hint">' + esc(T((dr.th === 'people' ? ['bbkLv1', 'bbkLv2', 'bbkLv3'] : ['bbkLv1_obj', 'bbkLv2_obj', dr.th === 'animal' ? 'bbkLv3_animal' : 'bbkLv3_fruit'])[dr.lv - 1])) + '</p>' +
+    (dr.th === 'people' ? '<p class="hint">' + esc(T('bbkSubjNote')) + '</p>' : '') + fDims + fTypes;
   if(!BBK.valid(dr)) h += '<div class="err">' + esc(T('bbkNeedPick')) + '</div>';
   h += '<p class="hint">' + esc(T('bbkFeasNote')) + '</p>';
   if(S.bbkMsg) h += '<div class="err">' + esc(S.bbkMsg) + '</div>';
@@ -524,7 +525,7 @@ function bbkCardHtml(){
   A.bbk.forEach((it, i) => {
     h += '<div class="setrow"><div><b>' + esc(it.name) + '</b><small>' + esc(bbkSummary(it)) + '</small></div><div class="row">' +
       '<button class="pill sm" data-act="bbkedit" data-k="' + i + '">' + esc(T('edit')) + '</button>' +
-      (it.sid ? '<a class="pill sm" href="' + esc(DATA.linkBbkPractice(it.sid)) + '" target="_blank" rel="noopener">' + esc(T('test')) + '</a>' : '<button class="pill sm" data-act="bbkplay" data-k="' + i + '">' + esc(T('test')) + '</button>') +
+      (it.sid ? '<a class="pill sm" href="' + esc(DATA.linkBbkPractice(it.sid, it.th)) + '" target="_blank" rel="noopener">' + esc(T('test')) + '</a>' : '<button class="pill sm" data-act="bbkplay" data-k="' + i + '">' + esc(T('test')) + '</button>') +
       '<button class="pill sm" data-act="bbkdel" data-k="' + i + '">' + esc(T('del')) + '</button></div></div>';
   });
   {
@@ -1367,7 +1368,7 @@ function bwsFormHtml(){
   const mine = A.bbkReady ? A.bbk : [];
   h += '<div class="field"><label>' + esc(T('bwsRange')) + '</label><select data-sel="bwssel">' +
     [1, 2, 3].map(n => '<option value="L' + n + '" ' + (W.sel === 'L' + n ? 'selected' : '') + '>' + esc(T('bwsLevel', { n })) + '</option>').join('') +
-    (mine.length ? '<optgroup label="' + esc(T('bwsMine')) + '">' + mine.map((it, i) => '<option value="' + i + '" ' + (W.sel === String(i) ? 'selected' : '') + '>' + esc(it.name) + '</option>').join('') + '</optgroup>' : '') +
+    (mine.length ? '<optgroup label="' + esc(T('bwsMine')) + '">' + mine.map((it, i) => it.th && it.th !== 'people' ? '' : '<option value="' + i + '" ' + (W.sel === String(i) ? 'selected' : '') + '>' + esc(it.name) + '</option>').join('') + '</optgroup>' : '') +
     '</select>' + (W.sel[0] !== 'L' && mine[+W.sel] ? '<p class="hint">' + esc(bbkSummary(mine[+W.sel])) + '</p>' : '') + '</div>' +
     '<div class="field"><label>' + esc(T('wsCount')) + '</label><div class="row" style="margin-top:0">' + pills('bwsn', W.n, [[5, '5'], [10, '10'], [15, '15'], [20, '20']]) + '</div></div>' +
     '<div class="field"><label>' + esc(T('wsScript')) + '</label><div class="row" style="margin-top:0">' + pills('bwssimp', W.simp ? 1 : 0, [[0, '繁體'], [1, '简体']]) + '</div></div>' +
@@ -1848,14 +1849,15 @@ const actions = {
   bbknew(){ S.bbkEdit = { i: -1, dr: BBK.draftFrom(null) }; S.bbkMsg = ''; render(); const el = document.getElementById('bbkName'); if(el) el.focus(); },
   bbkedit(el){ S.bbkEdit = { i: +el.dataset.k, dr: BBK.draftFrom(S.a.bbk[+el.dataset.k]) }; S.bbkMsg = ''; render(); },
   bbkcancel(){ S.bbkEdit = null; S.bbkMsg = ''; S.bbkThNote = false; render(); },
-  bbkth(el){ S.bbkEdit.dr.th = el.dataset.k; S.bbkThNote = false; render(); },
-  bbkthsoon(){ S.bbkThNote = true; render(); },
+  bbkth(el){ S.bbkEdit.dr = BBK.changeTheme(S.bbkEdit.dr, el.dataset.k); S.bbkThNote = false; render(); },
+  bbkthsoon(){ S.bbkThNote = 'soon'; render(); },
+  bbkthsub(){ S.bbkThNote = 'sub'; render(); },
   bbklv(el){ S.bbkEdit.dr = BBK.changeLevel(S.bbkEdit.dr, +el.dataset.k); render(); },
   bbkn(el){ S.bbkEdit.dr.n = +el.dataset.k; render(); },
   bbkd(el){ toggleIn(S.bbkEdit.dr.d, el.dataset.k); render(); },
   bbkt(el){ toggleIn(S.bbkEdit.dr.t, el.dataset.k); render(); },
   bbkall(el){ const dr = S.bbkEdit.dr, k = el.dataset.k;
-    if(k[0] === 'd') dr.d = k[1] === '1' ? BBK.dimsOf(dr.lv) : []; else dr.t = k[1] === '1' ? BBK.typesOf(dr.lv) : [];
+    if(k[0] === 'd') dr.d = k[1] === '1' ? BBK.dimsOf(dr.lv, dr.th) : []; else dr.t = k[1] === '1' ? BBK.typesOf(dr.lv, dr.th) : [];
     render(); },
   bbksave(){ return run(async () => {
     const E = S.bbkEdit; if(!E || !BBK.valid(E.dr)) return;
@@ -1876,7 +1878,7 @@ const actions = {
   // 試玩：還沒有連結時，先開一個空白分頁（避免被擋），建立連結後再帶過去
   bbkplay(el){ const w = window.open('', '_blank'); return run(async () => {
     const i = +el.dataset.k;
-    try{ S.a.bbk = await DATA.ensureBbkSid(S.a.bbk, i); S.bbkMsg = ''; render(); if(w) w.location.href = DATA.linkBbkPractice(S.a.bbk[i].sid); }
+    try{ S.a.bbk = await DATA.ensureBbkSid(S.a.bbk, i); S.bbkMsg = ''; render(); if(w) w.location.href = DATA.linkBbkPractice(S.a.bbk[i].sid, S.a.bbk[i].th); }
     catch(e){ console.error(e); if(w) w.close(); S.bbkMsg = T('configFail', { m: err(e) }); render(); }
   }); },
   colplay(el){ const w = window.open('', '_blank'); return run(async () => {
@@ -1893,7 +1895,7 @@ const actions = {
     const i = +el.dataset.k;
     try{
       S.a.bbk = await DATA.ensureBbkSid(S.a.bbk, i); S.bbkMsg = ''; render();
-      await copyText(DATA.linkBbkPractice(S.a.bbk[i].sid));
+      await copyText(DATA.linkBbkPractice(S.a.bbk[i].sid, S.a.bbk[i].th));
     }catch(e){ console.error(e); S.bbkMsg = T('configFail', { m: err(e) }); render(); }
   }); },
   bbkmake(){ return run(async () => {

@@ -1115,9 +1115,9 @@ server.listen(0, 'localhost', async () => {
     const { page, errors, ctx } = await open(browser, { ls: { profesorLang: 'tc' }, hash: '#/game/bbk/content' });
     await page.waitForSelector('[data-act=bbknew]'); await page.click('[data-act=bbknew]'); await page.waitForSelector('[data-act=bbkth]');
     const th = await page.$$eval('[data-act=bbkth], [data-act=bbkthsoon]', b => b.map(x => [x.dataset.k, x.classList.contains('on'), x.dataset.act, x.textContent]));
-    ok(JSON.stringify(th.map(x => x[0])) === JSON.stringify(['people', 'fruit', 'animal', 'action']) && th[0][1] && th[0][2] === 'bbkth' && th.slice(1).every(x => x[2] === 'bbkthsoon' && x[3].includes('陸續開放')),
-      '編輯器有「主題」：人物已選；水果、動物、動作上鎖「陸續開放」', th);
-    await page.click('[data-act=bbkthsoon][data-k=animal]');
+    ok(JSON.stringify(th.map(x => x[0])) === JSON.stringify(['people', 'fruit', 'animal', 'action']) && th[0][1] && th[0][2] === 'bbkth' && th[1][2] === 'bbkth' && th[2][2] === 'bbkth' && th[3][2] === 'bbkthsoon' && th[3][3].includes('陸續開放'),
+      '編輯器有「主題」：人物已選；訂閱可選水果、動物；動作上鎖「陸續開放」', th);
+    await page.click('[data-act=bbkthsoon][data-k=action]');
     ok((await text(page, '#bbkCard')).includes('這個主題還在準備中') && !!(await page.$('[data-act=bbkth][data-k=people].on')), '點上鎖的主題：提示，主題不變');
     await shot(page, 's1_bbk_theme');
     await page.fill('#bbkName', '主題測試'); await page.click('[data-act=bbksave]'); await page.waitForTimeout(150);
@@ -1321,6 +1321,43 @@ server.listen(0, 'localhost', async () => {
     const tx = await text(page);
     ok(tx.includes('大小：大') && tx.includes('同種水果：價錢：便宜') && !/\b(size|ip|sweet)\b/.test(tx), '成績頁的常錯統計顯示中文，不是英文代號', tx.slice(0, 600));
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
+
+  console.log('\n[比比看主題] 自訂設定選水果、動物（7-97）');
+  { const w = {}; new Function('window', fs.readFileSync(path.join(ROOT, 'js', 'bbk.js'), 'utf8'))(w); new Function('window', fs.readFileSync(path.join(BBK_DIR, 'engine.js'), 'utf8'))(w);
+    for(const th of ['people', 'fruit', 'animal']){ new Function('window', fs.readFileSync(path.join(BBK_DIR, 'themes', th + '.js'), 'utf8'))(w); const E = w.BBK_ENGINE(w.THEME_PACK);
+      const same = [1, 2, 3].every(lv => w.BBK.dimsOf(lv, th).join() === Object.values(E.DIMS).filter(d => d.lv <= lv).map(d => d.key).join() && w.BBK.typesOf(lv, th).join() === E.POOL[lv].join());
+      ok(same, th + '：三個關卡的特徵、題型跟遊戲一致');
+      const empty = []; for(const lv of [1, 2, 3]) for(const k of w.BBK.dimsOf(lv, th)) if(E.makeRound(lv, { lv, dims: [k], types: [], n: 10 }).length < 5) empty.push(lv + k);
+      ok(empty.length === 0, th + '：每個特徵單獨選都出得了題', empty); } }
+  { const { page, errors, ctx } = await open(browser, { seedOpt: { pro: true, bbk: [] }, ls: { profesorLang: 'tc' }, hash: '#/game/bbk/content' });
+    await page.waitForSelector('[data-act=bbknew]'); await page.click('[data-act=bbknew]'); await page.waitForSelector('[data-act=bbkth]');
+    const dims = () => page.$$eval('[data-act=bbkd]', b => b.map(x => x.dataset.k + (x.classList.contains('on') ? '' : '-')).join()), types = () => page.$$eval('[data-act=bbkt]', b => b.map(x => x.dataset.k).join());
+    await page.click('[data-act=bbkth][data-k=fruit]');
+    ok(await dims() === 'size,weight,sweet,iw' && await types() === 'tf,pick,more,fill,adj', '選水果：特徵換成水果的、沒有「看句子找人」', [await dims(), await types()]);
+    let tx = await text(page, '#bbkCard'); ok(tx.includes('A 比 B 大') && !tx.includes('有些題目比較主觀') && !tx.includes('身高、'), '關卡說明換成「A 比 B 大」，人物的主觀提醒不出現', tx.slice(0, 300));
+    await page.click('[data-act=bbklv][data-k="2"]'); ok(await dims() === 'size,weight,sweet,long,sour,iw,ip,isw', '水果第 2 關：再加長短、酸、價錢、甜度', await dims());
+    await shot(page, 'th_fruit');
+    await page.click('[data-act=bbkth][data-k=animal]'); ok(await dims() === 'size,weight,speed', '換成動物：特徵重新全選', await dims());
+    await page.click('[data-act=bbkd][data-k=size]'); await page.click('[data-act=bbkd][data-k=speed]'); await page.fill('#bbkName', '動物重量'); await shot(page, 'th_animal');
+    ok(await noOverflow(page), '手機寬度不會左右滑'); await page.click('[data-act=bbksave]'); await page.waitForTimeout(200);
+    let d = await db(page), it = d.bbk_sets.u1.items[0]; ok(it.th === 'animal' && it.d.join() === 'weight' && it.t.length === 0 && it.lv === 2, '存檔：動物、只有重量', it);
+    ok((await text(page, '#bbkCard')).includes('動物 · 第 2 關'), '清單列出主題');
+    await page.evaluate(() => { window.__w = { location: {}, close(){} }; window.open = () => window.__w; }); await page.click('[data-act=bbkplay][data-k="0"]'); await page.waitForTimeout(250);
+    d = await db(page); const sid = d.bbk_sets.u1.items[0].sid; ok(d.shared_bbk[sid].th === 'animal' && (await page.evaluate(() => window.__w.location.href)).endsWith('?r=' + sid + '&theme=animal'), '試玩連結帶動物主題');
+    await page.click('[data-act=bbkedit][data-k="0"]'); await page.waitForSelector('[data-act=bbkth][data-k=animal].on'); ok(await dims() === 'size-,weight,speed-', '再打開編輯：主題和特徵都記得', await dims());
+    await page.click('[data-act=bbkth][data-k=fruit]'); await page.click('[data-act=bbksave]'); await page.waitForTimeout(200); d = await db(page); ok(d.shared_bbk[sid].th === 'fruit' && d.shared_bbk[sid].d.length === 0, '改成水果：已發出去的連結跟著改');
+    await page.evaluate(() => __profesor.go('game/bbk/links')); await page.waitForSelector('[data-sel=bbksel]'); await page.selectOption('[data-sel=bbksel]', '0'); await page.waitForTimeout(150);
+    ok((await text(page, '.url[data-url=bbk]')).endsWith('r=' + sid + '&class=' + CID + '&theme=fruit'), '班級連結帶水果主題', await text(page, '.url[data-url=bbk]'));
+    ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
+  { const { page, errors, ctx } = await open(browser, { seedOpt: { pro: false, bbk: [] }, ls: { profesorLang: 'tc' }, hash: '#/game/bbk/content' });
+    await page.waitForSelector('[data-act=bbknew]'); await page.click('[data-act=bbknew]'); await page.waitForSelector('[data-act=bbkth]');
+    ok((await page.$$('[data-act=bbkthsub]')).length === 2 && (await text(page, '[data-act=bbkthsub][data-k=fruit]')).includes('訂閱'), '免費老師：水果、動物顯示「🔒 訂閱」');
+    await page.click('[data-act=bbkthsub][data-k=fruit]'); ok((await text(page, '#bbkCard')).includes('是訂閱功能') && !!(await page.$('[data-act=bbkth][data-k=people].on')), '免費老師點水果：提示訂閱，主題不變'); await shot(page, 'th_free');
+    for(const l of ['sc', 'es', 'en']){ await page.click('[data-act=lang][data-l=' + l + ']'); ok(await noOverflow(page), l + '：手機寬度不會左右滑'); }
+    ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
+  { const { page, ctx } = await open(browser, { seedOpt: { pro: true, expired: true, bbk: [{ id: 'aaaaaaaa', name: '舊水果', th: 'fruit', lv: 1, d: ['weight'], t: [], n: 10 }] }, ls: { profesorLang: 'tc' }, hash: '#/game/bbk/content' });
+    await page.waitForSelector('[data-act=bbkedit]'); await page.click('[data-act=bbkedit]'); await page.waitForSelector('[data-act=bbkth][data-k=fruit].on');
+    ok(!!(await page.$('[data-act=bbkthsub][data-k=animal]')), '訂閱到期：原本的水果設定可以編輯，但不能換選動物'); await ctx.close(); }
 
   console.log('\n[小工具開關] 後台的 center-tool-<代號> 控制小工具卡片');
   { const { page, errors, ctx } = await open(browser, { seedOpt: { maint: ['tool-lookup'], toolsOpen: ['tool-bubble'] }, ls: { profesorLang: 'tc' } });

@@ -80,6 +80,15 @@ window.HELP = {
     "intro": "<b>自訂設定</b>讓學生只練你選的句型、特徵和題型。先選關卡，再從這一關裡挑要考的特徵和題型。",
     "groups": [
      [
+      "主題",
+      [
+       "<b>人物</b>：所有老師都能選",
+       "<b>水果</b>（訂閱）：大小、重量、甜；第 2 關起再加長短、酸。另外可以比同一種水果的重量、價錢、甜度（卡片上會寫數字或星星）",
+       "<b>動物</b>（訂閱）：大小、重量；第 2 關起再加速度",
+       "一組設定只有一個主題。水果和動物沒有「看句子找人」「連鎖解碼」"
+      ]
+     ],
+     [
       "每一關練的比較句",
       [
        "<b>第 1 關</b>：<ul><li>A 比 B 高</li><li>誰比較高？</li><li>A 跟 B 一樣高</li><li>A 跟 B 差不多</li><li>A 跟 B 不一樣</li></ul>",
@@ -88,7 +97,7 @@ window.HELP = {
       ]
      ],
      [
-      "要考的特徵",
+      "人物要考的特徵",
       [
        "第 1 關起：身高、年齡、胖瘦、頭髮長短、眼睛大小、鼻子大小",
        "第 2 關起再加：壯不壯、髮質（直／捲）、膚色",
@@ -112,8 +121,8 @@ window.HELP = {
     ],
     "note": "提醒：特徵選太少時，有些題型可能湊不出題目。存好後可以按「試玩」看看。學生每題答完，可以按「🚩 這題怪怪的」回報有問題的題目，我們會檢查修正。",
     "plan": [
-     "1 組",
-     "5 組"
+     "1 組（人物）",
+     "5 組，可選水果、動物主題"
     ]
    },
    {
@@ -269,6 +278,15 @@ window.HELP = {
     "intro": "<b>自订设定</b>让学生只练你选的句型、特征和题型。先选关卡，再从这一关里挑要考的特征和题型。",
     "groups": [
      [
+      "主题",
+      [
+       "<b>人物</b>：所有老师都能选",
+       "<b>水果</b>（订阅）：大小、重量、甜；第 2 关起再加长短、酸。另外可以比同一种水果的重量、价钱、甜度（卡片上会写数字或星星）",
+       "<b>动物</b>（订阅）：大小、重量；第 2 关起再加速度",
+       "一组设定只有一个主题。水果和动物没有“看句子找人”“连锁解码”"
+      ]
+     ],
+     [
       "每一关练的比较句",
       [
        "<b>第 1 关</b>：<ul><li>A 比 B 高</li><li>谁比较高？</li><li>A 跟 B 一样高</li><li>A 跟 B 差不多</li><li>A 跟 B 不一样</li></ul>",
@@ -277,7 +295,7 @@ window.HELP = {
       ]
      ],
      [
-      "要考的特征",
+      "人物要考的特征",
       [
        "第 1 关起：身高、年龄、胖瘦、头发长短、眼睛大小、鼻子大小",
        "第 2 关起再加：壮不壮、发质（直／卷）、肤色",
@@ -301,8 +319,8 @@ window.HELP = {
     ],
     "note": "提醒：特征选太少时，有些题型可能凑不出题目。存好后可以按“试玩”看看。学生每题答完，可以按“🚩 这题怪怪的”回报有问题的题目，我们会检查修正。",
     "plan": [
-     "1 组",
-     "5 组"
+     "1 组（人物）",
+     "5 组，可选水果、动物主题"
     ]
    },
    {
@@ -458,6 +476,15 @@ window.HELP = {
     "intro": "Un <b>rango de práctica</b> hace que el alumno practique solo las estructuras, rasgos y tipos de pregunta que tú eliges. Primero elige el nivel y luego los rasgos y tipos de pregunta de ese nivel.",
     "groups": [
      [
+      "Tema",
+      [
+       "<b>Personas</b>: para todos los profesores",
+       "<b>Frutas</b> (suscripción): tamaño, peso y dulzura; desde el nivel 2, también largo y acidez. Además se comparan el peso, el precio y la dulzura de una misma fruta (la tarjeta muestra números o estrellas)",
+       "<b>Animales</b> (suscripción): tamaño y peso; desde el nivel 2, también velocidad",
+       "Cada rango tiene un solo tema. Frutas y animales no usan «Encuentra a la persona» ni «Decodifica en cadena»"
+      ]
+     ],
+     [
       "Comparativos de cada nivel",
       [
        "<b>Nivel 1</b>:<ul><li>A 比 B 高 (A es más alto que B)</li><li>誰比較高？ (¿Quién es más alto?)</li><li>A 跟 B 一樣高 (A es tan alto como B)</li><li>A 跟 B 差不多 (A y B son más o menos iguales)</li><li>A 跟 B 不一樣 (A y B no son iguales)</li></ul>",
@@ -466,7 +493,7 @@ window.HELP = {
       ]
      ],
      [
-      "Rasgos",
+      "Rasgos de las personas",
       [
        "Desde el nivel 1: estatura, edad, complexión, largo del pelo, tamaño de ojos, tamaño de nariz",
        "Desde el nivel 2, además: fuerza, tipo de pelo (liso / rizado), color de piel",
@@ -490,8 +517,8 @@ window.HELP = {
     ],
     "note": "Ojo: con pocos rasgos, algunos tipos de pregunta quizá no tengan preguntas suficientes. Después de guardar, pulsa «Probar» para comprobarlo. Después de cada pregunta, tus alumnos pueden pulsar «🚩 Algo raro en esta pregunta» para avisarnos de un error; lo revisaremos.",
     "plan": [
-     "1",
-     "5"
+     "1 (personas)",
+     "5, con frutas y animales"
     ]
    },
    {
@@ -647,6 +674,15 @@ window.HELP = {
     "intro": "A <b>practice range</b> lets students practice only the patterns, features and question types you choose. Pick a level first, then the features and question types from that level.",
     "groups": [
      [
+      "Theme",
+      [
+       "<b>People</b>: for every teacher",
+       "<b>Fruits</b> (subscription): size, weight and sweetness; from level 2, also length and sourness. You can also compare weight, price and sweetness within one kind of fruit (cards show numbers or stars)",
+       "<b>Animals</b> (subscription): size and weight; from level 2, also speed",
+       "Each range has one theme. Fruits and animals do not use “Find the person” or “Chain decoding”"
+      ]
+     ],
+     [
       "Comparatives at each level",
       [
        "<b>Level 1</b>:<ul><li>A 比 B 高 (A is taller than B)</li><li>誰比較高？ (Who is taller?)</li><li>A 跟 B 一樣高 (A is as tall as B)</li><li>A 跟 B 差不多 (A and B are about the same)</li><li>A 跟 B 不一樣 (A and B are different)</li></ul>",
@@ -679,8 +715,8 @@ window.HELP = {
     ],
     "note": "Note: with too few features, some question types may not have enough questions. After saving, press “Try it” to check. After each question, students can press “🚩 Something's off here” to report a problem; we will check and fix it.",
     "plan": [
-     "1",
-     "5"
+     "1 (people)",
+     "5, with fruits and animals"
     ]
    },
    {

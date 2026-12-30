@@ -217,7 +217,7 @@ async function ensureColoresSid(items, i){
 }
 
 // ---- 比比看：老師存的範圍設定 ----
-// bbk_sets/{uid} = { items:[{id, name, th, lv, d, t, n, sid?}], updatedAt }   d／t 空陣列 = 全部；th = 主題（目前只有 people，步驟 6-4）
+// bbk_sets/{uid} = { items:[{id, name, th, lv, d, t, n, sid?}], updatedAt }   d／t 空陣列 = 全部；th = 主題 people／fruit／animal（後兩個訂閱才能選）
 // shared_bbk/{sid} = { owner, name, th, lv, d, t, n, updatedAt }          學生連結 ?r=<sid> 讀這份（任何人可讀）
 // 有連結碼（sid）的設定一改，shared_bbk 跟著改，已發出去的連結就會用新的範圍。
 const BBK_FREE = 1, BBK_PRO = 5;
@@ -510,10 +510,11 @@ function linkCorrePublic(o){
   return withOwner(GAME_URL.corre + '?level=' + (o.level || 'A1'));
 }
 function linkColores(cid, sid){ return GAME_URL.colores + '?c=' + sid + '&class=' + cid; }
-function linkBbk(cid, sid){ return GAME_URL.bbk + '?' + (sid ? 'r=' + sid + '&' : '') + 'class=' + cid; }
+const bbkTh = th => th && th !== 'people' ? '&theme=' + th : '';   // 先帶主題，學生少載入一次；之後改主題，舊連結由遊戲自動換
+function linkBbk(cid, sid, th){ return GAME_URL.bbk + '?' + (sid ? 'r=' + sid + '&' : '') + 'class=' + cid + (sid ? bbkTh(th) : ''); }
 // 把／被：班級連結只帶班級碼（句庫碼要等「自訂句庫」做好才有）；g = 'ba' 或 'bei'
 function linkBaBei(g, cid, sid){ return GAME_URL[g] + '?class=' + cid + (sid ? '&bank=' + sid : ''); }
-function linkBbkPractice(sid){ return GAME_URL.bbk + '?r=' + sid; }
+function linkBbkPractice(sid, th){ return GAME_URL.bbk + '?r=' + sid + bbkTh(th); }
 
 function explain(e, t){
   const c = e && e.code;
