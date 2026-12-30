@@ -1309,6 +1309,19 @@ server.listen(0, 'localhost', async () => {
     await page.click('[data-act=lang][data-l=sc]'); ok((await text(page)).includes('班级管理'), '仍可切換簡體');
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
 
+  console.log('\n[比比看新主題] 常錯統計認得水果、動物的特徵');
+  { const codes = {}; for(const th of ['people', 'fruit', 'animal']){ const w = {}; new Function('window', fs.readFileSync(path.join(BBK_DIR, 'themes', th + '.js'), 'utf8'))(w); Object.assign(codes, w.THEME_PACK.dims); }
+    const { page, errors, ctx } = await open(browser, { ls: { profesorLang: 'tc' }, hash: '#/game/bbk/scores' });
+    await page.waitForSelector('.gsw');
+    const miss = await page.evaluate(ks => ks.filter(k => !I18N.D[k]), Object.keys(codes).flatMap(k => ['d_' + k].concat(codes[k].neg ? ['a_' + k + '_p', 'a_' + k + '_n'] : [])));
+    ok(Object.keys(codes).length >= 18 && miss.length === 0, '遊戲三個主題的特徵在中心都有名稱', miss);
+    await page.evaluate(([t, o]) => { window.__DB[t].class_plays = { y1: o }; }, [T, { cid: CID, owner: 'u1', game: 'bbk', h: '0000000000000002', nick: 'Beto', at: Date.now(), th: 'fruit', lv: 2, rg: '', r: '', score: 50, max: 100, qs: [{ t: 'pick', d: 'size', f: 'BI', p: 1, ok: true, f1: false }, { t: 'pick', d: 'ip', f: 'BI', p: -1, ok: true, f1: true }, { t: 'pick', d: 'sweet', f: 'BI', p: 1, ok: true, f1: true }] }]);
+    await page.evaluate(() => __profesor.go('home')); await page.waitForTimeout(200); await page.evaluate(() => __profesor.go('game/bbk/scores')); await page.waitForTimeout(600);
+    await page.click('[data-act=tab][data-tab=err]'); await page.waitForSelector('.bar');
+    const tx = await text(page);
+    ok(tx.includes('大小：大') && tx.includes('同種水果：價錢：便宜') && !/\b(size|ip|sweet)\b/.test(tx), '成績頁的常錯統計顯示中文，不是英文代號', tx.slice(0, 600));
+    ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
+
   console.log('\n[小工具開關] 後台的 center-tool-<代號> 控制小工具卡片');
   { const { page, errors, ctx } = await open(browser, { seedOpt: { maint: ['tool-lookup'], toolsOpen: ['tool-bubble'] }, ls: { profesorLang: 'tc' } });
     await page.waitForSelector('[data-tool=lookup]');
