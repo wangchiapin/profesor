@@ -376,6 +376,11 @@ details.hsec[open]>summary{margin-bottom:8px}
   #shortCard>.grow,#shortCard>.grow:last-child{justify-content:flex-start;background:var(--card);border:1px solid var(--line);border-radius:3px;padding:12px 14px;gap:12px}
   #shortCard .ginfo{flex:1}
   .gmain select{max-width:520px}
+  .bblk{display:flex;align-items:flex-end;gap:12px;max-width:960px}
+  .bblk .field{flex:1 1 0;min-width:0}
+  .bblk .field + .field{position:relative;margin-left:22px}
+  .bblk .field + .field::before{content:"→";position:absolute;left:-25px;bottom:12px;color:var(--mut)}
+  .bblk select{width:100%}
   .hsec p,.hsec li{max-width:56em}
 }
 

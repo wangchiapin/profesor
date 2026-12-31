@@ -559,6 +559,24 @@ server.listen(0, 'localhost', async () => {
     await page.click('[data-act=babblkadd]'); await page.waitForTimeout(200);
     ok(!(await page.$('.brow.static')), '免費版按「加進句庫」：沒有加進去（跳建議訂閱）');
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
+  console.log('\n[L3] 積木組句：選單翻譯跟著介面語言、電腦版橫排');
+  for(const g of ['ba', 'bei']) for(const lang of ['tc', 'sc', 'es', 'en']){
+    const { page, errors, ctx } = await open(browser, { seedOpt: {}, q: '?dev=ba,bei', hash: '#/game/' + g + '/content', lang });
+    await page.waitForSelector('#babCard'); await page.click('[data-act=babedit]'); await page.waitForSelector('#babName');
+    await page.click('[data-act=edtab][data-k=blk]'); await page.waitForSelector('select[data-f=who]');
+    const opts = await page.$$eval('.bblk option', o => o.map(x => x.textContent).filter(x => !/^(不指定|Sin indicar|Not specified)/.test(x)));
+    const dotted = opts.filter(x => x.includes(' · '));
+    const dad = await page.$eval('select[data-f=who] option[value=dad]', o => o.textContent);
+    if(lang === 'tc' || lang === 'sc') ok(!dotted.length && !/[A-Za-z]/.test(opts.join('')), g + ' ' + lang + '：選單只有中文', dotted.slice(0, 3));
+    else ok(dad.endsWith(lang === 'es' ? ' · ' + (g === 'ba' ? 'Papá' : 'papá') : ' · Dad'), g + ' ' + lang + '：選單翻譯是' + (lang === 'es' ? '西文' : '英文'), dad);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const tops = await page.$$eval('.bblk select', e => e.map(x => Math.round(x.getBoundingClientRect().top)));
+    ok(tops.length === 3 && new Set(tops).size === 1 && await noOverflow(page), g + ' ' + lang + '：電腦版三個選單同一排', tops);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const m = await page.$$eval('.bblk select', e => e.map(x => Math.round(x.getBoundingClientRect().top)));
+    ok(new Set(m).size === 3 && await noOverflow(page), g + ' ' + lang + '：手機版直排', m);
+    ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
+
   console.log('\n[L2] 積木組句（被：選動作、物品、誰）');
   { const { page, errors, ctx } = await open(browser, { seedOpt: {}, q: '?dev=ba,bei', hash: '#/game/bei/content' });
     await page.waitForSelector('#babCard'); await page.click('[data-act=babedit]'); await page.waitForSelector('#babName');

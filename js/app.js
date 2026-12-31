@@ -910,26 +910,28 @@ function babBlkHtml(E){
   }
   const b = blkSel(E, d), dr = E.dr, lock = S.a.plan.active ? '' : ' 🔒', sc = baSimp();
   const zh = tk => { const a = String(tk).split('|'); return sc ? (a[1] || a[0]) : a[0]; };
-  const lab = (tk, es) => zh(tk) + ' · ' + es;
+  const ui = I18N.getLang(), tr = (es, en) => ui === 'es' ? es : ui === 'en' ? en : '';   // 中文介面選單只顯示中文
+  const lab = (tk, es, en) => { const x = tr(es, en); return zh(tk) + (x ? ' · ' + x : ''); };
+  const noArt = t => String(t).replace(/^(el|la|los|las|the) /i, '');
   const opt = (v, cur, text) => '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + esc(text) + '</option>';
   const r = blkCompose(d, b);
   const mine = dr.custom.map((c, i) => ({ c, i })).filter(x => x.c.bl);
-  const whoLab = w => zh(w.tk) + (w.k === 'tchm' ? ' ♂' : w.k === 'tchf' ? ' ♀' : '') + ' · ' + (w.es || 'Yo');
+  const whoLab = w => { const x = tr(w.es || 'Yo', w.en); return zh(w.tk) + (w.k === 'tchm' ? ' ♂' : w.k === 'tchf' ? ' ♀' : '') + (x ? ' · ' + x : ''); };
   let h;
   if(E.g === 'bei'){
     const vbs = d.ev.map(e => e.vb).filter((v, i, a) => a.indexOf(v) === i);
     h = '<p class="hint">' + esc(T('baBlkHintBei')) + '</p>' +
-      '<div class="field"><label>' + esc(T('baBlkVb')) + '</label><select data-sel="babblk" data-f="vb">' + vbs.map(v => opt(v, b.vb, zh(v))).join('') + '</select></div>' +
-      '<div class="field"><label>' + esc(T('baBlkOb')) + '</label><select data-sel="babblk" data-f="ev">' + d.ev.filter(e => e.vb === b.vb).map(e => opt(e.k, b.ev, lab(e.tk, e.es))).join('') + '</select></div>' +
-      '<div class="field"><label>' + esc(T('baBlkWho')) + '</label><select data-sel="babblk" data-f="who"' + (d.ev.find(e => e.k === b.ev).nw ? ' disabled' : '') + '>' + opt('', b.who, T('baBlkNone')) + d.who.map(w => opt(w.k, b.who, whoLab(w))).join('') + '</select></div>';
+      '<div class="bblk"><div class="field"><label>' + esc(T('baBlkVb')) + '</label><select data-sel="babblk" data-f="vb">' + vbs.map(v => opt(v, b.vb, zh(v))).join('') + '</select></div>' +
+      '<div class="field"><label>' + esc(T('baBlkOb')) + '</label><select data-sel="babblk" data-f="ev">' + d.ev.filter(e => e.vb === b.vb).map(e => opt(e.k, b.ev, lab(e.tk, e.es, e.en))).join('') + '</select></div>' +
+      '<div class="field"><label>' + esc(T('baBlkWho')) + '</label><select data-sel="babblk" data-f="who"' + (d.ev.find(e => e.k === b.ev).nw ? ' disabled' : '') + '>' + opt('', b.who, T('baBlkNone')) + d.who.map(w => opt(w.k, b.who, whoLab(w))).join('') + '</select></div></div>';
   }else{
   const ob = d.ob.find(x => x.k === b.ob);
   h = '<p class="hint">' + esc(T('baBlkHint')) + '</p>' +
-    '<div class="field"><label>' + esc(T('baBlkWho')) + '</label><select data-sel="babblk" data-f="who">' + d.who.map(w => opt(w.k, b.who, whoLab(w))).join('') + '</select></div>' +
-    '<div class="field"><label>' + esc(T('baBlkOb')) + '</label><select data-sel="babblk" data-f="ob">' + d.ob.map(o => opt(o.k, b.ob, lab(o.tk, o.es.replace(/^(el|la|los|las) /, '')))).join('') + '</select></div>' +
-    '<div class="field"><label>' + esc(T('baBlkPl')) + '</label><select data-sel="babblk" data-f="pl">' + d.pl.filter(p => ob.to[p.k]).map(p => { const pp = p.v ? p.v[ob.to[p.k] === 'stick' ? 'stick' : 'hang'] : p; return opt(p.k, b.pl, lab(pp.tk, pp.es)); }).join('') + '</select></div>';
+    '<div class="bblk"><div class="field"><label>' + esc(T('baBlkWho')) + '</label><select data-sel="babblk" data-f="who">' + d.who.map(w => opt(w.k, b.who, whoLab(w))).join('') + '</select></div>' +
+    '<div class="field"><label>' + esc(T('baBlkOb')) + '</label><select data-sel="babblk" data-f="ob">' + d.ob.map(o => opt(o.k, b.ob, lab(o.tk, noArt(o.es), noArt(o.en)))).join('') + '</select></div>' +
+    '<div class="field"><label>' + esc(T('baBlkPl')) + '</label><select data-sel="babblk" data-f="pl">' + d.pl.filter(p => ob.to[p.k]).map(p => { const pp = p.v ? p.v[ob.to[p.k] === 'stick' ? 'stick' : 'hang'] : p; return opt(p.k, b.pl, lab(pp.tk, pp.es, pp.en)); }).join('') + '</select></div></div>';
   }
-  if(r) h += '<div class="bcard"><div class="bsent"><b>' + esc(r.tk.map(zh).join('')) + '</b></div><div class="bes">' + esc(r.es) + '<br>' + esc(r.en) + '</div></div>';
+  if(r) h += '<div class="bcard"><div class="bsent"><b>' + esc(r.tk.map(zh).join('')) + '</b></div><div class="bes"><small class="mut">' + esc(T('baBlkTr')) + '</small><br>' + esc(r.es) + '<br>' + esc(r.en) + '</div></div>';
   h += '<div class="row"><button class="pill fill sm" data-act="babblkadd">＋ ' + esc(T('baBlkAdd')) + lock + '</button><button class="pill sm" data-act="babblkrand">' + esc(T('baBlkRand')) + '</button></div>';
   if(mine.length) h += '<p class="hint">' + esc(T('baBlkMine', { n: mine.length })) + '</p>' + mine.map(x =>
     '<div class="brow on static"><span class="bt"><b>' + esc(x.c.tk.map(t => sc ? t.sc : t.tc).join('')) + '</b><small>' + esc(x.c.es) + '</small></span><span class="bl">🧱</span><button class="x" data-act="babcdel" data-k="' + x.i + '" aria-label="' + esc(T('del')) + '">✕</button></div>').join('');

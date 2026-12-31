@@ -238,6 +238,7 @@ const D = {
   baBlkWho: ["誰", "谁", "Quién", "Who"],
   baBlkOb: ["物品", "物品", "Objeto", "Object"],
   baBlkPl: ["放到哪裡", "放到哪里", "Dónde", "Where"],
+  baBlkTr: ["學生看到的翻譯", "学生看到的翻译", "Traducción que ven los estudiantes", "Translation students see"],
   baBlkAdd: ["加進句庫", "加进句库", "Añadir al banco", "Add to bank"],
   baBlkRand: ["隨機一句", "随机一句", "Al azar", "Random"],
   baBlkMine: ["這個句庫的積木句子：{n} 句", "这个句库的积木句子：{n} 句", "Frases de bloques en este banco: {n}", "Block sentences in this bank: {n}"],
