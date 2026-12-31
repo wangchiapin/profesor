@@ -220,15 +220,15 @@ function usageOf(g){
 // 首頁的小工具（只是入口，開新分頁到各工具原本的網頁）。group＝卡片上的分類；開關在分享區後台「老師管理中心遊戲開關」（center-tool-<id>），關閉時其他老師看到「即將開放」、管理者照常能開
 const TOOL_BASE = 'https://wangchiapin.github.io/';
 const TOOLS = [
-  { id: 'gram', group: 'toolPrep', url: TOOL_BASE + 'Generador-de-ejercicios/' },
-  { id: 'pinyin', group: 'toolPrep', url: TOOL_BASE + 'messagewithpinyin/' },
-  { id: 'lookup', group: 'toolClass', url: TOOL_BASE + 'Generador-de-ejercicios/classroom-lookup.html' },
-  { id: 'story', group: 'toolClass', url: TOOL_BASE + 'crea-tu-historia/' },
-  { id: 'bubble', group: 'toolClass', url: TOOL_BASE + 'bubble/' }
+  { id: 'gram', group: 'toolPrep', url: TOOL_BASE + 'Generador-de-ejercicios/', icon: TOOL_BASE + 'Generador-de-ejercicios/icon.png' },
+  { id: 'pinyin', group: 'toolPrep', url: TOOL_BASE + 'messagewithpinyin/', icon: TOOL_BASE + 'messagewithpinyin/icon.png' },
+  { id: 'lookup', group: 'toolClass', url: TOOL_BASE + 'Generador-de-ejercicios/classroom-lookup.html', icon: TOOL_BASE + 'Generador-de-ejercicios/classroom-lookup-icon.png' },
+  { id: 'story', group: 'toolClass', url: TOOL_BASE + 'crea-tu-historia/', icon: TOOL_BASE + 'crea-tu-historia/icon.png' },
+  { id: 'bubble', group: 'toolClass', url: TOOL_BASE + 'bubble/', icon: TOOL_BASE + 'bubble/icon.png' }
 ];
 function toolTileHtml(t){
   const off = gameMaint('tool-' + t.id), soon = off && !S.a.admin;
-  return '<div class="tile tool' + (soon ? ' faded' : '') + '" data-tool="' + t.id + '"><span class="tag">' + esc(T(t.group)) + '</span><b>' + esc(T('tool_' + t.id)) + '</b><small>' + esc(T('toolDesc_' + t.id)) + '</small>' +
+  return '<div class="tile tool' + (soon ? ' faded' : '') + '" data-tool="' + t.id + '"><img class="gicon" src="' + esc(t.icon) + '" alt="" width="44" height="44"><span class="tag">' + esc(T(t.group)) + '</span><b>' + esc(T('tool_' + t.id)) + '</b><small>' + esc(T('toolDesc_' + t.id)) + '</small>' +
     '<div class="act">' + (soon ? '<span class="badge">' + esc(T('toolSoon')) + '</span>'
       : '<a class="pill fill sm" href="' + t.url + '" target="_blank" rel="noopener">' + esc(T('toolOpen')) + '</a>' + (off ? '<small>' + esc(T('toolOwnerOnly')) + '</small>' : '')) + '</div></div>';
 }

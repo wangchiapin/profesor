@@ -357,7 +357,7 @@ details.hsec[open]>summary{margin-bottom:8px}
 @media screen and (min-width:900px){
   #app{max-width:none;padding-left:28px;padding-right:28px}
   .gicon{display:block;flex:none;border-radius:10px}
-  .gametiles .gicon{margin-bottom:4px}
+  .gametiles .gicon,.tooltiles .gicon{margin-bottom:4px}
   .gshell{display:grid;grid-template-columns:220px minmax(0,1fr);gap:0 28px;align-items:start}
   .gmain{min-width:0}
   .gshell>.gsw{flex-direction:column;gap:4px;overflow:visible;border:0;margin:6px 0 0;padding:0}

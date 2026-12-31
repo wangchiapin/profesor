@@ -1336,6 +1336,8 @@ server.listen(0, 'localhost', async () => {
     await page.setViewportSize({ width: 1536, height: 800 });
     await page.click('.backhome'); await page.waitForSelector('#homeGames');
     ok((await page.$$('#homeGames img.gicon')).length === 7, '首頁七張遊戲卡片都有縮圖');
+    const ti = await page.$$eval('#homeTools img.gicon', is => is.map(i => i.getAttribute('src')));
+    ok(ti.length === 5 && new Set(ti).size === 5 && ti.every(x => /icon\.png$/.test(x)), '五張小工具卡片各有自己的縮圖（7-99）', ti);
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
 
   console.log('\n[比比看主題] 自訂設定選水果、動物（7-97）');
