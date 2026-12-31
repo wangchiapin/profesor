@@ -581,8 +581,8 @@ server.listen(0, 'localhost', async () => {
     ok((await page.$$eval('#correCard .setrow .pill', e => e.map(x => x.textContent.trim()))).join('|') === '編輯|試玩|刪除', '句庫列只剩：編輯、試玩、刪除');
     for (const w of [1280, 390]) {
       await page.setViewportSize({ width: w, height: 900 });
-      const b = await page.$eval('#correCard .setrow', row => { const r = x => x.getBoundingClientRect(); const n = r(row.firstElementChild), p = [...row.querySelectorAll('.pill')].map(r); return { right: Math.round(r(row).right - p[p.length - 1].right), side: p[0].left >= n.right && p.every(x => Math.abs(x.top - p[0].top) < 1) }; });
-      ok(b.side && b.right <= 2, w + 'px：句庫列按鈕在名稱右側靠右', b);
+      const b = await page.$eval('#correCard .setrow', row => { const r = x => x.getBoundingClientRect(); const n = r(row.firstElementChild), p = [...row.querySelectorAll('.pill')].map(r); return { below: p[0].top >= n.bottom && p.every(x => Math.abs(x.top - p[0].top) < 1), right: Math.round(r(row).right - p[p.length - 1].right), side: p[0].left >= n.right && p.every(x => Math.abs(x.top - p[0].top) < 1) }; });
+      ok((w >= 900 ? b.below : b.side && b.right <= 2), w + 'px：句庫按鈕（電腦卡片在名稱下方／手機在右側）', b);
       if(process.argv[2]) await page.screenshot({ path: require('path').join(process.argv[2], 'corre_list_' + w + '.png'), fullPage: true });
     }
     await page.setViewportSize({ width: 1280, height: 900 });
@@ -1320,6 +1320,22 @@ server.listen(0, 'localhost', async () => {
     await page.click('[data-act=tab][data-tab=err]'); await page.waitForSelector('.bar');
     const tx = await text(page);
     ok(tx.includes('大小：大') && tx.includes('同種水果：價錢：便宜') && !/\b(size|ip|sweet)\b/.test(tx), '成績頁的常錯統計顯示中文，不是英文代號', tx.slice(0, 600));
+    ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
+
+  console.log('\n[版面] 電腦版全寬、左側遊戲選單、縮圖（7-98）');
+  { const { page, errors, ctx } = await open(browser, { ls: { profesorLang: 'tc' }, hash: '#/game/bbk/content' });
+    await page.setViewportSize({ width: 1536, height: 800 }); await page.waitForSelector('.gsw');
+    const m = () => page.evaluate(() => { const r = e => document.querySelector(e).getBoundingClientRect(); return { app: Math.round(r('#app').width), side: r('.gsw').right <= r('.gmain').left, icons: [...document.querySelectorAll('.gsw img.gicon')].map(i => ({ src: i.getAttribute('src'), on: i.getBoundingClientRect().width > 0 })) }; });
+    const d = await m();
+    ok(d.app >= 1500 && d.side, '電腦版：用滿寬度、遊戲選單在左邊', d);
+    ok(d.icons.length === 7 && d.icons.every(i => i.on && /\/icon\.png$/.test(i.src)) && new Set(d.icons.map(i => i.src)).size === 7, '七款遊戲各有自己的縮圖', d.icons);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const p = await m();
+    ok(!p.side && p.icons.every(i => !i.on), '手機版：選單在上面、不顯示縮圖', p);
+    ok(await noOverflow(page), '手機版沒有橫向捲動');
+    await page.setViewportSize({ width: 1536, height: 800 });
+    await page.click('.backhome'); await page.waitForSelector('#homeGames');
+    ok((await page.$$('#homeGames img.gicon')).length === 7, '首頁七張遊戲卡片都有縮圖');
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
 
   console.log('\n[比比看主題] 自訂設定選水果、動物（7-97）');

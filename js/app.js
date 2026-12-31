@@ -252,7 +252,7 @@ function homeHtml(){
   // 維修中的遊戲：卡片照常顯示（版面不變），變淡色；點下去只顯示「維修中」（管理者和 ?dev= 仍可照常使用）
   const games = '<div class="card" id="homeGames"><h3>' + esc(T('gamesTitle')) + '</h3><div class="tiles gametiles">' + GAME_IDS.map(g => {
     const m = !gameOpen(g);
-    return '<div class="tile grow' + (m ? ' faded' : '') + '"' + (m ? ' data-act="maintclick"' : '') + '><div class="ginfo"><b>' + (m ? '🔧 ' : '') + esc(T(GAME_KEY[g])) + '</b><small>' + esc(T(GAME_DESC[g])) + '</small>' +
+    return '<div class="tile grow' + (m ? ' faded' : '') + '"' + (m ? ' data-act="maintclick"' : '') + '>' + gameIcon(g) + '<div class="ginfo"><b>' + (m ? '🔧 ' : '') + esc(T(GAME_KEY[g])) + '</b><small>' + esc(T(GAME_DESC[g])) + '</small>' +
       usageOf(g).split('　·　').filter(Boolean).map(u => '<small class="mut">' + esc(u) + '</small>').join('') + '</div>' +
       (!m && gameMaint(g) ? '<span class="badge">🔧 ' + esc(T('maintAdminBadge')) + '</span>' : '') +
       '<div class="row act">' +
@@ -473,7 +473,7 @@ function classHtml(){
     '<p class="hint">' + esc(T('boardHint')) + '</p>' +
     (S.msg ? '<div class="err">' + esc(S.msg) + '</div>' : '') + '</div>';
   h += '<div class="card" id="shortCard"><h3>' + esc(T('classShortcuts')) + '</h3><p class="hint">' + esc(T('classShortcutsHint')) + '</p>' +
-    GAME_IDS.map(g => '<div class="grow' + (gameOpen(g) ? '' : ' faded') + '"><div class="ginfo"><b>' + (gameOpen(g) ? '' : '🔧 ') + esc(T(GAME_KEY[g])) + '</b></div><div class="row" style="margin:0">' +
+    GAME_IDS.map(g => '<div class="grow' + (gameOpen(g) ? '' : ' faded') + '">' + gameIcon(g) + '<div class="ginfo"><b>' + (gameOpen(g) ? '' : '🔧 ') + esc(T(GAME_KEY[g])) + '</b></div><div class="row" style="margin:0">' +
       '<button class="pill sm" data-act="togame" data-g="' + g + '" data-t="links" data-slot="' + esc(String(S.cur)) + '">' + esc(T('gtLinks')) + '</button>' +
       '<button class="pill sm" data-act="togame" data-g="' + g + '" data-t="scores" data-slot="' + esc(String(S.cur)) + '">' + esc(T('gtScores')) + '</button></div></div>').join('') + '</div>';
   return h;
@@ -1024,10 +1024,17 @@ function gameScoresHtml(){
   if(S.g === 'corre') ensurePacks();   // 成績冊的題包名稱要用
   return '<div class="card" id="bookCard">' + classPickHtml() + (clsC() ? bookHtml() : '') + '</div>';
 }
+// 遊戲縮圖：直接用各遊戲自己的圖示（只在電腦版顯示）
+function gameIcon(g){ return '<img class="gicon" src="' + esc(DATA.GAME_URL[g] + 'icon.png') + '" alt="" width="44" height="44">'; }
 function gameHtml(){
   const g = S.g;
   ensureCls();
-  let h = '<div class="ctabs gsw">' + GAME_IDS.map(x => '<button class="pill ' + (g === x ? 'on' : '') + '" data-act="togame" data-g="' + x + '" data-t="' + S.gt + '">' + esc(T(GAME_KEY[x])) + '</button>').join('') + '</div>';
+  let h = '<div class="ctabs gsw">' + GAME_IDS.map(x => '<button class="pill ' + (g === x ? 'on' : '') + '" data-act="togame" data-g="' + x + '" data-t="' + S.gt + '">' + gameIcon(x) + esc(T(GAME_KEY[x])) + '</button>').join('') + '</div>';
+  // 電腦版：遊戲選單直排在左邊、內容在右邊；手機版照原本上下排
+  return '<div class="gshell">' + h + '<div class="gmain">' + gameBodyHtml(g) + '</div></div>';
+}
+function gameBodyHtml(g){
+  let h = '';
   if(!gameOpen(g)) return h + maintBox();
   if(gameMaint(g)) h += maintAdminBox();
   h += '<div class="gtabs">' + [['content', GT_CONTENT[g]]].concat(g === 'dragon' ? [['ranges', 'gtRangesDragon']] : []).concat([['links', GT_LABEL.links], ['scores', GT_LABEL.scores]]).concat(SHEETS_ON ? [['sheet', GT_LABEL.sheet]] : []).concat([['help', GT_LABEL.help]]).map(t =>

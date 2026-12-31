@@ -123,8 +123,8 @@ server.listen(0, 'localhost', async () => {
     ok((await text(page, '#dragonCard .setrow')).includes('6 個詞／上限 40 個詞'), '清單顯示現有詞數和上限', await text(page, '#dragonCard .setrow'));
     for (const w of [1280, 390]) {
       await page.setViewportSize({ width: w, height: 900 });
-      const b = await page.$eval('#dragonCard .setrow', row => { const r = x => x.getBoundingClientRect(); const n = r(row.firstElementChild), p = [...row.querySelectorAll('.pill')].map(r); return { right: Math.round(r(row).right - p[1].right), side: p[0].left >= n.right && p[0].top < n.bottom && Math.abs(p[0].top - p[1].top) < 1 }; });
-      ok(b.side && b.right <= 2, w + 'px：編輯、刪除在名稱右側靠右', b);
+      const b = await page.$eval('#dragonCard .setrow', row => { const r = x => x.getBoundingClientRect(); const n = r(row.firstElementChild), p = [...row.querySelectorAll('.pill')].map(r); return { below: p[0].top >= n.bottom && p.every(x => Math.abs(x.top - p[0].top) < 1), right: Math.round(r(row).right - p[1].right), side: p[0].left >= n.right && p[0].top < n.bottom && Math.abs(p[0].top - p[1].top) < 1 }; });
+      ok((w >= 900 ? b.below : b.side && b.right <= 2), w + 'px：編輯、刪除（電腦卡片在名稱下方／手機在右側）', b);
       await shot(page, 'dglist_' + w);
     }
     // 詞太少
@@ -156,8 +156,8 @@ server.listen(0, 'localhost', async () => {
     await page.click('[data-act=dssave]'); await page.waitForSelector('[data-act=dsplay]');
     for (const w of [1280, 390]) {
       await page.setViewportSize({ width: w, height: 900 });
-      const b = await page.$eval('#dragonSets .setrow', row => { const r = x => x.getBoundingClientRect(); const n = r(row.firstElementChild), p = [...row.querySelectorAll('.pill')].map(r); return { n: p.length, right: Math.round(r(row).right - p[p.length - 1].right), side: p[0].left >= n.right && p.every(x => Math.abs(x.top - p[0].top) < 1 && Math.abs(x.height - p[0].height) < 1) }; });
-      ok(b.n === 3 && b.side && b.right <= 2, w + 'px：範圍的編輯、試玩、刪除在名稱右側靠右', b);
+      const b = await page.$eval('#dragonSets .setrow', row => { const r = x => x.getBoundingClientRect(); const n = r(row.firstElementChild), p = [...row.querySelectorAll('.pill')].map(r); return { below: p[0].top >= n.bottom && p.every(x => Math.abs(x.top - p[0].top) < 1), n: p.length, right: Math.round(r(row).right - p[p.length - 1].right), side: p[0].left >= n.right && p.every(x => Math.abs(x.top - p[0].top) < 1 && Math.abs(x.height - p[0].height) < 1) }; });
+      ok(b.n === 3 && (w >= 900 ? b.below : b.side && b.right <= 2), w + 'px：範圍的編輯、試玩、刪除（電腦卡片在名稱下方／手機在右側）', b);
       await shot(page, 'ranges_list_' + w);
     }
     ok(await noOverflow(page), '手機寬度沒有橫向捲動');
