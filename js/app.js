@@ -516,6 +516,8 @@ function bbkEditorHtml(){
   h += '<div class="row"><button class="pill fill sm" data-act="bbksave" ' + (BBK.valid(dr) ? '' : 'disabled') + '>' + esc(T('save')) + '</button><button class="pill sm" data-act="bbkcancel">' + esc(T('cancel')) + '</button></div></div>';
   return h;
 }
+// 清單下一個虛線空格（跟跑吧一樣）：左邊「句庫 N」，下面建立按鈕
+const emptySlot = (label, n, act, text, attrs) => '<div class="slot empty"><span class="mut">' + esc(T(label, { n })) + '</span><button class="pill fill sm" data-act="' + act + '"' + (attrs || '') + '>＋ ' + esc(T(text)) + '</button></div>';
 function bbkCardHtml(){
   const A = S.a, max = DATA.bbkMax(A.plan), E = S.bbkEdit;
   let h = '<div class="card" id="bbkCard">' + phHead(T('bbkSetsTitle'), A.bbkReady ? T('bbkQuota', { n: A.bbk.length, max }) : '');
@@ -529,7 +531,7 @@ function bbkCardHtml(){
       '<button class="pill sm" data-act="bbkdel" data-k="' + i + '">' + esc(T('del')) + '</button></div></div>';
   });
   {
-    if(A.bbk.length < max) h += '<div class="row"><button class="pill fill sm" data-act="bbknew">＋ ' + esc(T('bbkNew')) + '</button></div>';
+    if(A.bbk.length < max) h += emptySlot('setSlotN', A.bbk.length + 1, 'bbknew', 'bbkNew');
     else h += (A.plan.active ? '' : '<div class="row">' + lockBtn(T('bbkNew')) + '</div>') + '<div class="notice">' + esc(T(A.plan.active ? 'bbkFullPro' : 'bbkFullFree')) + (A.plan.active ? '' : ' <a href="' + DATA.PORTAL_URL + '" target="_blank" rel="noopener">' + esc(T('subscribe')) + '</a>') + '</div>';
   }
   if(S.bbkMsg && !E) h += '<div class="err">' + esc(S.bbkMsg) + '</div>';
@@ -592,7 +594,7 @@ function colCardHtml(){
       '<button class="pill sm" data-act="coldel" data-k="' + i + '">' + esc(T('del')) + '</button></div></div>';
   });
   {
-    if(A.configs.length < max) h += '<div class="row"><button class="pill fill sm" data-act="colnew">＋ ' + esc(T('colNew')) + '</button></div>';
+    if(A.configs.length < max) h += emptySlot('setSlotN', A.configs.length + 1, 'colnew', 'colNew');
     else h += (A.plan.active ? '' : '<div class="row">' + lockBtn(T('colNew')) + '</div>') + '<div class="notice">' + esc(T(A.plan.active ? 'bbkFullPro' : 'bbkFullFree')) + (A.plan.active ? '' : ' <a href="' + DATA.PORTAL_URL + '" target="_blank" rel="noopener">' + esc(T('subscribe')) + '</a>') + '</div>';
   }
   if(S.colMsg && !E) h += '<div class="err">' + esc(S.colMsg) + '</div>';
@@ -669,7 +671,7 @@ function dragonCardHtml(){
     h += '<div class="setrow"><div><b>★ ' + esc(t.name) + '</b><small>' + esc(T('dragonWordCount', { n: t.words.length, max: DR.MAX_W })) + '</small></div><div class="row">' +
       '<button class="pill sm" data-act="dgedit" data-k="' + i + '">' + esc(T('edit')) + '</button><button class="pill sm" data-act="dgdel" data-k="' + i + '">' + esc(T('del')) + '</button></div></div>';
   });
-  if(D.themes.length < DR.MAX_T) h += '<div class="row"><button class="pill fill sm" data-act="dgnew">＋ ' + esc(T('dragonThemeNew')) + '</button></div>';
+  if(D.themes.length < DR.MAX_T) h += emptySlot('wordSlotN', D.themes.length + 1, 'dgnew', 'dragonThemeNew');
   else h += quotaNote(P.active ? 'dragonThemeFull' : 'dragonThemeFullFree', DR.MAX_T, P.active);
   if(S.dragonMsg) h += '<div class="err">' + esc(S.dragonMsg) + '</div>';
   return h + '</div>';
@@ -689,7 +691,7 @@ function dragonRangesHtml(){
     if(SE && SE.i === i) h += dragonSetEditorHtml();
   });
   if(SE && SE.i < 0) h += dragonSetEditorHtml();
-  else if(D.sets.length < DR.MAX_SETS) h += '<div class="row"><button class="pill fill sm" data-act="dsnew">＋ ' + esc(T('dragonSetNew')) + '</button></div>';
+  else if(D.sets.length < DR.MAX_SETS) h += emptySlot('rangeSlotN', D.sets.length + 1, 'dsnew', 'dragonSetNew');
   else h += quotaNote(P.active ? 'bbkFullPro' : 'bbkFullFree', DR.MAX_SETS, P.active);
   if(S.dragonMsg && !SE) h += '<div class="err">' + esc(S.dragonMsg) + '</div>';
   return h + '<p class="hint">' + esc(T('dragonPracticeHint')) + '</p></div>';
@@ -747,7 +749,7 @@ function rayoCardHtml(){
     h += '<div class="setrow"><div><b>' + esc(b.name) + '</b><small>' + esc(RY.summary(b)) + '</small></div><div class="row">' +
       '<button class="pill sm" data-act="ryedit" data-k="' + i + '">' + esc(T('edit')) + '</button><button class="pill sm" data-act="rydel" data-k="' + i + '">' + esc(T('del')) + '</button></div></div>';
   });
-  if(A.rayo.banks.length < max) h += '<div class="row"><button class="pill fill sm" data-act="rynew">＋ ' + esc(T('rayoNew')) + '</button></div>';
+  if(A.rayo.banks.length < max) h += emptySlot('wordSlotN', A.rayo.banks.length + 1, 'rynew', 'rayoNew');
   else h += '<div class="notice">' + esc(T(P.active ? 'rayoFullPro' : 'rayoFullFree', { n: max })) + (P.active ? '' : ' <a href="' + DATA.PORTAL_URL + '" target="_blank" rel="noopener">' + esc(T('subscribe')) + '</a>') + '</div>';
   if(S.rayoMsg) h += '<div class="err">' + esc(S.rayoMsg) + '</div>';
   return h + '</div>';
@@ -966,7 +968,7 @@ function baBankCardHtml(g){
   }
   if(list.length < max){
     let free = 0; while(list.some(x => x.slot === free)) free++;
-    h += '<div class="row"><button class="pill fill sm" data-act="babedit" data-k="' + free + '">＋ ' + esc(T('baNew')) + '</button></div>';
+    h += emptySlot('baSlotN', free + 1, 'babedit', 'baNew', ' data-k="' + free + '"');
   }else{
     h += (P.active ? '' : '<div class="row">' + lockBtn(T('baNew')) + '</div>') + '<div class="notice">' + esc(T(P.active ? 'baFullPro' : 'baFullFree')) + (P.active ? '' : ' <a href="' + DATA.PORTAL_URL + '" target="_blank" rel="noopener">' + esc(T('subscribe')) + '</a>') + '</div>';
   }

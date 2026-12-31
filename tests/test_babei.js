@@ -570,6 +570,17 @@ server.listen(0, 'localhost', async () => {
     await page.click('[data-act=babblkadd]'); await page.waitForTimeout(200);
     ok(!(await page.$('.brow.static')), '免費版按「加進句庫」：沒有加進去（跳建議訂閱）');
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
+  console.log('\n[S] 清單下一格虛線空格（各遊戲跟跑吧一樣）');
+  { const { page, errors, ctx } = await open(browser, { seedOpt: {}, q: '?dev=ba,bei,rayo', hash: '#/game/ba/content' });
+    await page.setViewportSize({ width: 1536, height: 850 });
+    for(const [g, card, label, act] of [['ba', '#babCard', '句庫 1', 'babedit'], ['bei', '#babCard', '句庫 1', 'babedit'], ['colores', '#colCard', '自訂設定 1', 'colnew'], ['bbk', '#bbkCard', '自訂設定 1', 'bbknew'], ['dragon', '#dragonCard', '字庫 1', 'dgnew'], ['rayo', '#rayoCard', '字庫 1', 'rynew']]){
+      await page.evaluate(h => { location.hash = h; }, '#/game/' + g + '/content');
+      const ok1 = await page.waitForSelector(card + ' .slot.empty', { timeout: 4000 }).then(() => true).catch(() => false);
+      const t = ok1 ? await text(page, card + ' .slot.empty') : '';
+      ok(ok1 && t.includes(label) && (await page.$$(card + ' .slot.empty')).length === 1 && !!(await page.$(card + ' .slot.empty [data-act=' + act + ']')) && await noOverflow(page), g + '：一個虛線空格「' + label + '」＋建立按鈕', [t, await page.evaluate(() => location.hash)]);
+    }
+    ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
+
   console.log('\n[L3] 積木組句：選單翻譯跟著介面語言、電腦版橫排');
   for(const g of ['ba', 'bei']) for(const lang of ['tc', 'sc', 'es', 'en']){
     const { page, errors, ctx } = await open(browser, { seedOpt: {}, q: '?dev=ba,bei', hash: '#/game/' + g + '/content', lang });
