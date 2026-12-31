@@ -995,6 +995,7 @@ function babEditorHtml(){
   }else if(tab === 'write'){
     h += cnt + '<p class="hint">' + esc(T('baWriteHint')) + '</p><div class="field"><textarea id="babText" rows="6" placeholder="' + esc(T('baWriteEx')) + '">' + esc(dr.text) + '</textarea></div>' +
       '<div class="row"><button class="pill sm" data-act="babgen">' + esc(T('baGen')) + '</button></div>' +
+      (dr.note ? '<p class="hint"><b>' + esc(dr.note) + '</b></p>' : '') +
       (dr.custom.length ? '<p class="hint">' + esc(T('baImgNote')) + (dr.imgLoad === 'fail' ? ' <b>' + esc(T('baImgLoadFail')) + '</b>' : '') + '</p>' : '') +
       (dr.custom.length ? '<p class="hint">' + esc(T('baReadHint')) + '</p>' + dr.custom.map(babWriteCardHtml).join('') : '');
   }else if(!sent){
@@ -1962,6 +1963,7 @@ const actions = {
   babgen(){ return run(async () => {
     const E = S.babEdit; if(!E) return;
     const g = E.g, dr = E.dr, lines = dr.text.split(/\r?\n/).map(x => x.trim()).filter(Boolean), parsed = [], errs = [], seen = new Set();
+    dr.note = '';
     lines.forEach((ln, i) => {
       const parts = ln.split(/[｜|]/).map(x => x.trim()), words = parts[0].replace(/[。．.！!？?，,\s]+$/, '').split(/[\s\u3000]+/).filter(Boolean), es = parts[1] || '', en = parts[2] || '';
       const bad = m => errs.push(T('baLine', { n: i + 1, m: T(m) }));
@@ -1971,13 +1973,35 @@ const actions = {
       if(words.some(w => Array.from(w).length > 6)) return bad('baLErrWordLen');
       if(Array.from(words.join('')).length > 25) return bad('baLErrChars');
       if(words.join('').indexOf(BA_CH(g)) < 0) return bad(g === 'bei' ? 'baLErrBei' : 'baLErrBa');
-      if(!es) return bad('baLErrEs');
       if(es.length > 200 || en.length > 200) return bad('baLErrTr');
       const key = words.join(' '); if(seen.has(key)) return; seen.add(key);
-      parsed.push({ words, key, es, en });
+      parsed.push({ words, key, es, en, i, ln: i + 1 });
     });
     if(errs.length){ S.babMsg = errs.slice(0, 3).join('　'); render(); return; }
     try{ await CORRE.ready(); await GTR.ready(); }catch(e){ console.error(e); S.babMsg = T('baGtFail'); render(); return; }
+    // 空白的西文、英文自動翻譯（用簡體去翻；一失敗就停，不一直重試）
+    const need = parsed.filter(p => !p.es || !p.en);
+    let auto = 0;
+    if(need.length){
+      S.babMsg = ''; dr.note = T('baTrWait'); render();
+      const raw = dr.text;
+      let down = false;
+      for(const p of need) for(const f of ['es', 'en']){
+        if(p[f] || down) continue;
+        try{ p[f] = String(await CORRE.translateZh(CORRE.makeTokens(p.key).simp.join(''), f)).replace(/[｜|\r\n]+/g, ' ').trim().slice(0, 200); if(p[f]) auto++; }
+        catch(e){ down = true; }
+      }
+      if(S.babEdit !== E) return;
+      dr.note = '';
+      if(dr.text !== raw){ render(); return; }   // 翻譯途中又改了文字：這次不算，再按一次
+      const miss = parsed.find(p => !p.es);
+      if(miss){   // 翻好的先寫回文字框，剩下的請老師自己寫
+        const done = new Map(parsed.map(p => [p.key, p]));
+        dr.text = lines.map(ln => { const k = ln.split(/[｜|]/)[0].replace(/[。．.！!？?，,\s]+$/, '').split(/[\s\u3000]+/).filter(Boolean).join(' '), p = done.get(k); return p && p.es ? k + '｜' + p.es + (p.en ? '｜' + p.en : '') : ln; }).join('\n');
+        S.babMsg = T('baLine', { n: miss.ln, m: T('baLErrEs') }); render(); return;
+      }
+    }
+    dr.note = auto ? T('baTrDone') : '';
     const prev = new Map(dr.custom.map(c => [c.tk.map(t => t.tc).join(' '), c]));
     dr.custom = parsed.map(p => {
       const old = prev.get(p.key);

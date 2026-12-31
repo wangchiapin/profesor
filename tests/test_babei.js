@@ -64,6 +64,7 @@ async function open(browser, { seedOpt, q = '', hash = '', lang = 'tc', user = T
   await page.route('**/*', r => {
     const u = r.request().url();
     if(u.startsWith('http://localhost')) return r.continue();
+    if(u.includes('api.mymemory.translated.net')){ if(global.TR_FAIL) return r.fulfill({ status: 500, body: '' }); const x = new URL(u).searchParams; return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ responseData: { translatedText: x.get('langpair').split('|')[1].toUpperCase() + ':' + x.get('q') } }) }); }
     if(u.includes('gstatic.com/firebasejs')) return r.fulfill({ status: 200, contentType: 'application/javascript', body: '' });
     if(u.includes('cdn.jsdelivr.net/npm/opencc-js')) return r.fulfill({ status: 200, contentType: 'application/javascript', body: LIBS.opencc });
     if(u.includes('cdn.jsdelivr.net/npm/pinyin-pro')) return r.fulfill({ status: 200, contentType: 'application/javascript', body: LIBS.pinyin });
@@ -254,8 +255,18 @@ server.listen(0, 'localhost', async () => {
     const gen = async txt => { await page.fill('#babText', txt); await page.click('[data-act=babgen]'); await page.waitForTimeout(400); return text(page, '#babCard'); };
     let t = await gen('我 放在 桌子上｜Puse en la mesa.');
     ok(t.includes('第 1 行：句子裡要有「把」'), '沒有「把」：擋住並指出第幾行', t.slice(0, 120));
+    global.TR_FAIL = true;
     t = await gen('我 把 書 放在 桌子上');
-    ok(t.includes('第 1 行：要寫西文翻譯'), '沒有西文翻譯：擋住');
+    ok(t.includes('第 1 行：自動翻譯沒有成功'), '沒有西文翻譯又翻譯失敗：提示自己寫');
+    t = await gen('我 把 書 放在 桌子上｜Puse el libro.');
+    ok((await page.$$('.bcard')).length === 1 && (await page.inputValue('#babText')).endsWith('｜Puse el libro.'), '只有英文翻不出來：照樣產生，英文留白');
+    global.TR_FAIL = false;
+    t = await gen('我 把 書 放在 桌子上\n他 把 門 關上｜Cerró la puerta.｜He closed the door.');
+    let val = await page.inputValue('#babText');
+    ok(val === '我 把 書 放在 桌子上｜ES:我把书放在桌子上｜EN:我把书放在桌子上\n他 把 門 關上｜Cerró la puerta.｜He closed the door.', '沒寫翻譯：自動翻好寫回文字框（用簡體翻）；老師寫的不動', val);
+    ok((await page.$$('.bcard')).length === 2 && t.includes('已自動翻譯') && (await page.$$eval('.bcard input.bpy', e => e.length)) > 0, '產生句子卡與拼音，提示老師檢查');
+    t = await gen('');
+    ok(!(await page.$('.bcard')) && !t.includes('已自動翻譯'), '清空重產生：卡片與翻譯提示都清掉');
     t = await gen('我 把 書 放 在 桌 子 上 好｜x');
     ok(t.includes('最多 8 個詞'), '超過 8 個詞：擋住');
     t = await gen('我 把 一二三四五六七｜x');
@@ -300,7 +311,7 @@ server.listen(0, 'localhost', async () => {
     const d = await db(page), b = Object.values(d.shared_babanks)[0];
     ok(b.ids.length === 0 && b.custom.length === 10 && b.name === '自己寫的' && b.game === 'ba', '存檔：shared_babanks 有 custom 10 句', b && b.custom && b.custom.length);
     ok(b.custom[0].tk[2] === '垃圾||lā jī|ㄌㄚ ㄐㄧ' && b.custom[0].tk[0] === '他||tā|ㄊㄚ' && b.custom[1].tk[2] === '書|书|shū|ㄕㄨ', '存的格式同遊戲：繁|簡|拼音|注音（改過的讀音只存在這一句）', b.custom[0].tk);
-    ok(b.custom[0].es === 'Puso la basura encima del banco.' && b.custom[0].en === 'He put the trash on the bank.' && b.custom[2].en === '', '翻譯：西文、英文（沒寫的英文是空字串）');
+    ok(b.custom[0].es === 'Puso la basura encima del banco.' && b.custom[0].en === 'He put the trash on the bank.' && /^EN:/.test(b.custom[2].en), '翻譯：老師寫的照存；沒寫的英文自動翻譯', b.custom[2]);
     ok((await text(page, '#babCard')).includes('10 句'), '清單顯示 10 句');
     // 再編輯
     await page.click('[data-act=babedit][data-k="0"]'); await page.waitForSelector('#babName');
