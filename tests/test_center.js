@@ -1,4 +1,4 @@
-// 老師管理中心測試（Playwright + 模擬 Firebase）。用法：node tests/test_center.js [截圖資料夾]
+// 華師工具箱測試（Playwright + 模擬 Firebase）。用法：node tests/test_center.js [截圖資料夾]
 let chromium; try{ ({ chromium } = require('playwright')); }catch(e){ ({ chromium } = require('/opt/npm-tools/node_modules/playwright')); }
 const fs = require('fs'), path = require('path'), http = require('http');
 const ROOT = path.join(__dirname, '..');
@@ -118,8 +118,8 @@ server.listen(0, 'localhost', async () => {
   console.log('\n[A] 沒登入：登入畫面、四種語言');
   { const { page, errors, ctx } = await open(browser, { user: null, ls: { profesorLang: 'tc' } });
     await page.waitForSelector('[data-act=login]');
-    ok((await text(page)).includes('老師管理中心'), '繁體標題');
-    for(const [l, w] of [['sc', '教师管理中心'], ['es', 'Centro del profesor'], ['en', 'Teacher Center'], ['tc', '老師管理中心']]){
+    ok((await text(page)).includes('華師工具箱'), '繁體標題');
+    for(const [l, w] of [['sc', '教师管理中心'], ['es', 'Kit del profe'], ['en', 'Teacher Toolkit'], ['tc', '華師工具箱']]){
       await page.click(`[data-act=lang][data-l=${l}]`); ok((await text(page)).includes(w), '切到 ' + l + '：' + w);
       if(l === 'sc') await shot(page, 'a1_login_sc');
     }
@@ -596,7 +596,7 @@ server.listen(0, 'localhost', async () => {
     ok((await page.$$eval('#ce-switch option', o => o.length)) === 5, '切換句庫：列出其他位置');
     await sub(page, 'one'); await page.waitForSelector('#ce-sent');
     ok(await page.evaluate(() => location.hash) === '#/bank/1', '網址 #/bank/1');
-    ok((await text(page, '.backhome')).includes('←'), '句庫編輯頁：標題變成「← 老師管理中心」可回首頁');
+    ok((await text(page, '.backhome')).includes('←'), '句庫編輯頁：標題變成「← 華師工具箱」可回首頁');
     ok((await ctr(page)).includes('(0 / 80)'), '訂閱：每庫 80 句');
     if(LIBS){
       await page.fill('#ce-sent', '我 不 要 一 個 蘋果');
@@ -817,7 +817,7 @@ server.listen(0, 'localhost', async () => {
   console.log('\n[N] 步驟 5-1：學習單改名、快速跳轉、建議訂閱、意見回饋、干擾字');
   { const { page, errors, ctx } = await open(browser, { ls: { profesorLang: 'tc' }, hash: '#/game/corre/content' });
     await page.waitForSelector('#correCard'); await vshot(page, 'n0a_settings_top');
-    ok((await text(page, '.backhome')).includes('← 老師管理中心') && await page.$$eval('.backhome', a => a.length) === 1, '遊戲頁標題是「← 老師管理中心」，按了回首頁');
+    ok((await text(page, '.backhome')).includes('← 華師工具箱') && await page.$$eval('.backhome', a => a.length) === 1, '遊戲頁標題是「← 華師工具箱」，按了回首頁');
     const tabs = await page.$$eval('.gtabs [data-act=gtab]', b => b.map(x => x.dataset.t + ':' + x.innerText));
     ok(tabs.join('|') === 'content:句庫|links:連結|scores:成績|sheet:學習單|help:說明'.replace('句庫', tabs[0].split(':')[1]), '遊戲頁分頁：內容｜連結｜成績｜學習單｜說明', tabs);
     ok((await page.$$eval('.gsw [data-act=togame]', b => b.map(x => x.dataset.g))).join() === 'corre,colores,bbk,dragon,ba,bei,rayo', '遊戲切換：七款（含把、被、天打雷劈）');
@@ -1297,8 +1297,8 @@ server.listen(0, 'localhost', async () => {
     await page.waitForSelector('.homeshell');
     const b4 = await page.$$eval('[data-act=lang]', b => b.map(x => x.dataset.l).join());
     ok(b4 === 'tc,sc,es,en', '預設：右上角有繁、簡、ES、EN', b4);
-    await page.click('[data-act=lang][data-l=es]'); ok((await text(page, '.brand b')) === 'Centro del profesor', '按 ES 變西班牙文');
-    await page.click('[data-act=lang][data-l=en]'); ok((await text(page, '.brand b')) === 'Teacher Center', '按 EN 變英文');
+    await page.click('[data-act=lang][data-l=es]'); ok((await text(page, '.brand b')) === 'Kit del profe', '按 ES 變西班牙文');
+    await page.click('[data-act=lang][data-l=en]'); ok((await text(page, '.brand b')) === 'Teacher Toolkit', '按 EN 變英文');
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
   { const off = { profesorAllLangs: '0', profesorLang: 'es' };   // 以前選過西文的人也要回到中文
     const { page, errors, ctx } = await open(browser, { ls: off });

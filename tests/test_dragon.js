@@ -1,4 +1,4 @@
-// 墨龍飛天（老師管理中心這一側）測試。用法：node tests/test_dragon.js [截圖資料夾]
+// 墨龍飛天（華師工具箱這一側）測試。用法：node tests/test_dragon.js [截圖資料夾]
 // 需要 opencc-js@1.4.1、pinyin-pro@3.20.0（npm i，或用 CORRE_LIBS 指到 node_modules 所在資料夾）；遊戲網頁在旁邊的 el-dragon-de-tinta 資料夾（DRAGON_DIR 可指定）。
 let chromium; try{ ({ chromium } = require('playwright')); }catch(e){ ({ chromium } = require('/opt/npm-tools/node_modules/playwright')); }
 const fs = require('fs'), path = require('path'), http = require('http');

@@ -1,11 +1,11 @@
-// 天打雷劈：老師管理中心這一側的資料整理（自訂字庫草稿、讀音檢查、成績簿）。不碰 Firebase（在 data.js）。
+// 天打雷劈：華師工具箱這一側的資料整理（自訂字庫草稿、讀音檢查、成績簿）。不碰 Firebase（在 data.js）。
 // 遊戲本身在 cuidado-con-el-rayo：內建字庫 data/words.json（1384 個單字，每字 {c 繁體, lv 等級, r 讀音代碼[], s 簡體}）。
 // 讀音代碼＝數字聲調拼音（wo3、ma5、nv3）。讀音一律照 GoodTeacher：內建字用遊戲內建的，內建以外的字由老師自己輸入，不自動猜。
 (function(){
 'use strict';
 const T = (k, p) => I18N.t(k, p);
 
-// 開關：由老師管理中心的「遊戲開關」決定（app.js 的 gameOpen）；沒有 app 時視為開放。
+// 開關：由華師工具箱的「遊戲開關」決定（app.js 的 gameOpen）；沒有 app 時視為開放。
 const ready = () => typeof window.GAME_OPEN === 'function' ? window.GAME_OPEN('rayo') : true;
 
 const LEVELS = ['N1', 'N2', 'L1', 'L2', 'L3', 'L4', 'L5'];

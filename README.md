@@ -1,4 +1,4 @@
-# 老師管理中心 Centro del profesor
+# 華師工具箱 Kit del profe
 
 > 跑吧！漢字・色數消消樂・比比看・墨龍飛天・把・被・天打雷劈 各遊戲共用的老師端（把／被／天打雷劈預設維修中，由管理者在分享區開關，見下方「把／被」「天打雷劈」）：登入、班級、各遊戲的題庫／連結／成績／學習單／說明
 
@@ -82,13 +82,13 @@
 - 學習單在各遊戲頁的「學習單」分頁。
 - 遊戲頁用分頁取代原本很長的單頁，分頁列捲動時黏在上方。
 - 沒訂閱的老師按到訂閱功能（建立班級、第 2～5 個句庫、超過額度的範圍／設定組、自訂顏色與數字、學習單、干擾字），會跳出「建議訂閱」視窗，連到入口網站。
-- 右上角「💬 意見回饋」：類型（建議／問題／其他）＋內容，連同老師 email、介面語言、所在頁面存進 `center_feedback`。Ben 在 stats 頁「訂閱 → 👩‍🏫 老師管理中心回饋」看、標記已處理、刪除、匯出 CSV。規則已含在 game-kit 的 `subscription-48d3c.rules.txt`。
+- 右上角「💬 意見回饋」：類型（建議／問題／其他）＋內容，連同老師 email、介面語言、所在頁面存進 `center_feedback`。Ben 在 stats 頁「訂閱 → 👩‍🏫 華師工具箱回饋」看、標記已處理、刪除、匯出 CSV。規則已含在 game-kit 的 `subscription-48d3c.rules.txt`。
 - 跑吧句庫：每一句可以選填「干擾字」（訂閱功能，最多 5 個、每個 1～4 字），存成 `sentences[].decoy`（繁）和 `decoySimp`（自動轉簡）。既有規則不檢查句子內的欄位，所以不用改句庫規則。遊戲讀取干擾字在步驟 5-2 做。
   - 注意：舊的 `corre/teacher/` 頁存檔時會把干擾字拿掉；步驟 5-2 會把它改成自動跳到中心。
 
 ## 公開句庫與題包（步驟 7）
 
-- 跑吧！漢字網站（`corre/bank/`）有 `A1.json`、`A2.json`、`B1.json`（每個等級一個檔）和 `packs.json`（題包規則）。老師中心用 `js/pubbank.js` 直接讀這些靜態檔，不用 Firebase。
+- 跑吧！漢字網站（`corre/bank/`）有 `A1.json`、`A2.json`、`B1.json`（每個等級一個檔）和 `packs.json`（題包規則）。華師工具箱用 `js/pubbank.js` 直接讀這些靜態檔，不用 Firebase。
 - **免費版：A1、A2；訂閱版：再加 B1 和主題包。只擋入口**（連結產生器、挑句子的畫面）：免費版選 B1／題包會跳「建議訂閱」，選項維持原樣。檔案本身是公開的。
 - 班級頁的跑吧連結「題目來源」：公開句庫 A1／A2／B1、主題包（可再限定等級）、我的句庫。
 - 「遊戲設定」頁的「公開句庫連結」：選等級或題包 → 複製連結、QR code、試玩（不收成績，不進公開排行榜）。
@@ -97,7 +97,7 @@
 
 ## 墨龍飛天：主題、練習範圍、班級連結（2026-10-21 已開放）
 
-- 狀態開關：只有老師管理中心這一個（`portalStatus/center-dragon`），遊戲裡的 `RELEASE`、`?dev=1` 已刪除。
+- 狀態開關：只有華師工具箱這一個（`portalStatus/center-dragon`），遊戲裡的 `RELEASE`、`?dev=1` 已刪除。
 - 方案：免費＝5 個內建主題（食物、動物、顏色、交通、家裡）＋1 個自訂主題＋1 組練習範圍＋班級連結（1 班）；訂閱＝10 個內建主題＋自訂主題 5 個（每個 6～40 詞）＋練習範圍 5 組＋學習單 PDF。
 - 資料：`dragon_sets/{uid}` = `{ themes:[{id,name,words}], sets:[{id,name,builtin,custom,sid?}], updatedAt }`；`shared_dragon/{sid}` = `{ owner, name, builtin, custom:[{id,name,words}], updatedAt }`，學生連結（`?d=<sid>`）讀這份，範圍一改就跟著改。詞的格式 `[繁, 簡, 拼音, 西, 英]`，簡體和拼音用 opencc-js／pinyin-pro 自動產生，可手改。
 - 成績：`class_scores` 的 `game='dragon'`，`k`＝主題 id，`extra = {c: 吃對數, a: 飛行高度, wr: 錯字（最多 5 個）}`。
@@ -120,18 +120,18 @@
 ## 把／被（2026-10-29 步驟 1：入口、班級連結、成績）
 
 - 兩款遊戲用同一套邏輯：`app.js` 的 `isBaBei(g)`；遊戲代號 `ba`、`bei`（網址在 `data.js` 的 `GAME_URL`）。
-- 開關：把／被預設「維修中」（`data.js` 預設 `acct.maint.ba/bei = true`）。管理者到 cadadiaunosminutos-share-zone 的 `stats.html` →「🔧 老師管理中心遊戲開關」切換（寫入 `portalStatus/center-ba`、`center-bei`）；管理員與網址 `?dev=ba,bei` 仍可先看。遊戲本身已不再有自己的開關（`BABEI_READY`、`CLS_RELEASE` 已刪）。**開放前要做**：規則 `class_scores` 收 `ba`／`bei` 已包含在 game-kit 正本，2026-10-29 已貼進 Firebase（開放前再確認一次），然後在開關頁把把／被打開。
+- 開關：把／被預設「維修中」（`data.js` 預設 `acct.maint.ba/bei = true`）。管理者到 cadadiaunosminutos-share-zone 的 `stats.html` →「🔧 華師工具箱遊戲開關」切換（寫入 `portalStatus/center-ba`、`center-bei`）；管理員與網址 `?dev=ba,bei` 仍可先看。遊戲本身已不再有自己的開關（`BABEI_READY`、`CLS_RELEASE` 已刪）。**開放前要做**：規則 `class_scores` 收 `ba`／`bei` 已包含在 game-kit 正本，2026-10-29 已貼進 Firebase（開放前再確認一次），然後在開關頁把把／被打開。
 - 規則：不再有 `firestore-rules-babei.txt`（2026-10-29 刪除）；一律用 game-kit `firebase-rules/subscription-48d3c.rules.txt`，它含 `game_reports`（把／被／聲調偵探 `tonos` 回報）。
 - 練習連結＝遊戲網址（不回傳成績）；班級連結＝`?class=班級碼`（要訂閱才能建班級）。
 - 成績：`class_scores` 的 `game='ba'`／`'bei'`，`k='lv1'|'lv2'|'lv3'`（第幾關；把有 3 關、被有 4 關，遊戲端被會送 `lv4`；成績冊 `setLabel` 依遊戲認 lv1～lv3（把）／lv1～lv4（被），認不得的代號才顯示「已刪除」。遊戲以後新增關卡時，這裡要一起改），`best`＝該關最高分，`extra = {ok: 答對題數, q: 題數, f: 第一次就對的題數}`。成績冊沿用既有表格，「詳細」欄顯示「答對 ok / q 題」。
 - 遊戲端（`practica-de-ba-oracion`、`practica-de-bei-oracion` 的 `index.html`，「班級模式」區塊）：連結帶 `?class=` 才啟動；成績存到中央專案、不寫原本的公開排行榜；老師開了「班級排行榜」就在結果頁顯示。
-- 遊戲首頁（練習連結才有，班級連結與 `?preview` 不顯示）有「老師管理中心」按鈕，連到 `#/home`。
+- 遊戲首頁（練習連結才有，班級連結與 `?preview` 不顯示）有「華師工具箱」按鈕，連到 `#/home`。
 - **積木組句**（把、被；訂閱限定）：句庫編輯頁多一個「積木組句」分頁，從選單組出一句並存成句庫的自訂句子（`{tk,es,en,bl}`；`bl` 只是配方，不存圖）。把：選人物、物品、地點，`bl:'人物.物品.地點'`；被：選動作、物品（＝一個事件）、人物（可不指定），`bl:'事件.人物'`，句子是「物品 被 (誰) 動作 了」，沒指定人物時圖用遊戲原本那句的人物。選項來自遊戲網站的 `blocks.json`（各遊戲 `tools/make_blocks.py` 產生並實際畫過每個組合；中文詞與讀音取自遊戲現有句子＝GoodTeacher；把的西英文與組合手寫在 `tools/blocks_data.py`，被的西英文取自遊戲現有的肯定句、少數沒有被動說法的句子補在 `PATCH`）。遊戲端把用 `sceneP`、被用 `sceneM`／`sceneD` 現場畫出「結果」的圖，當成有圖的自訂句（看圖排卡片／聽句選圖／看圖選句子）；不佔圖片額度、不用新規則。被只做肯定句「了」；否定（沒被）和第 4 關（會被／不要被）先不做。
 - **把／被學習單**（訂閱限定，`js/app.js` 的 `baw*`）：重用跑吧的排版引擎 `CORRE.makeWorksheet`（頁尾用 `opt.footer`）。來源＝遊戲內建句子（全部／某一關）或自訂句庫；句子與逐詞拼音來自遊戲網站的 `sentences.json`＋`sentences-tk.json`（後者由遊戲 `tools/make_sentences.py` 一起產生）。題型：句子總表、排列、填空（預設挖掉把／被）、翻譯；不做連連看、聽寫；句子圖片不進學習單。不寫資料庫、不用新規則。
 - **自訂句庫（7-47，自己寫句子 7-48）**：可從遊戲現有句子挑（存句子編號 `ids`），也可自己寫句子（存 `custom:[{tk:['繁|簡|拼音|注音',…],es,en}]`，沒有圖，遊戲出文字題）；兩者合計算額度。自己寫的格式「詞 詞 詞｜西文｜英文」，把庫必含把、被庫必含被，≤8 詞／詞≤6 字／句≤25 字、只收漢字，不合格擋存檔；讀音預設用 `js/gtread.js` 讀 corre 的 `gt-readings.json`（GoodTeacher 規則，載入失敗就報錯不用備援），老師可逐詞改拼音，只影響該句庫該句。規則的 `shared_babanks` 要含選填 `custom`（見 game-kit 規則檔）。
 - **句庫題數與題型比例（7-49）**：訂閱老師在句庫「設定」分頁選題數 10／20／30、比例（orig 照原本／even 平均／A／L／P 多哪一種），存在 `shared_babanks` 的選填 `cfg:{n,mix}`（預設 10＋orig 就不存；免費或到期只能預設，規則也擋）。遊戲端 `bankQs()` 照 cfg 出題（原本比例：把 5/3/2、被 4/3/3，按題數放大），句子不夠就重複出現但盡量換題型；星星按答對比例算。
 - **自訂句子的圖片（7-49）**：訂閱老師每句可加 1 張圖（`app.js` `baImgCompress` 裁正方形、壓到 ≤50KB 的 JPEG），每庫最多 20 張，存在 `shared_babimgs/{句庫碼}_{1|2}` = `{owner, imgs:{圖片代號:dataURL}, updatedAt}`（每份最多 10 張，學生匿名可讀、只有訂閱老師本人能寫；規則在 game-kit 規則檔，**要貼進 Firebase**）；句子的 `custom[].im` = 「1或2＋圖片代號」。圖只在圖片有增減時才寫；刪句庫、刪光圖時一起刪。**額度風險**：所有遊戲共用 subscription-48d3c 專案的免費額度（每天讀 5 萬次、每月傳出 10GB），一輪約讀 3 次、下載約 1.3MB，所以遊戲端用 localStorage 記住圖片（版本＝句庫文件的 updatedAt），要定期到 Firebase 後台看用量。資料：`teacher_babanks/{uid}` = `{ ba:{'0'..'4':sid}, bei:{…}, updatedAt }`、`shared_babanks/{sid}` = `{ owner, game, slot, name, ids[], updatedAt }`（學生匿名可讀、本人才能寫；規則在 game-kit `subscription-48d3c.rules.txt`，**要整份貼進 Firebase**）。額度：把、被各自算，免費 1 個／每庫 10～50 句，訂閱 5 個／10～80 句。老師端：遊戲頁「自訂句庫」分頁（`app.js` 的 `baBankCardHtml`／`babEditorHtml`，編輯頁分頁「設定｜挑句子｜句庫內的句子」，只顯示文字、不顯示圖）；句子清單來自遊戲 repo 的 `sentences.json`（`tools/make_sentences.py` 從 `index.html` 的 `DATA` 產生，遊戲測試會檢查有沒有過期；**遊戲句子有增減時要重新執行**）。連結：試玩 `?bank=<句庫碼>&preview=1`（不記成績）；班級連結 `?class=<班級碼>&bank=<句庫碼>`，成績 `class_scores.k` ＝句庫碼，成績冊 `setLabel` 顯示「📚 句庫名」。遊戲端句庫模式見兩個遊戲 README。
-- 測試：`node tests/test_babei.js`（老師中心）、`node tests/test_babei_games.js`（兩個遊戲，要放在旁邊的資料夾）。
+- 測試：`node tests/test_babei.js`（華師工具箱）、`node tests/test_babei_games.js`（兩個遊戲，要放在旁邊的資料夾）。
 
 ## 檔案
 
@@ -180,14 +180,14 @@ node tests/test_dragon.js [截圖資料夾]   # 墨龍（需 CORRE_LIBS，遊戲
 - 中央 Firebase 的 `portalStatus` 集合，文件 `center-corre / center-colores / center-bbk / center-dragon`，`{off:true}` ＝ 維修中；沒有文件＝開放（把、被例外：沒有文件＝維修中）。
 - 一般老師（2026-10-29 改）：首頁和班級頁的卡片照常顯示、版面不變，只是變淡色（名稱前加 🔧）；點下去只跳出「🔧 維修中」，進不去。管理者（a2224907@gmail.com，已驗證）照常使用，並看到「只有你看得到」的提示。
 - 學生端（2026-10-29 改）：維修中時，六款遊戲的班級／練習／範圍連結都顯示「🔧 維修中」、不能玩、不記成績（網址加 `?preview` 的老師預覽不受影響；讀不到開關就放行）。公開頁（沒有連結參數）不受影響。
-- 開關放在 share-zone 的 stats.html#sub →「老師管理中心遊戲開關」。`?dev=<遊戲>` 仍可讓老師中心當次覆寫（只影響老師端畫面，學生連結不受影響）。
+- 開關放在 share-zone 的 stats.html#sub →「華師工具箱遊戲開關」。`?dev=<遊戲>` 仍可讓華師工具箱當次覆寫（只影響老師端畫面，學生連結不受影響）。
 - 清掉用不到的舊字串（dragonQuickHint*、colLinkOff 等）。
 
-### 新增遊戲到老師管理中心時（必做）
+### 新增遊戲到華師工具箱時（必做）
 - 遊戲代號要加進 `GAME_IDS`，維修開關才管得到（`portalStatus/center-<id>`）。
-- 同時到 share-zone 的 `stats.html#sub`「老師管理中心遊戲開關」清單（`CS`）加一列，不然開關裡看不到這款遊戲。
+- 同時到 share-zone 的 `stats.html#sub`「華師工具箱遊戲開關」清單（`CS`）加一列，不然開關裡看不到這款遊戲。
 - 新遊戲還沒做好之前，先在開關勾維修中；做好再取消。
-- 遊戲介面頁要加「老師管理中心」按鈕。
+- 遊戲介面頁要加「華師工具箱」按鈕。
 
 ### 管理員（無限制）模式（2026-11-02）
 - 只有 `a2224907@gmail.com` 且信箱已驗證（與 stats.html 的管理員相同）才會啟用：`loadAccount` 設 `adminMode`，方案顯示「管理員（無限制）」，所有訂閱判斷視為有效。
@@ -197,7 +197,7 @@ node tests/test_dragon.js [截圖資料夾]   # 墨龍（需 CORRE_LIBS，遊戲
 - 遊戲端（跑吧、墨龍、把、被）也放寬：自訂句子 300、圖片代碼 1～9、墨龍主題／單字上限。
 
 ## 讀音（2026-12-03，版本 7-58）
-- 老師中心所有自動產生的拼音（跑吧自訂句庫的「自動產生／批次匯入」、墨龍自訂主題、色數學習單、把／被自己寫句子）一律套 GoodTeacher 規則（`js/gtread.js`）。規則讀不到就顯示錯誤，不用別的讀音。
+- 華師工具箱所有自動產生的拼音（跑吧自訂句庫的「自動產生／批次匯入」、墨龍自訂主題、色數學習單、把／被自己寫句子）一律套 GoodTeacher 規則（`js/gtread.js`）。規則讀不到就顯示錯誤，不用別的讀音。
 - 規則檔是 `corre/manager/gt-readings.json`，由 game-kit `bank/build_gt_json.js` 產生；game-kit 的 `bank/gt/tools/regen_all.sh` 會一起更新，改完要推 corre。
 - 已經存好的句庫、主題不會自動改（墨龍重新產生時也保留原本的拼音）。
 
@@ -224,7 +224,7 @@ node tests/test_dragon.js [截圖資料夾]   # 墨龍（需 CORRE_LIBS，遊戲
 - 首頁以電腦版為主、改成寬版：最上面方案橫列，左側快捷索引（班級管理／小工具／遊戲），右側卡片格子。畫面窄於 900px 時索引變成上面一排。其他頁面寬度不變。
 - 班級入口只在索引的「班級管理」（方案那一行只顯示班級數）。
 - 小工具只是入口（開新分頁到原本的網頁），清單在 `js/app.js` 的 `TOOLS`，名稱與說明在 `js/i18n.js`（`tool_*`、`toolDesc_*`）：語法練習單、漢字加拼音、課堂速查、造句小劇場、泡泡字詞。
-- 小工具卡片的開關（2026-12-10）：跟遊戲同一套，在分享區後台「老師管理中心遊戲開關」的「小工具」組，寫入 `portalStatus/center-tool-<gram|pinyin|lookup|story|bubble>`。關閉時其他老師看到「即將開放」、沒有連結，管理員照常能開並標「只有你看得到」。沒有文件＝開放，只有泡泡字詞（`tool-bubble`）沒有文件＝未開放（目前只有 Ben 的帳號能用老師端）；要開放就在後台打開。取代原本寫死的 `ownerOnly`。
+- 小工具卡片的開關（2026-12-10）：跟遊戲同一套，在分享區後台「華師工具箱遊戲開關」的「小工具」組，寫入 `portalStatus/center-tool-<gram|pinyin|lookup|story|bubble>`。關閉時其他老師看到「即將開放」、沒有連結，管理員照常能開並標「只有你看得到」。沒有文件＝開放，只有泡泡字詞（`tool-bubble`）沒有文件＝未開放（目前只有 Ben 的帳號能用老師端）；要開放就在後台打開。取代原本寫死的 `ownerOnly`。
 - 沒有動到 Firestore 資料與規則。
 
 ## 管理後台（2026-12-23，版本 7-64）
@@ -251,7 +251,7 @@ node tests/test_dragon.js [截圖資料夾]   # 墨龍（需 CORRE_LIBS，遊戲
 
 ## 會員頁：登入次數（2026-12-25，版本 7-70）
 - 「管理後台 → 會員」每位老師多一行「登入 N 次・最後登入 時間」。資料在 `site_logins/{uid}`＝`{ n, last }`，由 `js/data.js` 的 `countLogin` 寫入。
-- 打開老師管理中心（已登入狀態也算）算一次，30 分鐘內重開不重複算；管理員自己不記；只從上線後開始算。只登入分享區或小工具不算。
+- 打開華師工具箱（已登入狀態也算）算一次，30 分鐘內重開不重複算；管理員自己不記；只從上線後開始算。只登入分享區或小工具不算。
 - **Firestore 規則要一起更新**（game-kit `firebase-rules/subscription-48d3c.rules.txt`）；沒更新時只是不會記，老師照常使用。
 
 ## 每位老師用了什麼、什麼時候、幾次（2026-12-26 定案，三步；第一步＝版本 7-71）
@@ -381,3 +381,7 @@ node tests/test_dragon.js [截圖資料夾]   # 墨龍（需 CORRE_LIBS，遊戲
 ## 各遊戲清單加虛線空格（2026-12-31，版本 7-102）
 
 - 色數、比比看、墨龍（字庫、練習範圍）、把、被、天打雷劈的清單跟跑吧一樣：下一格是虛線空格（名稱＋建立按鈕，`emptySlot()`），取代清單下面的按鈕。一次只顯示一格；額度用完不顯示，保留原本提示。
+
+## 改名「華師工具箱」（2027-01-01，版本 7-103）
+- 原名「老師管理中心」，西文 Kit del profe、英文 Teacher Toolkit。網址 `profesor`、Firebase 資料與路徑都不變。
+- 各遊戲按鈕、分享區、提醒信、說明文件一起改；天打雷劈首頁小方格用「工具箱」。

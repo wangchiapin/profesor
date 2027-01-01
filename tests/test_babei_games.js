@@ -65,12 +65,12 @@ const dbOf = (page, c) => page.evaluate(c => window.__DB[c] || {}, c);
       ok(Object.keys(await dbOf(page, 'class_scores')).length === 0, '沒有寫班級成績');
       ok(!!(await page.$('button[onclick="openLB()"]')), '有排行榜按鈕');
       await page.evaluate(() => go('levels'));
-      ok(await page.$eval('#teacherLink', e => e.getAttribute('href')).catch(() => '') === 'https://wangchiapin.github.io/profesor/#/home', '首頁有「老師管理中心」按鈕，連到老師中心首頁');
+      ok(await page.$eval('#teacherLink', e => e.getAttribute('href')).catch(() => '') === 'https://wangchiapin.github.io/profesor/#/home', '首頁有「華師工具箱」按鈕，連到華師工具箱首頁');
       const lab = async (lang, zh) => page.evaluate(([l, z]) => { cfg.lang = l; cfg.zh = z; render(); const e = document.getElementById('teacherLink'); return e ? e.textContent.trim() : ''; }, [lang, zh]);
-      ok(await lab('zh', 'tc') === '老師管理中心', '按鈕文字：繁體');
-      ok(await lab('zh', 'sc') === '老师管理中心', '按鈕文字：簡體');
-      { const es = await lab('es', 'tc'); ok(es.includes('老師管理中心') && es.includes('Centro para profesores'), '按鈕文字：中文＋西文', es); }
-      { const en = await lab('en', 'tc'); ok(en.includes('老師管理中心') && en.includes('Teacher center'), '按鈕文字：中文＋英文', en); }
+      ok(await lab('zh', 'tc') === '華師工具箱', '按鈕文字：繁體');
+      ok(await lab('zh', 'sc') === '华师工具箱', '按鈕文字：簡體');
+      { const es = await lab('es', 'tc'); ok(es.includes('華師工具箱') && es.includes('Kit del profe'), '按鈕文字：中文＋西文', es); }
+      { const en = await lab('en', 'tc'); ok(en.includes('華師工具箱') && en.includes('Teacher Toolkit'), '按鈕文字：中文＋英文', en); }
       ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
 
     console.log('\n[' + g + '-IMG] 自訂句庫的圖片：放在第 1～9 份文件（管理員超過 20 張時用到第 3 份以後）');
@@ -85,7 +85,7 @@ const dbOf = (page, c) => page.evaluate(c => window.__DB[c] || {}, c);
       ok(JSON.stringify(r.img) === JSON.stringify([true, false, true, true]), '第 1、3、9 份文件有圖 → 有圖；第 2 份文件不存在 → 沒圖（照出文字題）', r.img);
       ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
 
-    console.log('\n[' + g + '-C] ?class=…：成績回傳老師（開不開放由老師中心開關決定，遊戲本身不再擋）');
+    console.log('\n[' + g + '-C] ?class=…：成績回傳老師（開不開放由華師工具箱開關決定，遊戲本身不再擋）');
     { const { page, errors, ctx } = await open(browser, base, '?class=' + CID + '&dev=1');
       ok((await page.$eval('#clsBar', e => e.textContent)).includes('成績會回傳給老師'), '班級橫幅');
       await play(page, 1); await page.waitForTimeout(500);
@@ -108,7 +108,7 @@ const dbOf = (page, c) => page.evaluate(c => window.__DB[c] || {}, c);
       ok(Object.keys(await dbOf(page, 'class_scores')).length === 2, '第 2 關另存一筆');
       ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
 
-    console.log('\n[' + g + '-M] 老師中心維修開關：開啟（off:true）或沒有設定（預設維修中）→ 班級連結不能玩、不記成績；?preview 不受影響');
+    console.log('\n[' + g + '-M] 華師工具箱維修開關：開啟（off:true）或沒有設定（預設維修中）→ 班級連結不能玩、不記成績；?preview 不受影響');
     for(const m of ['on', 'none']){
       const { page, errors, ctx } = await open(browser, base, '?class=' + CID, true, m);
       ok((await text(page)).includes('維修中'), '維修中（' + m + '）：顯示維修中');

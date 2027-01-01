@@ -1,10 +1,10 @@
-// 墨龍飛天：老師管理中心這一側的資料整理（主題清單、自訂主題草稿、學習單 PDF）。不碰 Firebase（在 data.js）。
+// 墨龍飛天：華師工具箱這一側的資料整理（主題清單、自訂主題草稿、學習單 PDF）。不碰 Firebase（在 data.js）。
 // 遊戲本身在 el-dragon-de-tinta/index.html：內建 10 個主題、每個詞 [繁, 簡, 拼音, 西文, 英文]。
 (function(){
 'use strict';
 const T = (k, p) => I18N.t(k, p);
 
-// 開關：由老師管理中心的「遊戲開關」決定（app.js 的 gameOpen，資料在 portalStatus／center-dragon）；沒有 app 時視為開放。
+// 開關：由華師工具箱的「遊戲開關」決定（app.js 的 gameOpen，資料在 portalStatus／center-dragon）；沒有 app 時視為開放。
 function ready(){ return typeof window.GAME_OPEN === 'function' ? window.GAME_OPEN('dragon') : true; }
 
 // 內建主題（順序和名稱跟遊戲一致：[繁, 簡, 西, 英]）

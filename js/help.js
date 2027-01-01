@@ -180,7 +180,7 @@ window.HELP = {
      "<b>連線房間</b>：在遊戲裡按「連線」開房。在班級連結選你的字庫，用「開房連結」開房，就能用自訂字庫；學生用房號或邀請連結加入，不需要有你的字庫。",
      "<b>班級連線房間</b>：在「連結」分頁的班級連結下面，複製「開房連結」給自己用，開出來的房間最多 35 人（一般房間 15 人），每位學生玩完，成績會自動記進這個班的成績冊（設定名稱前有 👥）。可以設定「固定房號」，每次開房都用同一組號碼；學生輸入房號或用「加入連結」進來，不需要班級連結。",
      "<b>學習單（訂閱）</b>：在「學習單」分頁選字的來源（我的字庫、內建字庫依級別、或貼上想練的字）、題型（看字寫拼音、看字寫注音、拼音補聲調）、字表和答案頁，就能輸出 PDF。讀音跟遊戲裡的一樣。",
-     "<b>老師中心按鈕</b>：公開的遊戲頁有一顆「老師中心」鈕，可以直接回到這裡；學生用的班級連結看不到它。"
+     "<b>華師工具箱按鈕</b>：公開的遊戲頁有一顆「華師工具箱」鈕，可以直接回到這裡；學生用的班級連結看不到它。"
     ],
     "note": "字庫碼建立後不會換，你之後改字或改讀音，已經發出去的連結會自動跟著變。",
     "plan": [
@@ -378,7 +378,7 @@ window.HELP = {
      "<b>连线房间</b>：在游戏里按“连线”开房。在班级连结选你的字库，用“开房连结”开房，就能用自订字库；学生用房号或邀请连结加入，不需要有你的字库。",
      "<b>班级连线房间</b>：在「连结」分页的班级连结下面，复制「开房连结」给自己用，开出来的房间最多 35 人（一般房间 15 人），每位学生玩完，成绩会自动记进这个班的成绩册（设定名称前有 👥）。可以设定「固定房号」，每次开房都用同一组号码；学生输入房号或用「加入连结」进来，不需要班级连结。",
      "<b>学习单（订阅）</b>：在「学习单」分页选字的来源（我的字库、内建字库依级别、或贴上想练的字）、题型（看字写拼音、看字写注音、拼音补声调）、字表和答案页，就能输出 PDF。读音跟游戏里的一样。",
-     "<b>老师中心按钮</b>：公开的游戏页有一颗“老师中心”钮，可以直接回到这里；学生用的班级连结看不到它。"
+     "<b>华师工具箱按钮</b>：公开的游戏页有一颗“华师工具箱”钮，可以直接回到这里；学生用的班级连结看不到它。"
     ],
     "note": "字库码建立后不会换，你之后改字或改读音，已经发出去的连结会自动跟着变。",
     "plan": [
@@ -576,7 +576,7 @@ window.HELP = {
      "<b>Salas en línea</b>: en el juego pulsa «連線» para crear una sala. Si eliges tu banco en el enlace de clase y abres la sala con el enlace de anfitrión, usas tu banco; los alumnos entran con el código o el enlace, sin necesidad de tener tu banco.",
      "<b>Sala en línea de la clase</b>: bajo el enlace de clase, copia el «enlace de anfitrión» para abrir la sala (hasta 35 personas; las salas normales, 15). Al terminar, la nota de cada alumno se guarda en el libro de notas de la clase (marcada con 👥). Puedes fijar un código de sala para usar siempre el mismo; los alumnos entran con el código o el enlace para unirse, sin enlace de clase.",
      "<b>Ficha (suscripción)</b>: en la pestaña de fichas eliges la fuente (tu banco, el banco integrado por nivel o caracteres pegados), los ejercicios (escribir pinyin, escribir zhuyin, poner el tono), la lista de caracteres y las respuestas, y sacas el PDF. La pronunciación es la del juego.",
-     "<b>Botón del centro del profesor</b>: la página pública del juego tiene un botón «老師中心» para volver aquí; los enlaces de clase que ven los alumnos no lo muestran."
+     "<b>Botón del Kit del profe</b>: la página pública del juego tiene un botón «華師工具箱» para volver aquí; los enlaces de clase que ven los alumnos no lo muestran."
     ],
     "note": "El código del banco no cambia: si luego modificas caracteres o lecturas, los enlaces ya enviados se actualizan solos.",
     "plan": [
@@ -774,7 +774,7 @@ window.HELP = {
      "<b>Online rooms</b>: press “連線” in the game to open a room. Pick your bank in the class link and open the room with the host link to use it; students join with the code or invite link and don’t need your bank.",
      "<b>Class online room</b>: under the class link, copy the “host link” to open the room (up to 35 people; normal rooms 15). When a round ends, each student’s result is saved to the class gradebook (marked 👥). You can set a fixed room code so you always open the same one; students join with the code or the join link, no class link needed.",
      "<b>Worksheet (subscription)</b>: in the worksheet tab pick the source (your bank, the built-in bank by level, or pasted characters), the exercises (write pinyin, write zhuyin, add the tone), the character list and the answer key, then make the PDF. Readings are the same as in the game.",
-     "<b>Teacher center button</b>: the public game page has a “老師中心” button that brings you back here; students on class links don’t see it."
+     "<b>Teacher Toolkit button</b>: the public game page has a “華師工具箱” button that brings you back here; students on class links don’t see it."
     ],
     "note": "The bank code never changes: if you later edit characters or readings, links you already sent update by themselves.",
     "plan": [

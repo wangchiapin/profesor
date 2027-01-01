@@ -85,7 +85,7 @@
     const rows = [['時間', '類型', 'email', '語言', '頁面', '內容', '已處理']].concat(A.list.map(x => [when(x.at), TYPE[x.type] || x.type, x.email, LANG[x.lang] || x.lang, pageName(x.page), x.message, x.done ? '是' : '']));
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
-    a.download = '老師中心回饋-' + new Date().toLocaleDateString('sv-SE') + '.csv'; a.click();
+    a.download = '華師工具箱回饋-' + new Date().toLocaleDateString('sv-SE') + '.csv'; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 

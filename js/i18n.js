@@ -22,7 +22,7 @@ const LANGS = ['tc', 'sc', 'es', 'en'];
 const HTML_LANG = { tc: 'zh-Hant', sc: 'zh-Hans', es: 'es', en: 'en' };
 const D = {
   // ---- 全站 ----
-  appTitle: ['老師管理中心', '教师管理中心', 'Centro del profesor', 'Teacher Center'],
+  appTitle: ['華師工具箱', '教师管理中心', 'Kit del profe', 'Teacher Toolkit'],
   appSub: ['跑吧！漢字・色數消消樂・比比看', '跑吧！汉字・色数消消乐・比比看', 'Corre Hanzi · Pop Colores y Números · Compara y Adivina', 'Run Hanzi · Pop Colors & Numbers · Compare & Guess'],
   loading: ['載入中…', '载入中…', 'Cargando…', 'Loading…'],
   retry: ['重新載入', '重新载入', 'Recargar', 'Reload'],

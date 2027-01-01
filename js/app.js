@@ -1,4 +1,4 @@
-// 老師管理中心：畫面與操作。資料在 data.js、成績簿表格在 books.js、文字在 i18n.js。
+// 華師工具箱：畫面與操作。資料在 data.js、成績簿表格在 books.js、文字在 i18n.js。
 (function(){
 'use strict';
 const T = (k, p) => I18N.t(k, p);
@@ -20,7 +20,7 @@ function devOn(g){
   try{ const m = /[?&]dev=([a-z,]+)/.exec(location.search); if(m) sessionStorage.setItem('gameDev', m[1]); return (sessionStorage.getItem('gameDev') || '').split(',').indexOf(g) >= 0; }
   catch(e){ return false; }
 }
-const gameMaint = g => !!(S.a && S.a.maint && S.a.maint[g]);   // 維修開關：分享區後台「老師管理中心遊戲開關」（把、被預設維修中，見 data.js）
+const gameMaint = g => !!(S.a && S.a.maint && S.a.maint[g]);   // 維修開關：分享區後台「華師工具箱遊戲開關」（把、被預設維修中，見 data.js）
 const gameOpen = g => !gameMaint(g) || !!(S.a && S.a.admin) || devOn(g);
 window.GAME_OPEN = gameOpen;
 const maintBox = () => '<div class="notice">🔧 <b>' + esc(T('maint')) + '</b>：' + esc(T('maintNote')) + '</div>';
@@ -217,7 +217,7 @@ function usageOf(g){
   if(isBaBei(g)) return '';
   return T('usageDragonThemes') + '　' + (A.dragonReady ? A.dragon.themes.length + ' / ' + DATA.DRAGON_THEMES_MAX : '–') + '　·　' + T('usageDragonSets') + '　' + (A.dragonReady ? A.dragon.sets.length + ' / ' + DATA.DRAGON_SETS_MAX : '–');
 }
-// 首頁的小工具（只是入口，開新分頁到各工具原本的網頁）。group＝卡片上的分類；開關在分享區後台「老師管理中心遊戲開關」（center-tool-<id>），關閉時其他老師看到「即將開放」、管理者照常能開
+// 首頁的小工具（只是入口，開新分頁到各工具原本的網頁）。group＝卡片上的分類；開關在分享區後台「華師工具箱遊戲開關」（center-tool-<id>），關閉時其他老師看到「即將開放」、管理者照常能開
 const TOOL_BASE = 'https://wangchiapin.github.io/';
 const TOOLS = [
   { id: 'gram', group: 'toolPrep', url: TOOL_BASE + 'Generador-de-ejercicios/', icon: TOOL_BASE + 'Generador-de-ejercicios/icon.png' },
@@ -1649,7 +1649,7 @@ function needSub(){
   });
   document.body.appendChild(m);
 }
-// ---- 意見回饋（存到中心專案 center_feedback，你在 stats 頁「老師管理中心回饋」看）----
+// ---- 意見回饋（存到中心專案 center_feedback，你在 stats 頁「華師工具箱回饋」看）----
 function feedbackModal(){
   if(document.querySelector('.modal.fb')) return;
   let type = 'idea', busy = false;
