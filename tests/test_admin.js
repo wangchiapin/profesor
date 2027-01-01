@@ -39,8 +39,8 @@ server.listen(0, 'localhost', async () => {
     await page.click('[data-act=admreload]'); await page.waitForSelector('.adm-item'); ok((await page.$$('.adm-item')).length === 2, '重新整理');
     await page.click('[data-act=admtab][data-k=switch]'); await page.waitForSelector('.adm-sw');
     const sw = await page.$$eval('[data-admsw]', e => e.map(x => [x.dataset.admsw, x.checked]));
-    ok(sw.length === 12, '7 個遊戲＋5 個小工具', sw.length);
-    ok(sw.filter(x => !x[1]).map(x => x[0]).join() === 'ba,bei,rayo,tool-bubble', '沒設定過時的預設跟原本一樣', sw);
+    ok(sw.length === 13, '7 個遊戲＋6 個小工具', sw.length);
+    ok(sw.filter(x => !x[1]).map(x => x[0]).join() === 'ba,bei,rayo,tool-bubble,tool-secreto', '沒設定過時的預設跟原本一樣', sw);
     await shot(page, label + '_switch'); ok(await noOverflow(page), '開關頁沒有橫向捲動');
     for(const [id, was] of sw){
       for(const on of [!was, was]){
@@ -200,7 +200,7 @@ server.listen(0, 'localhost', async () => {
       await page.click('[data-act=admtab][data-k=usage]'); await page.waitForSelector('.tu');
       c = await cells(page, '.tu tr[data-item=tool_lookup]'); ok(c.slice(0, 4).join() === '2 位,0,5,5', label + '：總覽老師數和次數', c);
       c = await cells(page, '.tu tr[data-item=tool_bubble]'); ok(c.join() === '0 位,0,0,0,—', label + '：沒人用的也列', c);
-      ok((await page.$$('.tu tbody tr[data-item]')).length === 12 && (await text(page, '.tu-log')).includes('new1@example.com'), label + '：五個工具＋七個遊戲、最近使用有帳號');
+      ok((await page.$$('.tu tbody tr[data-item]')).length === 13 && (await text(page, '.tu-log')).includes('new1@example.com'), label + '：六個工具＋七個遊戲、最近使用有帳號');
       { const g = await page.evaluate(() => { const a = document.querySelector('.tu-left').getBoundingClientRect(), b = document.querySelector('.tu-recent').getBoundingClientRect(), s = document.querySelector('.tu-scroll'); return { right: b.left >= a.right, below: b.top >= a.bottom, h: s.clientHeight, scroll: s.scrollHeight > s.clientHeight, oy: getComputedStyle(s).overflowY }; });
         ok((w > 1000 ? g.right : g.below) && g.h === 320 && g.scroll && g.oy === 'auto', label + '：最近使用的位置、固定高度、可捲動', g); }
       ok(!(await text(page, '#adminCard')).includes('算法') && !(await text(page, '#adminCard')).includes('開始記'), label + '：說明拿掉了');
@@ -281,7 +281,7 @@ server.listen(0, 'localhost', async () => {
       { const l = await page.$$eval('.tu-recent .tu-log', e => e.map(x => x.innerText.replace(/\\s+/g, ' '))); ok(l.length === 3 && l[0].includes('泡泡字詞') && l[0].includes('裝置 …abcd') && l[0].includes('2 次') && l[1].includes('色數') && l[1].includes('1 局') && l[2].includes('比比看'), label + '：所有人也有最近使用、不含我的裝置', l);
         ok(!(await text(page, '#adminCard')).includes('每台裝置每天算一次'), label + '：所有人的說明拿掉了'); }
       ok(await row('colores') === '0,0,1,1,1,1' && await row('bbk') === '0,0,0,0,0,1' && await row('corre') === '1,1,1,0,0,0', label + '：遊戲的次數（代號有對上）', [await row('colores'), await row('bbk'), await row('corre')]);
-      ok((await page.$$('.adm-use tbody tr[data-tool]')).length === 12 && await noOverflow(page), label + '：五個工具＋七個遊戲、沒有橫向捲動');
+      ok((await page.$$('.adm-use tbody tr[data-tool]')).length === 13 && await noOverflow(page), label + '：六個工具＋七個遊戲、沒有橫向捲動');
       await page.click('[data-act=admureload]'); await page.waitForSelector('.adm-use table'); ok(await row('bubble') === '0,0,0,2,2,2', label + '：重新整理不會重複算', await row('bubble'));
       await page.waitForSelector('[data-act=admureload]:not([disabled])');
       ok((await page.evaluate(() => !!localStorage.getItem('profesor.usageAll'))), label + '：所有人的結果有記在瀏覽器');

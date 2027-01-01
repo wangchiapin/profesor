@@ -228,7 +228,8 @@ const TOOLS = [
   { id: 'pinyin', group: 'toolPrep', url: TOOL_BASE + 'messagewithpinyin/', icon: TOOL_BASE + 'messagewithpinyin/icon.png' },
   { id: 'lookup', group: 'toolClass', url: TOOL_BASE + 'Generador-de-ejercicios/classroom-lookup.html', icon: TOOL_BASE + 'Generador-de-ejercicios/classroom-lookup-icon.png' },
   { id: 'story', group: 'toolClass', url: TOOL_BASE + 'crea-tu-historia/', icon: TOOL_BASE + 'crea-tu-historia/icon.png' },
-  { id: 'bubble', group: 'toolClass', url: TOOL_BASE + 'bubble/', icon: TOOL_BASE + 'bubble/icon.png' }
+  { id: 'bubble', group: 'toolClass', url: TOOL_BASE + 'bubble/', icon: TOOL_BASE + 'bubble/icon.png' },
+  { id: 'secreto', group: 'toolClass', url: TOOL_BASE + 'numero-secreto/', icon: TOOL_BASE + 'numero-secreto/icon.png' }
 ];
 function toolTileHtml(t){
   const off = gameMaint('tool-' + t.id), soon = off && !S.a.admin;

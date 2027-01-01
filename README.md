@@ -393,3 +393,9 @@ node tests/test_dragon.js [截圖資料夾]   # 墨龍（需 CORRE_LIBS，遊戲
 ## 改名「華師工具箱」（2027-01-01，版本 7-103）
 - 原名「老師管理中心」，西文 Kit del profe、英文 Teacher Toolkit。網址 `profesor`、Firebase 資料與路徑都不變。
 - 各遊戲按鈕、分享區、提醒信、說明文件一起改；天打雷劈首頁小方格用「工具箱」。
+
+## 小工具：終極密碼（2027-01-01，版本 7-107）
+
+- `TOOLS` 加 `secreto`（上課組，開 numero-secreto）；預設維修中，要在分享區後台打開 `tool-secreto`。
+- 分享區的卡片也從「小遊戲」搬到「教學小工具」；限台灣清單仍包含它（代號 `secreto`）。
+- 規則 `teacher_use` 清單加 `tool_secreto`；遊玩紀錄照舊用 `numero_secreto`。

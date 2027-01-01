@@ -1268,7 +1268,7 @@ server.listen(0, 'localhost', async () => {
     ok((await page.$$eval('.side button', b => b.map(x => x.textContent))).join() === '班級管理,小工具,遊戲,留言板', '索引：班級管理、小工具、遊戲、留言板');
     ok((await page.$$('[data-act=nav][data-r=classes]')).length === 1 && !(await page.$('#planBar button')), '方案那一行沒有「管理班級」按鈕，入口只在索引');
     const links = await page.$$eval('.tile.tool', a => a.map(x => [x.dataset.tool, (x.querySelector('a') || {}).href || '']));
-    ok(links.map(x => x[0]).join() === 'gram,pinyin,lookup,story,bubble', '五個小工具', links);
+    ok(links.map(x => x[0]).join() === 'gram,pinyin,lookup,story,bubble,secreto', '六個小工具', links);
     ok(links.slice(0, 4).every(x => x[1].startsWith('https://wangchiapin.github.io/')) && links[1][1].endsWith('/messagewithpinyin/'), '前四個可開啟（含漢字加拼音）', links);
     ok(links[4][1] === '' && (await text(page, '[data-tool=bubble]')).includes('即將開放'), '一般老師：泡泡字詞即將開放，沒有連結');
     ok(await page.$eval('#app', e => e.getBoundingClientRect().width) > 1000 && await noOverflow(page), '電腦版：寬版、不橫向捲動');
@@ -1337,7 +1337,7 @@ server.listen(0, 'localhost', async () => {
     await page.click('.backhome'); await page.waitForSelector('#homeGames');
     ok((await page.$$('#homeGames img.gicon')).length === 7, '首頁七張遊戲卡片都有縮圖');
     const ti = await page.$$eval('#homeTools img.gicon', is => is.map(i => i.getAttribute('src')));
-    ok(ti.length === 5 && new Set(ti).size === 5 && ti.every(x => /icon\.png$/.test(x)), '五張小工具卡片各有自己的縮圖（7-99）', ti);
+    ok(ti.length === 6 && new Set(ti).size === 6 && ti.every(x => /icon\.png$/.test(x)), '六張小工具卡片各有自己的縮圖（7-99）', ti);
     ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
 
   console.log('\n[比比看主題] 自訂設定選水果、動物（7-97）');
