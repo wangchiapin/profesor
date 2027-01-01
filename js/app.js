@@ -351,6 +351,7 @@ function linkCardHtml(game){
       h += '<div class="field"><label>' + esc(T('baSrcLabel')) + '</label><select data-sel="basrc"><option value="">' + esc(T('baSrcLevels')) + '</option>' +
         banks.map(b => '<option value="' + esc(b.sid) + '" ' + (S.baSrc[game] === b.sid ? 'selected' : '') + '>' + esc(b.name || ('#' + (b.slot + 1))) + '</option>').join('') + '</select></div>';
     }
+    h += '<p class="hint">' + esc(T('baLinkMin', { min: BA_MIN })) + '</p>';
     url = DATA.linkBaBei(game, c.cid, S.baSrc[game]);
   }else if(game === 'rayo'){
     const r = rayoClassLink(h, c); if(r.done) return r.h; h = r.h; url = r.url;
@@ -828,7 +829,7 @@ function baParseEntry(c){   // 資料庫 → 草稿（詞字串格式同遊戲�
 const baEncEntry = c => { const o = { tk: c.tk.map(t => [t.tc, t.sc === t.tc ? '' : t.sc, String(t.py).replace(/[|<>&"']/g, ''), String(t.zy).replace(/[|<>&"']/g, '')].join('|')), es: c.es, en: c.en || '' }; if(c.bl) o.bl = c.bl; return o; };
 const baLineOf = c => c.tk.map(t => t.tc).join(' ') + '｜' + c.es + (c.en ? '｜' + c.en : '');
 const baSimp = () => I18N.getLang() === 'sc';
-const BA_MIXES = ['orig', 'even', 'A', 'L', 'P'];
+const BA_MIXES = ['even', 'A', 'L', 'P'];
 const BA_IMG_MAX = 20, BA_IMG_PER_DOC = 10, BA_IMG_KB = 50;
 const baImgDocsN = () => S.a && S.a.plan.admin ? DATA.ADM.imgDocs : 2;          // 圖片放在幾份文件（一般 2 份、管理員最多 9 份；遊戲端用代號第一個數字找文件，所以最多 9）
 const baImgMax = () => baImgDocsN() * BA_IMG_PER_DOC;
@@ -862,7 +863,7 @@ function babCfgHtml(dr){
   const lock = S.a.plan.active ? '' : ' 🔒', cf = dr.cfg;
   const row = (f, vals, lab) => vals.map(v => '<button class="pill sm ' + (String(cf[f]) === String(v) ? 'on' : '') + '" data-act="babcfg" data-f="' + f + '" data-v="' + v + '">' + esc(lab(v)) + '</button>').join('');
   return '<div class="field"><label>' + esc(T('baCfgN')) + lock + '</label><div class="row">' + row('n', [10, 20, 30], v => v + ' ' + T('baCfgUnit')) + '</div></div>' +
-    '<div class="field"><label>' + esc(T('baCfgMix')) + lock + '</label><div class="row">' + row('mix', BA_MIXES, v => T({ orig: 'baMixOrig', even: 'baMixEven', A: 'baMixA', L: 'baMixL', P: 'baMixP' }[v])) + '</div></div>' +
+    '<div class="field"><label>' + esc(T('baCfgMix')) + lock + '</label><div class="row">' + row('mix', BA_MIXES, v => T({ even: 'baMixEven', A: 'baMixA', L: 'baMixL', P: 'baMixP' }[v])) + '</div></div>' +
     '<p class="hint">' + esc(T('baCfgHint')) + '</p>';
 }
 // ---- 把：積木組句（人物＋物品＋地點，圖由遊戲現場畫；只存「人物.物品.地點」配方）----
@@ -1006,7 +1007,7 @@ function babEditorHtml(){
     h += cnt + '<p class="hint">' + esc(T('baWriteHint')) + '</p><div class="field"><textarea id="babText" rows="6" placeholder="' + esc(T('baWriteEx')) + '">' + esc(dr.text) + '</textarea></div>' +
       '<div class="row"><button class="pill sm" data-act="babgen">' + esc(T('baGen')) + '</button></div>' +
       (dr.note ? '<p class="hint"><b>' + esc(dr.note) + '</b></p>' : '') +
-      (dr.custom.length ? '<p class="hint">' + esc(T('baImgNote')) + (dr.imgLoad === 'fail' ? ' <b>' + esc(T('baImgLoadFail')) + '</b>' : '') + '</p>' : '') +
+      (dr.custom.length ? '<p class="hint">' + esc(T('baHowNone')) + '</p><p class="hint">' + esc(T('baHowPic')) + '</p><p class="hint">' + esc(T('baImgNote')) + (dr.imgLoad === 'fail' ? ' <b>' + esc(T('baImgLoadFail')) + '</b>' : '') + '</p>' : '') +
       (dr.custom.length ? '<p class="hint">' + esc(T('baReadHint')) + '</p>' + dr.custom.map(babWriteCardHtml).join('') : '');
   }else if(!sent){
     const st = S.babSent[g] || {};
@@ -1942,7 +1943,7 @@ const actions = {
   babedit(el){
     const g = S.g, i = +el.dataset.k, b = S.a.babanks[g].find(x => x.slot === i);
     if(!b && S.a.babanks[g].length >= baSlotsMax()){ if(!S.a.plan.active) needSub(); return; }
-    S.babEdit = { g, i, sid: b ? b.sid : '', tab: 'set', dr: { name: b ? b.name : '', ids: b ? b.ids.slice() : [], custom: b ? (b.custom || []).map(baParseEntry) : [], text: '', dirty: false, lv: 'all', q: '', imgs: {}, imgDirty: false, imgLoad: '', hadN: [], cfg: (b && b.cfg && [10, 20, 30].indexOf(+b.cfg.n) >= 0 && BA_MIXES.indexOf(b.cfg.mix) >= 0) ? { n: +b.cfg.n, mix: b.cfg.mix } : { n: 10, mix: 'orig' } } };
+    S.babEdit = { g, i, sid: b ? b.sid : '', tab: 'set', dr: { name: b ? b.name : '', ids: b ? b.ids.slice() : [], custom: b ? (b.custom || []).map(baParseEntry) : [], text: '', dirty: false, lv: 'all', q: '', imgs: {}, imgDirty: false, imgLoad: '', hadN: [], cfg: (b && b.cfg && [10, 20, 30].indexOf(+b.cfg.n) >= 0 && BA_MIXES.indexOf(b.cfg.mix) >= 0) ? { n: +b.cfg.n, mix: b.cfg.mix } : { n: b && b.cfg && [10, 20, 30].indexOf(+b.cfg.n) >= 0 ? +b.cfg.n : 10, mix: 'even' } } };
     const dr0 = S.babEdit.dr; dr0.text = dr0.custom.map(baLineOf).join('\n');
     dr0.hadN = Array.from(new Set(dr0.custom.filter(c => c.im).map(c => c.n))).filter(n => n >= 1 && n <= 9);
     if(dr0.hadN.length){
@@ -2083,9 +2084,9 @@ const actions = {
       withImg.forEach(c => { if(!c.n){ let k = 1; while(k < nDocs && cnt[k] >= BA_IMG_PER_DOC) k++; c.n = k; cnt[k]++; } });
       const imgDocs = Array.from({ length: nDocs }, () => ({})); withImg.forEach(c => { imgDocs[c.n - 1][c.im] = dr.imgs[c.im]; });
       const custom = dr.custom.map(c => { const o = baEncEntry(c); if(c.im && dr.imgs[c.im]) o.im = c.n + c.im; return o; });
-      const r = await DATA.saveBaBank(g, A.babslots, E.i, E.sid, { name, ids, custom, cfg: (A.plan.active && !(dr.cfg.n === 10 && dr.cfg.mix === 'orig')) ? { n: dr.cfg.n, mix: dr.cfg.mix } : null, imgDocs: dr.imgDirty ? imgDocs : null, hadImgDocs: dr.hadN });
+      const r = await DATA.saveBaBank(g, A.babslots, E.i, E.sid, { name, ids, custom, cfg: (A.plan.active && !(dr.cfg.n === 10 && dr.cfg.mix === 'even')) ? { n: dr.cfg.n, mix: dr.cfg.mix } : null, imgDocs: dr.imgDirty ? imgDocs : null, hadImgDocs: dr.hadN });
       A.babslots = r.slots;
-      const rec = { slot: E.i, sid: r.sid, name, ids, custom, cfg: (A.plan.active && !(dr.cfg.n === 10 && dr.cfg.mix === 'orig')) ? { n: dr.cfg.n, mix: dr.cfg.mix } : null };
+      const rec = { slot: E.i, sid: r.sid, name, ids, custom, cfg: (A.plan.active && !(dr.cfg.n === 10 && dr.cfg.mix === 'even')) ? { n: dr.cfg.n, mix: dr.cfg.mix } : null };
       const at = A.babanks[g].findIndex(x => x.sid === r.sid);
       if(at >= 0) A.babanks[g][at] = rec; else A.babanks[g].push(rec);
       A.babanks[g].sort((a, b) => a.slot - b.slot);

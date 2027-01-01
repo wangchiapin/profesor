@@ -148,7 +148,7 @@ server.listen(0, 'localhost', async () => {
     await page.click('[data-act=babedit]'); await page.waitForSelector('#babName');
     const tabs = await page.$$eval('.etabs .pill', els => els.map(e => e.textContent.trim()));
     ok(tabs.join('|') === '回上一頁|設定|挑句子|自己寫句子|積木組句|句庫內的句子', '編輯頁分頁：設定｜挑句子｜自己寫句子｜積木組句｜句庫內的句子', tabs);
-    ok((await text(page, '#babCard')).includes('已選 0 句（最少 10 句、最多 80 句）'), '設定頁顯示張數與上限（訂閱 80）');
+    ok((await text(page, '#babCard')).includes('整個句庫已選 0 句（自己寫、挑句子、積木組句一起算；最少 10 句、最多 80 句）'), '設定頁顯示張數與上限（訂閱 80）');
     await page.fill('#babName', '第三週複習');
     // 先存 3 句 → 不夠 10 句
     await page.click('[data-act=edtab][data-k=pick]'); await page.waitForSelector('.brow');
@@ -156,15 +156,15 @@ server.listen(0, 'localhost', async () => {
     ok((await text(page, '#babList')).includes('第 1 關'), '每句顯示所屬關卡');
     for(let i = 0; i < 3; i++) await page.click('#babList .brow:nth-child(' + (i + 2) + ')');
     await page.click('[data-act=babsave]');
-    ok((await text(page, '#babCard')).includes('至少要 10 句，現在只有 3 句。'), '不到 10 句：存不了，顯示原因');
+    ok((await text(page, '#babCard')).includes('整個句庫至少要 10 句才能儲存，現在有 3 句'), '不到 10 句：存不了，顯示原因');
     ok(!Object.keys((await db(page)).shared_babanks || {}).length, '沒有寫進資料庫');
     // 整關加入 → 超過 80
     await page.click('[data-act=babfilter][data-k="1"]'); await page.click('[data-act=babaddlv]');
-    ok((await text(page, '#babCard')).includes('已選 152 句') || (await text(page, '#babCard')).includes('已選 15'), '整關加入：一次加進該關全部句子');
+    ok((await text(page, '#babCard')).includes('整個句庫已選 152 句') || (await text(page, '#babCard')).includes('整個句庫已選 15'), '整關加入：一次加進該關全部句子');
     await page.click('[data-act=babsave]');
     ok((await text(page, '#babCard')).includes('最多 80 句'), '超過 80 句：存不了');
     await page.click('[data-act=babremlv]');
-    ok((await text(page, '#babCard')).includes('已選 0 句') , '整關移除', (await text(page, '#babCard')).slice(0, 80));
+    ok((await text(page, '#babCard')).includes('整個句庫已選 0 句') , '整關移除', (await text(page, '#babCard')).slice(0, 80));
     // 搜尋 + 逐句勾選
     await page.fill('#babQ', '書'); await page.waitForTimeout(100);
     const shown = (await page.$$('#babList .brow')).length;
@@ -293,18 +293,18 @@ server.listen(0, 'localhost', async () => {
     // 沒有按產生就存檔
     await page.fill('#babText', '他 把 垃圾 放在 銀行 上面｜Puso la basura encima del banco.｜He put the trash on the bank.\n我 把 書 放在 桌子上｜Puse el libro.');
     await page.click('[data-act=babsave]'); t = await text(page, '#babCard');
-    ok(t.includes('請先按「產生讀音」'), '改了文字沒按「產生讀音」：不能存');
+    ok(t.includes('請先按「讀音及翻譯」'), '改了文字沒按「讀音及翻譯」：不能存');
     // 重新產生：沒改的那一行保留老師改過的讀音
     await page.click('[data-act=babgen]'); await page.waitForTimeout(300);
     ok((await page.$eval('input[data-bc="0"][data-bt="2"]', e => e.value)) === 'lā jī' && (await page.$$('.bcard')).length === 2, '重新產生：沒改的句子保留老師改過的讀音，新增的句子照規則產生');
     // 不到 10 句
     await page.click('[data-act=babsave]');
-    ok((await text(page, '#babCard')).includes('至少要 10 句，現在只有 2 句'), '自己寫的句子也算進句數：不到 10 句存不了');
+    ok((await text(page, '#babCard')).includes('整個句庫至少要 10 句才能儲存，現在有 2 句'), '自己寫的句子也算進句數：不到 10 句存不了');
     // 補到 10 句
     const nouns = ['杯子', '包包', '筆', '手機', '鑰匙', '帽子', '外套', '蘋果'];
     const lines = ['他 把 垃圾 放在 銀行 上面｜Puso la basura encima del banco.｜He put the trash on the bank.', '我 把 書 放在 桌子上｜Puse el libro.'].concat(nouns.map((n, i) => '她 把 ' + n + ' 放在 桌子上｜Puso el objeto ' + i + '.'));
     await gen(lines.join('\n'));
-    ok((await page.$$('.bcard')).length === 10 && (await text(page, '#babCard')).includes('已選 10 句'), '10 句：計數顯示已選 10 句');
+    ok((await page.$$('.bcard')).length === 10 && (await text(page, '#babCard')).includes('整個句庫已選 10 句'), '10 句：計數顯示已選 10 句');
     ok((await page.$eval('input[data-bc="0"][data-bt="2"]', e => e.value)) === 'lā jī', '再次產生仍保留改過的讀音');
     await page.click('[data-act=edtab][data-k=set]'); await page.fill('#babName', '自己寫的');
     await page.click('[data-act=babsave]'); await page.waitForSelector('#babCard .setrow');
@@ -322,7 +322,7 @@ server.listen(0, 'localhost', async () => {
     await page.click('[data-act=babcdel]'); ok((await page.$$('.brow.static')).length === 9, '可以刪掉一句自己寫的');
     // 混合：挑句子 + 自己寫
     await page.click('[data-act=edtab][data-k=pick]'); await page.waitForSelector('#babList .brow'); await page.click('#babList .brow:nth-child(2)');
-    ok((await text(page, '#babCard')).includes('已選 10 句'), '挑的句子與自己寫的句子合起來算句數');
+    ok((await text(page, '#babCard')).includes('整個句庫已選 10 句'), '挑的句子與自己寫的句子合起來算句數');
     await page.click('[data-act=babsave]'); await page.waitForSelector('#babCard .setrow');
     const b2 = Object.values((await db(page)).shared_babanks)[0];
     ok(b2.ids.length === 1 && b2.custom.length === 9, '混合句庫：1 句挑的＋9 句自己寫的');
@@ -648,8 +648,8 @@ server.listen(0, 'localhost', async () => {
   console.log('\n[H] 句庫設定：題數與題型比例（訂閱老師可選、免費版鎖住）');
   { const { page, errors, ctx } = await open(browser, { q: '?dev=ba,bei', hash: '#/game/ba/content' });
     await page.waitForSelector('#babCard'); await page.click('[data-act=babedit]'); await page.waitForSelector('#babName');
-    ok((await page.$$('[data-act=babcfg][data-f=n]')).length === 3 && (await page.$$('[data-act=babcfg][data-f=mix]')).length === 5, '設定分頁：3 個題數、5 種比例');
-    ok(await page.$eval('[data-act=babcfg][data-f=n][data-v="10"]', e => e.classList.contains('on')) && await page.$eval('[data-act=babcfg][data-f=mix][data-v=orig]', e => e.classList.contains('on')), '預設：10 題、照原本');
+    ok((await page.$$('[data-act=babcfg][data-f=n]')).length === 3 && (await page.$$('[data-act=babcfg][data-f=mix]')).length === 4, '設定分頁：3 個題數、4 種比例');
+    ok(await page.$eval('[data-act=babcfg][data-f=n][data-v="10"]', e => e.classList.contains('on')) && await page.$eval('[data-act=babcfg][data-f=mix][data-v=even]', e => e.classList.contains('on')), '預設：10 題、平均');
     await page.click('[data-act=babcfg][data-f=n][data-v="30"]'); await page.click('[data-act=babcfg][data-f=mix][data-v=L]');
     ok(await page.$eval('[data-act=babcfg][data-f=n][data-v="30"]', e => e.classList.contains('on')) && await page.$eval('[data-act=babcfg][data-f=mix][data-v=L]', e => e.classList.contains('on')), '選 30 題、多聽力');
     await page.click('[data-act=edtab][data-k=pick]'); await page.waitForSelector('#babList .brow'); for(let i = 0; i < 10; i++) await page.click('#babList .brow:nth-child(' + (i + 2) + ')');
@@ -658,10 +658,10 @@ server.listen(0, 'localhost', async () => {
     ok(b.cfg && b.cfg.n === 30 && b.cfg.mix === 'L', '存檔：shared_babanks 有 cfg {n:30, mix:L}', b.cfg);
     await page.click('[data-act=babedit][data-k="0"]'); await page.waitForSelector('#babName');
     ok(await page.$eval('[data-act=babcfg][data-f=n][data-v="30"]', e => e.classList.contains('on')) && await page.$eval('[data-act=babcfg][data-f=mix][data-v=L]', e => e.classList.contains('on')), '再編輯：設定讀回來');
-    await page.click('[data-act=babcfg][data-f=n][data-v="10"]'); await page.click('[data-act=babcfg][data-f=mix][data-v=orig]');
+    await page.click('[data-act=babcfg][data-f=n][data-v="10"]'); await page.click('[data-act=babcfg][data-f=mix][data-v=even]');
     await page.click('[data-act=babsave]'); await page.waitForSelector('#babCard .setrow');
     b = Object.values((await db(page)).shared_babanks)[0];
-    ok(!('cfg' in b), '改回 10 題、照原本：不存 cfg（文件保持簡單）');
+    ok(!('cfg' in b), '改回 10 題、平均：不存 cfg（文件保持簡單）');
     ok(await noOverflow(page), '沒有橫向捲動'); ok(errors.length === 0, '沒有頁面錯誤', errors); await ctx.close(); }
   { const { page, errors, ctx } = await open(browser, { seedOpt: { pro: false }, q: '?dev=ba', hash: '#/game/ba/content' });
     await page.waitForSelector('#babCard'); await page.click('[data-act=babedit]'); await page.waitForSelector('#babName');
