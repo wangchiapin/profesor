@@ -1265,7 +1265,7 @@ server.listen(0, 'localhost', async () => {
   { const { page, errors, ctx } = await open(browser, { seedOpt: { pro: false }, ls: { profesorLang: 'tc' } });
     await page.setViewportSize({ width: 1366, height: 768 });
     await page.waitForSelector('.homeshell');
-    ok((await page.$$eval('.side button', b => b.map(x => x.textContent))).join() === '班級管理,小工具,遊戲', '索引：班級管理、小工具、遊戲');
+    ok((await page.$$eval('.side button', b => b.map(x => x.textContent))).join() === '班級管理,小工具,遊戲,留言板', '索引：班級管理、小工具、遊戲、留言板');
     ok((await page.$$('[data-act=nav][data-r=classes]')).length === 1 && !(await page.$('#planBar button')), '方案那一行沒有「管理班級」按鈕，入口只在索引');
     const links = await page.$$eval('.tile.tool', a => a.map(x => [x.dataset.tool, (x.querySelector('a') || {}).href || '']));
     ok(links.map(x => x[0]).join() === 'gram,pinyin,lookup,story,bubble', '五個小工具', links);

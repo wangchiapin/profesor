@@ -133,6 +133,12 @@
 - **自訂句子的圖片（7-49）**：訂閱老師每句可加 1 張圖（`app.js` `baImgCompress` 裁正方形、壓到 ≤50KB 的 JPEG），每庫最多 20 張，存在 `shared_babimgs/{句庫碼}_{1|2}` = `{owner, imgs:{圖片代號:dataURL}, updatedAt}`（每份最多 10 張，學生匿名可讀、只有訂閱老師本人能寫；規則在 game-kit 規則檔，**要貼進 Firebase**）；句子的 `custom[].im` = 「1或2＋圖片代號」。圖只在圖片有增減時才寫；刪句庫、刪光圖時一起刪。**額度風險**：所有遊戲共用 subscription-48d3c 專案的免費額度（每天讀 5 萬次、每月傳出 10GB），一輪約讀 3 次、下載約 1.3MB，所以遊戲端用 localStorage 記住圖片（版本＝句庫文件的 updatedAt），要定期到 Firebase 後台看用量。資料：`teacher_babanks/{uid}` = `{ ba:{'0'..'4':sid}, bei:{…}, updatedAt }`、`shared_babanks/{sid}` = `{ owner, game, slot, name, ids[], updatedAt }`（學生匿名可讀、本人才能寫；規則在 game-kit `subscription-48d3c.rules.txt`，**要整份貼進 Firebase**）。額度：把、被各自算，免費 1 個／每庫 10～50 句，訂閱 5 個／10～80 句。老師端：遊戲頁「自訂句庫」分頁（`app.js` 的 `baBankCardHtml`／`babEditorHtml`，編輯頁分頁「設定｜挑句子｜句庫內的句子」，只顯示文字、不顯示圖）；句子清單來自遊戲 repo 的 `sentences.json`（`tools/make_sentences.py` 從 `index.html` 的 `DATA` 產生，遊戲測試會檢查有沒有過期；**遊戲句子有增減時要重新執行**）。連結：試玩 `?bank=<句庫碼>&preview=1`（不記成績）；班級連結 `?class=<班級碼>&bank=<句庫碼>`，成績 `class_scores.k` ＝句庫碼，成績冊 `setLabel` 顯示「📚 句庫名」。遊戲端句庫模式見兩個遊戲 README。
 - 測試：`node tests/test_babei.js`（華師工具箱）、`node tests/test_babei_games.js`（兩個遊戲，要放在旁邊的資料夾）。
 
+## 留言板、寄信（2027-01-01）
+
+- **留言板** `#/board`（`js/board.js`）：登入的人都能看、寫，只顯示暱稱。`board_posts/{id}` = `{uid,name,message,createdAt}`；管理員另可寫 `admin`、`pinned`（公告置頂）、`reply`、`replyAt`。「隱藏」＝搬到 `board_hidden`（只有管理員讀得到）。私下給管理員的話仍走右上角「意見回饋」（`center_feedback`）。規則在 game-kit 的 `subscription-48d3c.rules.txt`，**要貼進 Firebase**。
+- **寄信** 管理後台「寄信」分頁（`js/admin-mail.js`）：全部／訂閱者（含試用）／非訂閱者／自己勾選。網頁只把信排進 `mail_queue`（只有管理員讀寫得到），由 share-zone 的 `apps-script/site-notify.gs` → `checkMail` 每 5 分鐘用 Gmail 一人寄一封，每天保留 5 封額度給通知信；剩餘額度寫在 `mail_status/quota`。啟用：貼上新版程式後執行一次 `setupCenterNotify`。
+- 測試：`node tests/test_board.js [截圖資料夾]`。
+
 ## 檔案
 
 ```
@@ -147,6 +153,8 @@ js/pubbank.js     公開句庫（A1／A2／B1、題包）的讀取
 js/corre.js       跑吧句庫編輯器、句庫 QR、學習單 PDF
 js/corre-text.js  句庫編輯器的四語文字
 js/books.js       成績簿表格與比比看常錯統計（只產生 HTML）
+js/board.js       留言板
+js/admin-mail.js  管理後台「寄信」
 js/app.js         畫面與操作
 js/qrcode.js      qrcode-generator 1.4.4（MIT，Kazuhiko Arase）
 （規則檔已全部移到 game-kit 的 firebase-rules/，這裡不再放）

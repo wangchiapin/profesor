@@ -200,7 +200,18 @@
     await act(async () => { await DATA.savePricing(o); A.d.pricing = o; A.pr = {}; A.msg = '價格已儲存。'; });
   }
 
+  // 寄信用的名單：有信箱的會員（不含管理員自己），訂閱＝方案還沒到期（含試用）
+  function people(){
+    if(!A.d) return null;
+    const seen = {};
+    return A.d.members.filter(m => m.email && m.email !== admin() && !seen[m.email] && (seen[m.email] = 1)).sort((a, b) => b.at - a.at).map(m => {
+      const p = planOfM(m.uid), on = planOk(p);
+      return { email: m.email, name: m.name, sub: on, label: on ? PLAN[p.plan] : p.plan === 'free' ? '免費' : '已到期' };
+    });
+  }
+
   window.ADMSUB = {
+    people,
     setup(c){ ctx = c; }, reset(){ A = blank(); }, load, html, nameOf, pendingCount, newCount, approve, reject, changePlan, renew, remind, savePrice,
     reload(){ A.msg = ''; A.pr = {}; return Promise.all([load(), ADMTEACH.reload()]); },
     clearMsg(){ A.msg = ''; },

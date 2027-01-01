@@ -565,7 +565,7 @@ details.hsec[open]>summary{margin-bottom:8px}
 .adm-pr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 14px;max-width:520px}
 .adm-act{padding:7px 0;border-bottom:1px solid var(--line);font-size:.9rem}
 .adm-msg{font-weight:700;color:var(--brown);margin:0 0 10px}
-@media (max-width:600px){ .adm-tabs{gap:12px} .adm-tabs button{font-size:.9rem} }
+@media (max-width:600px){ .adm-tabs{gap:9px} .adm-tabs button{font-size:.85rem} }
 .adm-mem{display:grid;grid-template-columns:minmax(0,400px) max-content;gap:12px;align-items:center}
 .adm-who{display:flex;flex-direction:column;gap:4px;min-width:0}
 .adm-mem select{width:170px}
@@ -592,3 +592,14 @@ details.hsec[open]>summary{margin-bottom:8px}
 .tu-scroll .tu-log:last-child{border-bottom:0}
 @media (min-width:1000px){ .tu-cols{grid-template-columns:minmax(0,3fr) minmax(330px,2fr);gap:24px} }
 .adm-use .tu-g th{background:rgba(31,74,56,.11);text-align:left}
+
+/* 留言板、寄信 */
+.bd-post p{overflow-wrap:anywhere}
+.bd-reply{margin:4px 0 4px 10px;padding:2px 12px;border-left:3px solid var(--brown)}
+.bd-reply p{margin:2px 0}
+.bd-reply b{color:var(--brown)}
+.adm-check{display:flex;gap:8px;align-items:center;margin:8px 0;font-weight:700}
+.adm-who-row{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.adm-who-row span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.adm-picks{max-height:300px;overflow-y:auto}
+.modal.bd .box{max-height:90dvh;overflow-y:auto}

@@ -6,6 +6,7 @@ const esc = BOOKS.esc;
 const app = document.getElementById('app');
 ADMINUI.setup({ get S(){ return S; }, esc, render: () => { if(S.route === 'home' || S.route === 'admin') render(); }, toast: m => toast(m),
   games: () => GAME_IDS.map(id => ({ id, name: T(GAME_KEY[id]) })), tools: () => TOOLS.map(t => ({ id: t.id, name: T('tool_' + t.id) })) });
+BOARD.setup({ get S(){ return S; }, esc, render: () => { if(S.route === 'board') render(); }, toast: m => toast(m) });
 const GAMES = ['corre', 'colores', 'bbk'];
 const GAME_KEY = { corre: 'gameCorre', colores: 'gameColores', bbk: 'gameBbk', dragon: 'gameDragon', ba: 'gameBa', bei: 'gameBei', rayo: 'gameRayo' };
 const GAME_DESC = { corre: 'gameCorreDesc', colores: 'gameColoresDesc', bbk: 'gameBbkDesc', dragon: 'gameDragonDesc', ba: 'gameBaDesc', bei: 'gameBeiDesc', rayo: 'gameRayoDesc' };
@@ -98,8 +99,9 @@ function parseHash(){
   if(r === 'help') return { route: 'home', cur: null, redirect: '#/game/' + S.g + '/help' };
   if(r === 'class' && /^\d{1,2}$/.test(h[1] || '')) return { route: 'class', cur: h[1] };
   if(r === 'bank' && /^\d{1,2}$/.test(h[1] || '')) return { route: 'bank', cur: h[1] };
+  if(r === 'board') return { route: 'board', cur: null };
   if(r === 'classes') return { route: 'classes', cur: h[1] === 'new' ? 'new' : null };
-  if(r === 'admin') return { route: 'admin', cur: ['members', 'price', 'feedback', 'usage', 'switch'].indexOf(h[1]) >= 0 ? h[1] : 'reqs' };
+  if(r === 'admin') return { route: 'admin', cur: ['members', 'price', 'mail', 'feedback', 'usage', 'switch'].indexOf(h[1]) >= 0 ? h[1] : 'reqs' };
   return { route: 'home', cur: null };
 }
 // 連結、成績分頁用的「現在選的班級」
@@ -147,6 +149,7 @@ async function onRoute(){
   S.bankMsg = ''; S.bbkEdit = null; S.bbkMsg = ''; S.colEdit = null; S.colMsg = ''; S.dragonEdit = null; S.dragonSetEdit = null; S.dragonMsg = ''; S.babEdit = null; S.babMsg = ''; S.rayoEdit = null; S.rayoMsg = '';
   S.wsSheet = null;
   render(); window.scrollTo(0, 0);
+  if(S.route === 'board' && S.acct === 'ok') await BOARD.load();
 }
 
 // ---- 載入 ----
@@ -156,7 +159,8 @@ async function loadAccount(){
   catch(e){ console.error(e); S.acct = 'error'; S.msg = err(e); }
   if(classesRedirect()) return;
   render();
-  ADMINUI.reset();
+  ADMINUI.reset(); BOARD.reset();
+  if(S.acct === 'ok' && S.route === 'board') BOARD.load();
   if(S.acct === 'ok' && S.a.admin) ADMINUI.load();   // 管理員：先讀回饋，左側「管理後台」才看得到未處理數
   if(S.acct === 'ok' && S.route === 'game' && S.gt === 'scores' && clsC()) loadBook();
 }
@@ -233,15 +237,19 @@ function toolTileHtml(t){
       : '<a class="pill fill sm" href="' + t.url + '" target="_blank" rel="noopener">' + esc(T('toolOpen')) + '</a>' + (off ? '<small>' + esc(T('toolOwnerOnly')) + '</small>' : '')) + '</div></div>';
 }
 // 左側快捷索引（窄螢幕變成上面一排按鈕）；「管理後台」只有管理員有
-function sideHtml(onAdmin){
-  const sec = (k, label) => '<button class="' + (!onAdmin && S.homeSec === k ? 'on' : '') + '" data-act="homejump" data-k="' + k + '">' + esc(label) + '</button>';
+function sideHtml(where){
+  const sec = (k, label) => '<button class="' + (!where && S.homeSec === k ? 'on' : '') + '" data-act="homejump" data-k="' + k + '">' + esc(label) + '</button>';
+  const page = (r, label) => '<button class="' + (where === r ? 'on' : '') + '" data-act="nav" data-r="' + r + '">' + label + '</button>';
   return '<nav class="side"><button data-act="nav" data-r="classes">' + esc(T('sideClasses')) + '</button>' + sec('tools', T('toolsTitle')) + sec('games', T('gamesTitle')) +
-    (S.a.admin ? '<button class="' + (onAdmin ? 'on' : '') + '" data-act="nav" data-r="admin">管理後台' + ADMINUI.badge() + '</button>' : '') + '</nav>';
+    page('board', esc(T('bdTitle'))) + (S.a.admin ? page('admin', '管理後台' + ADMINUI.badge()) : '') + '</nav>';
+}
+function boardHtml(){
+  return '<div class="homeshell">' + sideHtml('board') + '<div class="homemain">' + BOARD.html() + '</div></div>';
 }
 function adminHtml(){
   if(!S.a.admin) return homeHtml();
   const main = ADMINUI.html(S.cur);   // 要在左側選單之前算，紅色數字才是最新的
-  return '<div class="homeshell">' + sideHtml(true) + '<div class="homemain">' + main + '</div></div>';
+  return '<div class="homeshell">' + sideHtml('admin') + '<div class="homemain">' + main + '</div></div>';
 }
 function homeHtml(){
   const A = S.a, P = A.plan, nCls = Object.keys(A.classes).length;
@@ -260,7 +268,7 @@ function homeHtml(){
          : '<button class="pill fill sm" data-act="togame" data-g="' + g + '" data-t="content">' + esc(T('manage')) + '</button><a class="pill sm" href="' + esc(DATA.openUrl(g)) + '" target="_blank" rel="noopener">' + esc(T('openGame')) + '</a>') +
       '</div></div>';
   }).join('') + '</div></div>';
-  return plan + '<div class="homeshell">' + sideHtml(false) + '<div class="homemain">' + tools + games + '</div></div>';
+  return plan + '<div class="homeshell">' + sideHtml('') + '<div class="homemain">' + tools + games + '</div></div>';
 }
 // 索引亮哪一個：只換樣式，不重畫整頁
 function setHomeSec(k){
@@ -1504,6 +1512,7 @@ function bodyHtml(){
   switch(S.route){
     case 'classes': return classesHtml();
     case 'admin': return adminHtml();
+    case 'board': return boardHtml();
     case 'class': return classHtml();
     case 'game': return S.wsSheet ? wsSheetHtml() : gameHtml();
     case 'bank': return bankRouteHtml();
@@ -1716,6 +1725,20 @@ const actions = {
   admmf(el){ ADMSUB.setFilter(el.dataset.k); },
   admprsave(){ return run(() => ADMSUB.savePrice()); },
   admsubreload(){ return ADMSUB.reload(); },
+  mailto(el){ ADMMAIL.setTo(el.dataset.k); },
+  mailtest(){ return ADMMAIL.send(true); },
+  mailsend(){ return ADMMAIL.send(false); },
+  mailcancel(el){ return run(() => ADMMAIL.cancel(el.dataset.id)); },
+  mailcopy(el){ ADMMAIL.copy(el.dataset.id); },
+  mailreload(){ return ADMMAIL.load(); },
+  bdwrite(){ BOARD.write(); },
+  bdreload(){ return BOARD.load(); },
+  bdreply(el){ BOARD.reply(el.dataset.id); },
+  bdpin(el){ return run(() => BOARD.pin(el.dataset.id)); },
+  bdhide(el){ return run(() => BOARD.hide(el.dataset.id)); },
+  bdshow(el){ return run(() => BOARD.show(el.dataset.id)); },
+  bddel(el){ return run(() => BOARD.remove(el.dataset.id)); },
+  bdhidden(){ BOARD.toggleHidden(); },
   homejump(el){
     if(S.route !== 'home'){ const k0 = el.dataset.k; S.homeSec = k0; go('home'); setTimeout(() => actions.homejump(el), 60); return; }
     const k = el.dataset.k, sec = document.getElementById(k === 'games' ? 'homeGames' : 'homeTools');
@@ -2374,6 +2397,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const pl = e.target.closest('[data-admplan]'); if(pl){ ADMSUB.changePlan(pl.dataset.admplan, pl.value); return; }
+  const mp = e.target.closest('[data-mailpick]'); if(mp){ ADMMAIL.pick(mp.dataset.mailpick, mp.checked); return; }
   const sw = e.target.closest('[data-admsw]'); if(sw){ ADMINUI.setSwitch(sw.dataset.admsw, sw.checked); return; }
   const s = e.target.closest('[data-sel]'); if(!s) return;
   { const m = /^(corre)(src|lv)$/.exec(s.dataset.sel || '');
@@ -2407,6 +2431,8 @@ document.addEventListener('change', e => {
   render();
 });
 document.addEventListener('input', e => {
+  if(e.target.matches('[data-mailf]')){ ADMMAIL.draft(e.target.dataset.mailf, e.target.value); return; }
+  if(e.target.matches('[data-mailq]')){ ADMMAIL.search(e.target.value); return; }
   if(e.target.matches('[data-admq]')){ ADMSUB.search(e.target.value); return; }
   if(e.target.matches('[data-admpr]')){ ADMSUB.draft(e.target.dataset.admpr, e.target.value); return; }
   if(e.target.id === 'rwsText' && S.rws){ S.rws.text = e.target.value; S.rws.prev = null; }

@@ -608,6 +608,40 @@ const setFeedbackDone = (id, done) => db.collection('center_feedback').doc(id).u
 const deleteFeedback = id => db.collection('center_feedback').doc(id).delete();
 const setSwitch = (id, off) => db.collection('portalStatus').doc('center-' + id).set({ off });
 
-window.DATA = { loadTeacherUse, loadStudentPlays, loadSubData, setMembersSeen, saveMemberPlan, approveRequest, rejectRequest, addActivity, savePricing, loadFeedback, setFeedbackDone, deleteFeedback, setSwitch, openUrl, withOwner, isAdminMode, ADM, get MAX_CLASSES(){ return adminMode ? ADM.classes : planOn ? MAX_CLASSES : FREE_CLASSES; }, get DRAGON_THEMES_MAX(){ return adminMode ? ADM.themes : planOn ? DRAGON_THEMES_MAX : DRAGON_FREE_THEMES; }, get DRAGON_WORDS_MAX(){ return adminMode ? ADM.words : DRAGON_WORDS_MAX; }, get DRAGON_SETS_MAX(){ return adminMode ? ADM.sets : planOn ? DRAGON_SETS_MAX : DRAGON_FREE_SETS; }, init, onUser, login, logout, loadAccount, createClass, saveClass, deleteClass, loadScores, loadPlays, deleteDocs, sendFeedback,
+// ---- 留言板（公開）：登入的人都讀得到；隱藏的搬到 board_hidden（只有管理員讀得到）----
+const rows = s => s.docs.map(d => { const x = d.data(); return Object.assign({}, x, { id: d.id, at: tsMs(x.createdAt) || 0 }); });
+async function loadBoard(admin){
+  const c = db.collection('board_posts');
+  const [pin, last, hid] = await Promise.all([c.where('pinned', '==', true).get(), c.orderBy('createdAt', 'desc').limit(100).get(),
+    admin ? db.collection('board_hidden').limit(200).get() : { docs: [] }]);
+  const all = {}; rows(pin).concat(rows(last)).forEach(p => { all[p.id] = p; });
+  const desc = (a, b) => b.at - a.at;
+  return { list: Object.values(all).sort(desc), hidden: rows(hid).sort(desc) };
+}
+const addPost = o => db.collection('board_posts').add(Object.assign({ uid: auth.currentUser.uid, createdAt: serverTs() }, o));
+const replyPost = (id, reply) => db.collection('board_posts').doc(id).update({ reply, replyAt: serverTs() });
+const pinPost = (id, pinned) => db.collection('board_posts').doc(id).update({ pinned });
+const deletePost = (id, col) => db.collection(col).doc(id).delete();
+// 隱藏／取消隱藏：寫到另一邊、刪掉原本的，兩件事一起成功或一起沒動
+async function moveRow(id, from, to){
+  const ref = db.collection(from).doc(id), s = await ref.get();
+  if(!s.exists) return;
+  const b = db.batch(); b.set(db.collection(to).doc(id), s.data()); b.delete(ref); await b.commit();
+}
+
+// ---- 寄信（只有管理員）：排進 mail_queue，Google 程式寄出 ----
+async function loadMails(){
+  const s = await db.collection('mail_queue').orderBy('createdAt', 'desc').limit(30).get();
+  return rows(s).map(m => Object.assign(m, { to: m.to || [], failed: m.failed || [], sent: m.sent || 0, total: m.total || 0 }));
+}
+// Google 寄信程式每次執行都會回報今天還能寄幾人
+async function loadMailQuota(){
+  const s = await db.collection('mail_status').doc('quota').get();
+  return s.exists ? { left: s.data().left, at: tsMs(s.data().at) || 0 } : null;
+}
+const queueMail = m => db.collection('mail_queue').add({ to: m.to, total: m.to.length, sent: 0, failed: [], subject: m.subject, body: m.body, test: !!m.test, status: 'pending', createdAt: serverTs() });
+const deleteMail = id => db.collection('mail_queue').doc(id).delete();
+
+window.DATA = { loadBoard, addPost, replyPost, pinPost, deletePost, moveRow, loadMails, loadMailQuota, queueMail, deleteMail, loadTeacherUse, loadStudentPlays, loadSubData, setMembersSeen, saveMemberPlan, approveRequest, rejectRequest, addActivity, savePricing, loadFeedback, setFeedbackDone, deleteFeedback, setSwitch, openUrl, withOwner, isAdminMode, ADM, get MAX_CLASSES(){ return adminMode ? ADM.classes : planOn ? MAX_CLASSES : FREE_CLASSES; }, get DRAGON_THEMES_MAX(){ return adminMode ? ADM.themes : planOn ? DRAGON_THEMES_MAX : DRAGON_FREE_THEMES; }, get DRAGON_WORDS_MAX(){ return adminMode ? ADM.words : DRAGON_WORDS_MAX; }, get DRAGON_SETS_MAX(){ return adminMode ? ADM.sets : planOn ? DRAGON_SETS_MAX : DRAGON_FREE_SETS; }, init, onUser, login, logout, loadAccount, createClass, saveClass, deleteClass, loadScores, loadPlays, deleteDocs, sendFeedback,
   ensureColoresSid, saveColoresCfg, deleteColoresCfg, coloresLinkOff, linkColoresPractice, coloresMax, saveBbkSet, deleteBbkSet, ensureBbkSid, bbkMax, saveRayoBank, deleteRayoBank, ensureRayoSid, linkRayoPractice, linkRayoJoin, linkRayo, saveDragonTheme, deleteDragonTheme, saveDragonSet, deleteDragonSet, ensureDragonSid, linkDragonQuick, linkDragonSet, linkDragon, DRAGON_WORDS_MIN, saveCorreBank, deleteCorreBank, saveBaBank, loadBaImgs, deleteBaBank, loadSentences, loadSentenceTokens, loadBlocks, linkBaBankPractice, linkCorrePractice, linkCorre, linkCorrePublic, linkColores, linkBbk, linkBbkPractice, linkBaBei, explain, isRealUser, PORTAL_URL, GAME_URL, TEACHER_URL, tsMs };
 })();

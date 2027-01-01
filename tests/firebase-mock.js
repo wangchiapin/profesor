@@ -21,6 +21,14 @@
     // 管理員：規則最上面有「管理員可讀寫全部」（isAdmin：a2224907@gmail.com 且信箱已驗證），所有集合都放行
     if(user && user.email === 'a2224907@gmail.com' && user.emailVerified === true) return;
     if(c === 'portalStatus') deny();
+    // 留言板：照 game-kit firebase-rules/subscription-48d3c.rules.txt 的重點模擬（本人只能新增 uid、name、message、createdAt 四個欄位）
+    if(c === 'board_posts'){
+      if(!user || user.isAnonymous || data.uid !== user.uid || col(pid, c)[id]) deny();
+      if(Object.keys(data).sort().join() !== 'createdAt,message,name,uid') deny();
+      if(!(data.name.length >= 1 && data.name.length <= 20 && data.message.length >= 1 && data.message.length <= 500)) deny();
+      return;
+    }
+    if(c === 'board_hidden' || c === 'mail_queue') deny();
     // 登入次數：本人才能寫、每次只能加 1、間隔要超過 30 分鐘（window.__noLoginRule＝模擬規則還沒貼）
     if(c === 'site_logins'){
       const old = col(pid, c)[id];
@@ -157,7 +165,7 @@
         let ids = Object.keys(col(pid, c)).filter(id => filters.every(([f, op, v]) => OPS[op](col(pid, c)[id][f], v)));
         if(ord){ ids.sort((a, b) => { const x = col(pid, c)[a][ord], y = col(pid, c)[b][ord]; return x < y ? -1 : x > y ? 1 : 0; }); if(after) ids = ids.filter(id => col(pid, c)[id][ord] > after.data()[ord]); }
         if(dir === 'desc') ids.reverse();
-        if(c === 'center_feedback') needAdmin(auth.currentUser);
+        if(c === 'center_feedback' || c === 'board_hidden' || c === 'mail_queue') needAdmin(auth.currentUser);
         if(pid === 'memorma-24dab' && (c === 'visits' || c === 'plays')) needAdmin(auth.currentUser);
         if(c === 'class_plays' && !isAdm(auth.currentUser) && !filters.some(([f, , v]) => f === 'owner' && auth.currentUser && v === auth.currentUser.uid)) deny();
         if(lim != null) ids = ids.slice(0, lim);
@@ -172,8 +180,8 @@
       id,
       get: async () => { window.__reads[pid] = (window.__reads[pid] || 0) + 1; return docSnap(pid, c, id); },
       set: async (d, opt) => { const v = Object.assign({}, opt && opt.merge ? col(pid, c)[id] : {}, stamp(d)); (function nest(x, inArr){ if(Array.isArray(x)){ if(inArr) throw new Error('Function DocumentReference.set() called with invalid data. Nested arrays are not supported (found in document ' + c + '/' + id + ')'); x.forEach(y => nest(y, true)); } else if(x && typeof x === 'object' && !(x instanceof Date) && typeof x.toMillis !== 'function') Object.keys(x).forEach(k => nest(x[k], false)); })(v, false); checkWrite(pid, c, id, v, auth.currentUser); col(pid, c)[id] = clone(v); window.__writes.push(c + '/' + id); },
-      update: async d => { if(c === 'center_feedback') needAdmin(auth.currentUser); Object.assign(col(pid, c)[id], clone(stamp(d))); window.__writes.push(c + '/' + id); },
-      delete: async () => { if(c === 'center_feedback') needAdmin(auth.currentUser); delete col(pid, c)[id]; window.__writes.push('del ' + c + '/' + id); }
+      update: async d => { if(c === 'center_feedback' || c === 'board_posts') needAdmin(auth.currentUser); Object.assign(col(pid, c)[id], clone(stamp(d))); window.__writes.push(c + '/' + id); },
+      delete: async () => { if(c === 'center_feedback' || c === 'mail_queue' || c === 'board_hidden') needAdmin(auth.currentUser); if(c === 'board_posts' && !isAdm(auth.currentUser) && !(auth.currentUser && (col(pid, c)[id] || {}).uid === auth.currentUser.uid)) deny(); delete col(pid, c)[id]; window.__writes.push('del ' + c + '/' + id); }
     });
     return {
       collection: c => Object.assign(Query(pid, c, [], null), {
