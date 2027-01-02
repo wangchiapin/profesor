@@ -1028,8 +1028,10 @@ function babEditorHtml(){
       (dr.ids.length ? dr.ids.map(id => { const x = byId.get(id); return x ?
       '<div class="brow on static"><span class="bt"><b>' + esc(baSentText(x)) + '</b><small>' + esc(baSentTr(x)) + '</small></span><span class="bl">' + esc(T('levelN', { n: x.lv })) + '</span><button class="x" data-act="babrm" data-k="' + id + '" aria-label="' + esc(T('del')) + '">✕</button></div>' : ''; }).join('') : '');
   }
-  if(S.babMsg) h += '<div class="err">' + esc(S.babMsg) + '</div>';
-  return h + '<div class="row"><button class="pill fill sm" data-act="babsave">' + esc(T('save')) + '</button><button class="pill sm" data-act="babcancel">' + esc(T('cancel')) + '</button></div></div>';
+  // 儲存列固定在畫面底部（清單再長都按得到），錯誤訊息也放在這裡
+  return h + '<div class="savebar babar">' + (S.babMsg ? '<div class="err">' + esc(S.babMsg) + '</div>' : '') +
+    '<button class="pill fill sm" data-act="babsave">' + esc(T('save')) + '</button><button class="pill sm" data-act="babcancel">' + esc(T('cancel')) + '</button>' +
+    '<span class="babn' + (baTot(dr) < BA_MIN || baTot(dr) > max ? ' bad' : '') + '">' + esc(T('baPicked', { n: baTot(dr) })) + '</span></div></div>';
 }
 function baSoonHtml(what){ return '<div class="card"><div class="notice">🚧 ' + esc(T(what)) + '</div></div>'; }
 function gameLinksHtml(g){

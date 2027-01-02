@@ -399,3 +399,8 @@ node tests/test_dragon.js [截圖資料夾]   # 墨龍（需 CORRE_LIBS，遊戲
 - `TOOLS` 加 `secreto`（上課組，開 numero-secreto）；預設維修中，要在分享區後台打開 `tool-secreto`。
 - 分享區的卡片也從「小遊戲」搬到「教學小工具」；限台灣清單仍包含它（代號 `secreto`）。
 - 規則 `teacher_use` 清單加 `tool_secreto`；遊玩紀錄照舊用 `numero_secreto`。
+
+## 把／被句庫編輯頁：儲存列固定在底部、說明文字改寫（2027-01-02，版本 7-108）
+
+- 五個分頁的「儲存／取消」固定在畫面底部（`.savebar.babar`），旁邊顯示「已選 N 句」，儲存失敗的原因也顯示在這裡。
+- 句數說明、抽題說明、題型說明改寫（四種介面語言一起改）。

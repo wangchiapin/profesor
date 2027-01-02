@@ -502,7 +502,9 @@ details.hsec[open]>summary{margin-bottom:8px}
 .brow .bt b{display:block;font-size:1.05rem;word-break:break-all}
 .brow .bt small{display:block;font-size:.8rem;color:#777;margin-top:2px}
 .brow .bl{flex:0 0 auto;font-size:.78rem;color:#777;white-space:nowrap}
-.babcount.bad{color:#c0392b;font-weight:700}
+.babcount.bad,.babn.bad{color:#c0392b;font-weight:700}
+.babar .err{flex:1 0 100%;margin:0}
+.babn{margin-left:auto}
 /* 把／被 自己寫句子 */
 .bcard{border:1.5px solid var(--line);border-radius:3px;background:#fff;padding:8px 10px;margin:8px 0}
 .bch{display:flex;justify-content:space-between;align-items:center}
