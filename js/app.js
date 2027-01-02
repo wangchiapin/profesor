@@ -1005,7 +1005,7 @@ function babEditorHtml(){
   }else if(tab === 'blk'){
     h += cnt + babBlkHtml(E);
   }else if(tab === 'write'){
-    h += cnt + '<p class="hint">' + esc(T('baWriteHint')) + '</p><div class="field"><textarea id="babText" rows="6" placeholder="' + esc(T('baWriteEx')) + '">' + esc(dr.text) + '</textarea></div>' +
+    h += cnt + '<p class="hint">' + esc(T('baWriteHint')) + '</p><div class="field"><textarea id="babText" rows="6" placeholder="' + esc(T(g === 'bei' ? 'baWriteExBei' : 'baWriteEx')) + '">' + esc(dr.text) + '</textarea></div>' +
       '<div class="row"><button class="pill sm" data-act="babgen">' + esc(T('baGen')) + '</button></div>' +
       (dr.note ? '<p class="hint"><b>' + esc(dr.note) + '</b></p>' : '') +
       (dr.custom.length ? '<p class="hint">' + esc(T('baHowNone')) + '</p><p class="hint">' + esc(T('baHowPic')) + '</p><p class="hint">' + esc(T('baImgNote')) + (dr.imgLoad === 'fail' ? ' <b>' + esc(T('baImgLoadFail')) + '</b>' : '') + '</p>' : '') +

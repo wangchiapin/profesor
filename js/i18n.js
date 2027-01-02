@@ -222,6 +222,7 @@ const D = {
   baTrWait: ["自動翻譯中…", "自动翻译中…", "Traduciendo…", "Translating…"],
   baTrDone: ["已自動翻譯，請檢查。要改的話，直接改上面的文字，再按一次「讀音及翻譯」。", "已自动翻译，请检查。要改的话，直接改上面的文字，再按一次“读音及翻译”。", "Traducido automáticamente: revísalo. Para cambiarlo, edita el texto de arriba y vuelve a pulsar «Lecturas y traducción».", "Translated automatically — please check. To change it, edit the text above and press “Readings and translation” again."],
   baWriteEx: ["例：我 把 書 放在 桌子上｜Puse el libro sobre la mesa.｜I put the book on the table.", "例：我 把 书 放在 桌子上｜Puse el libro sobre la mesa.｜I put the book on the table.", "Ej.: 我 把 書 放在 桌子上｜Puse el libro sobre la mesa.｜I put the book on the table.", "e.g. 我 把 書 放在 桌子上｜Puse el libro sobre la mesa.｜I put the book on the table."],
+  baWriteExBei: ["例：杯子 被 他 打破了｜La taza fue rota por él.｜The cup was broken by him.", "例：杯子 被 他 打破了｜La taza fue rota por él.｜The cup was broken by him.", "Ej.: 杯子 被 他 打破了｜La taza fue rota por él.｜The cup was broken by him.", "e.g. 杯子 被 他 打破了｜La taza fue rota por él.｜The cup was broken by him."],
   baGen: ["讀音及翻譯", "读音及翻译", "Lecturas y traducción", "Readings and translation"],
   baGenWait: ["產生中…", "产生中…", "Generando…", "Generating…"],
   baGtFail: ["讀音資料載入失敗，請稍後再試。", "读音资料载入失败，请稍后再试。", "No se pudieron cargar los datos de lectura; inténtalo más tarde.", "Could not load the reading data; please try again later."],
