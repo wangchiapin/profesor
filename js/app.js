@@ -867,49 +867,68 @@ function babCfgHtml(dr){
     '<div class="field"><label>' + esc(T('baCfgMix')) + lock + '</label><div class="row">' + row('mix', BA_MIXES, v => T({ even: 'baMixEven', A: 'baMixA', L: 'baMixL', P: 'baMixP' }[v])) + '</div></div>' +
     '<p class="hint">' + esc(T('baCfgHint')) + '</p>';
 }
-// ---- 把：積木組句（人物＋物品＋地點，圖由遊戲現場畫；只存「人物.物品.地點」配方）----
+// ---- 把／被：積木組句（物品＋誰＋動作，圖由遊戲現場畫；只存配方）----
+// 第三個選單把「放到哪裡」和「其他動作」放在一起。配方：放到哪裡＝「人物.物品.地點」、其他動作＝「事件.人物」，兩個遊戲都認得。
+// 兩邊的詞分別在兩個遊戲的 blocks.json（放到哪裡在把、事件在被、主動句的西英文在把），所以兩份都要讀。
 function baBlocks(g){
   const st = S.babBlk[g];
   if(st && st.d) return st.d;
   if(!st){
     S.babBlk[g] = { loading: true };
-    DATA.loadBlocks(g).then(d => { S.babBlk[g] = { d }; if(S.babEdit) render(); })
+    Promise.all([DATA.loadBlocks('ba'), DATA.loadBlocks('bei')]).then(([ba, bei]) => { S.babBlk[g] = { d: blkMerge(g, ba, bei) }; if(S.babEdit) render(); })
       .catch(e => { console.warn('blocks', e); S.babBlk[g] = { fail: true }; if(S.babEdit) render(); });
   }
   return null;
 }
+// 依物品的中文名稱把兩邊合起來：obs = [{ k: 名稱, tk, es, en, p: 放置用的物品或 null, evs: 事件 }]
+function blkMerge(g, ba, bei){
+  const name = tk => String(tk).split('|')[0], map = new Map();
+  const noArt = t => String(t).replace(/^(el|la|los|las|the) /i, '');
+  ba.ob.forEach(o => map.set(name(o.tk), { k: name(o.tk), tk: o.tk, es: noArt(o.es), en: noArt(o.en), p: o, evs: [] }));
+  const act = new Map(ba.ev.map(e => [e.k, e]));
+  bei.ev.forEach(e => {
+    if(g !== 'bei' && !act.has(e.k)) return;
+    const n = name(e.tk);
+    if(!map.has(n)) map.set(n, { k: n, tk: e.tk, es: noArt(e.es.replace(/^Se perdió | (fue|fueron) .*$/g, '')), en: noArt(e.en.replace(/ (was|were|got) .*$/, '')), p: null, evs: [] });
+    map.get(n).evs.push(e);
+  });
+  return { g, who: g === 'bei' ? bei.who : ba.who, obs: [...map.values()], pl: ba.pl, vb: ba.vb, act, ba: ba.ba, bei: bei.bei, le: bei.le };
+}
+const blkActs = (d, ob) => (ob.p ? d.pl.filter(p => ob.p.to[p.k]).map(p => 'p:' + p.k) : []).concat(ob.evs.map(e => 'e:' + e.k));
+const blkNoWho = (d, ob, act) => d.g === 'bei' && ob.evs.some(e => e.nw && 'e:' + e.k === act);   // 這個說法不能接「被誰」（例：弄丟）
 function blkSel(E, d){
-  if(E.g === 'bei'){   // 被：動作 → 物品（＝一個事件）＋（誰，可不指定）
-    const b = E.blk || (E.blk = { who: '', vb: d.ev[0].vb, ev: d.ev[0].k });
-    if(b.who && !d.who.some(w => w.k === b.who)) b.who = '';
-    if(!d.ev.some(e => e.vb === b.vb)) b.vb = d.ev[0].vb;
-    if(!d.ev.some(e => e.k === b.ev && e.vb === b.vb)) b.ev = d.ev.find(e => e.vb === b.vb).k;
-    if(d.ev.find(e => e.k === b.ev).nw) b.who = '';   // 這個事件的說法不能接「被誰」（例：弄丟）
-    return b;
-  }
-  const b = E.blk || (E.blk = { who: 'me', ob: d.ob[0].k, pl: '' });
-  const ob = d.ob.find(x => x.k === b.ob) || d.ob[0]; b.ob = ob.k;
-  if(!ob.to[b.pl]) b.pl = d.pl.map(x => x.k).find(k => ob.to[k]) || '';
-  if(!d.who.some(w => w.k === b.who)) b.who = 'me';
+  const b = E.blk || (E.blk = { who: d.g === 'bei' ? '' : 'me', ob: d.obs[0].k, act: '' });
+  const ob = d.obs.find(x => x.k === b.ob) || d.obs[0]; b.ob = ob.k;
+  const acts = blkActs(d, ob); if(!acts.includes(b.act)) b.act = acts[0];
+  if(!d.who.some(w => w.k === b.who)) b.who = d.g === 'bei' ? '' : 'me';
+  if(blkNoWho(d, ob, b.act)) b.who = '';
   return b;
 }
+// 被字句「放到哪裡」的西文過去分詞（照物品的冠詞變陰陽性、單複數）與英文過去分詞
+const BLK_PP = { put: ['puest', 'put'], in: ['metid', 'put'], throw: ['tirad', 'thrown'], hang: ['colgad', 'hung'], stick: ['pegad', 'stuck'], park: ['estacionad', 'parked'], insert: ['metid', 'put'], poke: ['clavad', 'stuck'] };
+const blkPlural = en => /s$/.test(en);
 // 組出一句：{ tk（字串陣列）, es, en, bl }
 function blkCompose(d, b){
-  if(d.g === 'bei'){   // 物品 被 (誰) 動作 了；沒指定誰時，圖用遊戲原本那句的人物
-    const ev = d.ev.find(e => e.k === b.ev), who = b.who ? d.who.find(x => x.k === b.who) : null;
-    if(!ev || (b.who && !who)) return null;
-    const tk = [ev.tk, d.bei].concat(who ? [who.tk] : [], [ev.vb, d.le]);
-    return { tk, es: ev.es + (who ? ' por ' + who.es : '') + '.', en: ev.en + (who ? ' by ' + who.en : '') + '.', bl: ev.k + '.' + (who ? who.k : ev.dw), key: tk.map(x => x.split('|')[0]).join('') };
+  const ob = d.obs.find(x => x.k === b.ob), who = b.who ? d.who.find(x => x.k === b.who) : null;
+  if(!ob || (b.who && !who) || (d.g !== 'bei' && !who)) return null;
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1), join = a => cap(a.filter(Boolean).join(' ')) + '.';
+  const done = (tk, es, en, bl) => ({ tk, es, en, bl, key: tk.map(x => x.split('|')[0]).join('') });
+  const kind = b.act.slice(0, 1), id = b.act.slice(2), first = who && who.k === 'me';
+  if(kind === 'p'){   // 放到哪裡
+    const pl = d.pl.find(x => x.k === id), vk = ob.p && pl ? ob.p.to[pl.k] : '', vb = d.vb[vk];
+    const pp = vb ? (pl.v ? pl.v[vk === 'stick' ? 'stick' : 'hang'] : pl) : null; if(!pp) return null;
+    if(d.g !== 'bei') return done([who.tk, d.ba, ob.p.tk, vb.tk, pp.tk], join([first ? '' : who.es, first ? vb.es1 : vb.es, ob.p.es, pp.es]), join([who.en, vb.en, ob.p.en, pp.en]), [who.k, ob.p.k, pl.k].join('.'));
+    const art = ob.p.es.split(' ')[0], es = BLK_PP[vk][0] + ({ el: 'o', la: 'a', los: 'os', las: 'as' })[art];
+    return done([ob.p.tk, d.bei].concat(who ? [who.tk] : [], [vb.tk, pp.tk]),
+      join([ob.p.es, art === 'los' || art === 'las' ? 'fueron' : 'fue', es, pp.es, who && 'por ' + who.es]),
+      join([ob.p.en, blkPlural(ob.p.en) ? 'were' : 'was', BLK_PP[vk][1], pp.en, who && 'by ' + who.en]),
+      [who ? who.k : 'me', ob.p.k, pl.k].join('.'));
   }
-  const who = d.who.find(x => x.k === b.who), ob = d.ob.find(x => x.k === b.ob), pl = d.pl.find(x => x.k === b.pl);
-  if(!who || !ob || !pl || !ob.to[pl.k]) return null;
-  const vk = ob.to[pl.k], vb = d.vb[vk], pp = pl.v ? pl.v[vk === 'stick' ? 'stick' : 'hang'] : pl;
-  if(!vb || !pp) return null;
-  const first = who.k === 'me';
-  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
-  const es = cap([first ? '' : who.es, first ? vb.es1 : vb.es, ob.es, pp.es].filter(Boolean).join(' ')) + '.';
-  const en = who.en + ' ' + vb.en + ' ' + ob.en + ' ' + pp.en + '.';
-  return { tk: [who.tk, d.ba, ob.tk, vb.tk, pp.tk], es, en, bl: [who.k, ob.k, pl.k].join('.') };
+  const ev = ob.evs.find(e => e.k === id); if(!ev) return null;
+  if(d.g === 'bei')   // 物品 被 (誰) 動作 了；沒指定誰時，圖用遊戲原本那句的人物
+    return done([ev.tk, d.bei].concat(who ? [who.tk] : [], [ev.vb, d.le]), ev.es + (who ? ' por ' + who.es : '') + '.', ev.en + (who ? ' by ' + who.en : '') + '.', ev.k + '.' + (who ? who.k : ev.dw));
+  const a = d.act.get(ev.k);
+  return done([who.tk, d.ba, ev.tk, ev.vb, d.le], join([first ? '' : who.es, first ? a.es1 : a.es]), join([who.en, a.en]), ev.k + '.' + who.k);
 }
 function blkEntry(r){   // 組好的一句 → 句庫裡的一筆（跟「自己寫句子」同格式）
   return { tk: r.tk.map(x => { const [tc, sc, py, zy] = x.split('|'); return { tc, sc: sc || tc, py: py || '', zy: zy || '', py0: py || '' }; }), es: r.es, en: r.en, im: '', n: 0, bl: r.bl };
@@ -924,25 +943,20 @@ function babBlkHtml(E){
   const zh = tk => { const a = String(tk).split('|'); return sc ? (a[1] || a[0]) : a[0]; };
   const ui = I18N.getLang(), tr = (es, en) => ui === 'es' ? es : ui === 'en' ? en : '';   // 中文介面選單只顯示中文
   const lab = (tk, es, en) => { const x = tr(es, en); return zh(tk) + (x ? ' · ' + x : ''); };
-  const noArt = t => String(t).replace(/^(el|la|los|las|the) /i, '');
   const opt = (v, cur, text) => '<option value="' + v + '"' + (v === cur ? ' selected' : '') + '>' + esc(text) + '</option>';
   const r = blkCompose(d, b);
   const mine = dr.custom.map((c, i) => ({ c, i })).filter(x => x.c.bl);
   const whoLab = w => { const x = tr(w.es || 'Yo', w.en); return zh(w.tk) + (w.k === 'tchm' ? ' ♂' : w.k === 'tchf' ? ' ♀' : '') + (x ? ' · ' + x : ''); };
-  let h;
-  if(E.g === 'bei'){
-    const vbs = d.ev.map(e => e.vb).filter((v, i, a) => a.indexOf(v) === i);
-    h = '<p class="hint">' + esc(T('baBlkHintBei')) + '</p>' +
-      '<div class="bblk"><div class="field"><label>' + esc(T('baBlkVb')) + '</label><select data-sel="babblk" data-f="vb">' + vbs.map(v => opt(v, b.vb, zh(v))).join('') + '</select></div>' +
-      '<div class="field"><label>' + esc(T('baBlkOb')) + '</label><select data-sel="babblk" data-f="ev">' + d.ev.filter(e => e.vb === b.vb).map(e => opt(e.k, b.ev, lab(e.tk, e.es, e.en))).join('') + '</select></div>' +
-      '<div class="field"><label>' + esc(T('baBlkWho')) + '</label><select data-sel="babblk" data-f="who"' + (d.ev.find(e => e.k === b.ev).nw ? ' disabled' : '') + '>' + opt('', b.who, T('baBlkNone')) + d.who.map(w => opt(w.k, b.who, whoLab(w))).join('') + '</select></div></div>';
-  }else{
-  const ob = d.ob.find(x => x.k === b.ob);
-  h = '<p class="hint">' + esc(T('baBlkHint')) + '</p>' +
-    '<div class="bblk"><div class="field"><label>' + esc(T('baBlkWho')) + '</label><select data-sel="babblk" data-f="who">' + d.who.map(w => opt(w.k, b.who, whoLab(w))).join('') + '</select></div>' +
-    '<div class="field"><label>' + esc(T('baBlkOb')) + '</label><select data-sel="babblk" data-f="ob">' + d.ob.map(o => opt(o.k, b.ob, lab(o.tk, noArt(o.es), noArt(o.en)))).join('') + '</select></div>' +
-    '<div class="field"><label>' + esc(T('baBlkPl')) + '</label><select data-sel="babblk" data-f="pl">' + d.pl.filter(p => ob.to[p.k]).map(p => { const pp = p.v ? p.v[ob.to[p.k] === 'stick' ? 'stick' : 'hang'] : p; return opt(p.k, b.pl, lab(pp.tk, pp.es, pp.en)); }).join('') + '</select></div></div>';
-  }
+  const bei = E.g === 'bei', ob = d.obs.find(x => x.k === b.ob), pls = blkActs(d, ob);
+  const plOpt = v => { const p = d.pl.find(x => x.k === v.slice(2)), vk = ob.p.to[p.k], pp = p.v ? p.v[vk === 'stick' ? 'stick' : 'hang'] : p, x = tr(pp.es, pp.en);
+    return opt(v, b.act, zh(d.vb[vk].tk) + zh(pp.tk) + (x ? ' · ' + x : '')); };
+  const evOpt = v => { const e = ob.evs.find(x => x.k === v.slice(2)), a = d.act.get(e.k), x = a ? tr(a.es, a.en) : ''; return opt(v, b.act, zh(e.vb) + (x && !bei ? ' · ' + x : '')); };
+  const group = (key, list, f) => list.length ? '<optgroup label="' + esc(T(key)) + '">' + list.map(f).join('') + '</optgroup>' : '';
+  const field = (key, f, inner, off) => '<div class="field"><label>' + esc(T(key)) + '</label><select data-sel="babblk" data-f="' + f + '"' + (off ? ' disabled' : '') + '>' + inner + '</select></div>';
+  const obSel = field('baBlkOb', 'ob', d.obs.map(o => opt(o.k, b.ob, lab(o.tk, o.es, o.en))).join(''));
+  const whoSel = field('baBlkWho', 'who', (bei ? opt('', b.who, T('baBlkNone')) : '') + d.who.map(w => opt(w.k, b.who, whoLab(w))).join(''), blkNoWho(d, ob, b.act));
+  const actSel = field('baBlkVb', 'act', group('baBlkPl', pls.filter(v => v[0] === 'p'), plOpt) + group('baBlkOther', pls.filter(v => v[0] === 'e'), evOpt));
+  let h = '<p class="hint">' + esc(T(bei ? 'baBlkHintBei' : 'baBlkHint')) + '</p><div class="bblk">' + (bei ? obSel + whoSel : whoSel + obSel) + actSel + '</div>';
   if(r) h += '<div class="bcard"><div class="bsent"><b>' + esc(r.tk.map(zh).join('')) + '</b></div><div class="bes"><small class="mut">' + esc(T('baBlkTr')) + '</small><br>' + esc(r.es) + '<br>' + esc(r.en) + '</div></div>';
   h += '<div class="row"><button class="pill fill sm" data-act="babblkadd">＋ ' + esc(T('baBlkAdd')) + lock + '</button><button class="pill sm" data-act="babblkrand">' + esc(T('baBlkRand')) + '</button></div>';
   if(mine.length) h += '<p class="hint">' + esc(T('baBlkMine', { n: mine.length })) + '</p>' + mine.map(x =>
@@ -1978,15 +1992,14 @@ const actions = {
     const E = S.babEdit, d = E && baBlocks(E.g); if(!E || !d) return;
     const dr = E.dr, max = baSentMax(), r = blkCompose(d, blkSel(E, d)); if(!r) return;
     if(dr.dirty){ S.babMsg = T('baDirty'); render(); return; }
-    if(dr.custom.some(c => c.bl && (r.key ? c.tk.map(t => t.tc).join('') === r.key : c.bl === r.bl))){ S.babMsg = T('baBlkDup'); render(); return; }
+    if(dr.custom.some(c => c.bl && c.tk.map(t => t.tc).join('') === r.key)){ S.babMsg = T('baBlkDup'); render(); return; }
     if(baTot(dr) >= max){ S.babMsg = T('baErrMax', { max, n: baTot(dr) + 1 }); render(); return; }
     dr.custom.push(blkEntry(r)); dr.text = dr.custom.map(baLineOf).join('\n'); S.babMsg = ''; render();
   },
   babblkrand(){
     const E = S.babEdit, d = E && baBlocks(E.g); if(!E || !d) return;
     const pick = a => a[Math.floor(Math.random() * a.length)], b = blkSel(E, d);
-    if(E.g === 'bei'){ const ev = pick(d.ev); b.vb = ev.vb; b.ev = ev.k; b.who = ev.nw ? '' : pick([{ k: '' }].concat(d.who)).k; render(); return; }
-    b.who = pick(d.who).k; const ob = pick(d.ob); b.ob = ob.k; b.pl = pick(Object.keys(ob.to)); render();
+    const ob = pick(d.obs); b.ob = ob.k; b.act = pick(blkActs(d, ob)); b.who = pick((E.g === 'bei' ? [{ k: '' }] : []).concat(d.who)).k; render();
   },
   babcdel(el){ const dr = S.babEdit.dr; const gone = dr.custom.splice(+el.dataset.k, 1); if(gone[0] && gone[0].im) dr.imgDirty = true; dr.text = dr.custom.map(baLineOf).join('\n'); render(); },
   babgen(){ return run(async () => {

@@ -483,7 +483,7 @@ function loadBlocks(game){
   if(!_blk[game]) _blk[game] = fetch(GAME_URL[game] + 'blocks.json', { cache: 'no-cache' })
     .then(r => { if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(j => {
-      const okBa = j && Array.isArray(j.ob) && Array.isArray(j.pl) && Array.isArray(j.who) && j.vb && j.ba;
+      const okBa = j && Array.isArray(j.ob) && Array.isArray(j.pl) && Array.isArray(j.who) && j.vb && j.ba && Array.isArray(j.ev);
       const okBei = j && j.g === 'bei' && Array.isArray(j.ev) && j.ev.length && Array.isArray(j.who) && j.bei && j.le;
       if(!(game === 'bei' ? okBei : okBa)) throw new Error('bad json');
       return j;
